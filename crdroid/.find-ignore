@@ -1,0 +1,2 @@
+Kernel sources and their duplicate host toolchains are built exclusively by Kleaf.
+Android module discovery must not import this independent kernel workspace.

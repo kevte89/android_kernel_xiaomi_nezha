@@ -1,0 +1,29 @@
+{
+  "kernel_version": "6.12.122",
+  "android_gki": "android16",
+  "kmi_generation": 6,
+  "page_size": 4096,
+  "projects": [
+    {
+      "path": "common",
+      "url": "https://android.googlesource.com/kernel/common",
+      "base_revision": "e8f0748eedc3c7ed262c04ed4bb4d6610d5c2f56",
+      "upstream_ref": "android16-6.12.122_r00",
+      "local_changes": "Already applied; see patches/common.patch"
+    },
+    {
+      "path": "vendor/xiaomi/sm8850",
+      "url": "https://github.com/MiCode/Xiaomi_Kernel_OpenSource",
+      "base_revision": "823bd8f905ead167227e5d79ed5c40070b6e3a68",
+      "upstream_ref": "nezha-w-oss",
+      "local_changes": "Already applied; see patches/vendor-xiaomi-sm8850.patch"
+    },
+    {
+      "path": "build/kernel",
+      "url": "https://android.googlesource.com/kernel/build",
+      "base_revision": "49c23544dbfb75daa8adef329cb0d01b84d2a6ab",
+      "upstream_ref": "main-kernel-2025",
+      "local_changes": "Already applied; see patches/build-kernel.patch"
+    }
+  ]
+}

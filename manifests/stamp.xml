@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<manifest>
+  <!-- These source directories share this repository's actual Git history. -->
+  <project name="nezha-kernel/common" path="common" />
+  <project name="nezha-kernel/soc" path="vendor/xiaomi/sm8850" />
+  <project name="nezha-kernel/kleaf" path="build/kernel" />
+</manifest>

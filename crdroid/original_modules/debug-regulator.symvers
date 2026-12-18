@@ -1,0 +1,5 @@
+0x3148b50b	devm_regulator_debug_register	debug_regulator	EXPORT_SYMBOL	
+0x5f6a789d	devm_regulator_debug_unregister	debug_regulator	EXPORT_SYMBOL	
+0xd272d446	regulator_debug_print_enable_regulators	debug_regulator	EXPORT_SYMBOL	
+0x3148b50b	regulator_debug_register	debug_regulator	EXPORT_SYMBOL	
+0x5f6a789d	regulator_debug_unregister	debug_regulator	EXPORT_SYMBOL	

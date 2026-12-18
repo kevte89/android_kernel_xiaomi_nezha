@@ -1,0 +1,16 @@
+# Downloaded build dependencies (pinned in manifests/default.xml).
+/prebuilts/
+/external/
+/common-modules/
+/tools/mkbootimg/
+# Local build results, signing material and separately supplied OEM modules.
+/out/
+/bazel-*
+/MODULE.bazel.lock
+/crdroid/original_modules/*.ko
+*.pyc
+__pycache__/
+*.pem
+*.key
+*.p12
+*.pfx

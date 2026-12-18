@@ -1,0 +1,52 @@
+# SPDX-License-Identifier: Apache-2.0
+# Build the published Nezha module closure without loading absent techpacks.
+load("@kleaf//build/kernel/kleaf:kernel.bzl", "ddk_config", "ddk_headers", "ddk_module", "kernel_module_group", "kernel_modules_install")
+load("@kleaf//crdroid:common_sources.bzl", "define_common_upstream_files")
+load("@kleaf//crdroid:official_modules.bzl", "OFFICIAL_MODULES")
+load("@kleaf//crdroid:original_providers.bzl", "ORIGINAL_PROVIDERS")
+
+load("@kleaf//crdroid:vendor_modules.bzl", "define_modules")
+
+load("@kleaf//crdroid:unsafe_headers.bzl", "UNSAFE_HEADERS")
+load("@kleaf//crdroid:wireless_certs.bzl", "CERTIFICATE_INPUTS")
+
+package(default_visibility = ["//visibility:public"])
+
+define_common_upstream_files()
+
+# glob() cannot see the generated ACK certificate copies. Name those original
+# inputs explicitly so the published cfg80211 build retains its trust anchors.
+genrule(
+    name = "net/wireless/shipped-certs",
+    srcs = CERTIFICATE_INPUTS,
+    outs = ["net/wireless/shipped-certs.c"],
+    cmd = "(echo '#include \"reg.h\"'; echo 'const u8 shipped_regdb_certs[] = {'; cat $(SRCS); echo '};'; echo 'unsigned int shipped_regdb_certs_len = sizeof(shipped_regdb_certs);') > $@",
+)
+
+ddk_headers(
+    name = "soc_headers",
+    hdrs = glob(["**/*.h"]) + UNSAFE_HEADERS,
+    linux_includes = ["arch/arm64/include", "arch/arm64/include/uapi", "arch/arm/include", "include", "include/uapi"],
+    includes = ["."],
+)
+
+ddk_config(
+    name = "nezha_config",
+    kernel_build = "@kleaf//common:kernel_aarch64",
+    defconfig = "@kleaf//crdroid:nezha-perf.config",
+    kconfigs = ["@kleaf//crdroid:soc.Kconfig"],
+)
+
+define_modules()
+
+kernel_module_group(
+    name = "nezha_modules",
+    srcs = [":" + spec["name"] for spec in OFFICIAL_MODULES],
+)
+
+kernel_modules_install(
+    name = "nezha_modules_install",
+    # Complete original providers participate in depmod, but are excluded
+    # from vendor-source-modules.list and never re-signed or rewritten.
+    kernel_modules = [":nezha_modules"] + [":" + spec["name"] for spec in ORIGINAL_PROVIDERS],
+)

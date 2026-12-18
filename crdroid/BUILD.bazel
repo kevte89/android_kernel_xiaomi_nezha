@@ -1,0 +1,75 @@
+# SPDX-License-Identifier: Apache-2.0
+load("@rules_pkg//pkg:install.bzl", "pkg_install")
+load("@rules_pkg//pkg:mappings.bzl", "pkg_files", "strip_prefix")
+load("@bazel_skylib//rules:copy_file.bzl", "copy_file")
+load("//build/kernel/kleaf:kernel.bzl", "system_dlkm_image", "vendor_dlkm_image")
+load(":artifacts.bzl", "selected_artifacts")
+
+exports_files(["nezha-perf.config", "soc.Kconfig", "branding.config"], visibility = ["//visibility:public"])
+exports_files(glob(["original_modules/*"]), visibility = ["//visibility:public"])
+
+# The perf target in Xiaomi's release also uses //common:kernel_aarch64 as its
+# base GKI. Keep its KMI enforcement, Clang selection, 4K pages and protections.
+# No *_dist from soc-repo: those targets also construct boot/AVB/super artifacts.
+system_dlkm_image(
+    name = "signed_gki_modules",
+    kernel_modules_install = "//common:kernel_aarch64_modules_install",
+    modules_list = "gki-modules.list",
+    fs_types = ["ext4"],
+)
+
+vendor_dlkm_image(
+    name = "native_vendor_modules",
+    kernel_modules_install = "@nezha_soc//:nezha_modules_install",
+    # Keep DDK modules in the vendor trust class. Signing these with the GKI
+    # key makes their exports inaccessible to original vendor clients unless
+    # present in ACK's KMI import list (kernel/module/main.c). The upstream
+    # vendor packaging path preserves the original unsigned-vendor semantics;
+    # GKI signing and CONFIG_MODULE_SIG{,_ALL,_PROTECT} remain unchanged.
+    modules_list = "vendor-source-modules.list",
+    archive = True,
+)
+
+selected_artifacts(
+    name = "vendor_archive",
+    srcs = [":native_vendor_modules"],
+    basenames = ["vendor_dlkm_staging_archive.tar.gz"],
+)
+
+copy_file(
+    name = "vendor_source_archive",
+    src = ":vendor_archive",
+    out = "vendor_source_modules.tar.gz",
+)
+
+filegroup(
+    name = "release",
+    srcs = ["//common:kernel_aarch64"],
+    output_group = "include/config/kernel.release",
+)
+
+selected_artifacts(
+    name = "rom_artifacts",
+    srcs = ["//common:kernel_aarch64", ":signed_gki_modules", ":release"],
+    basenames = [
+        "Image",
+        "System.map",
+        "kernel_aarch64_Module.symvers",
+        "kernel_aarch64_dot_config",
+        "kernel.release",
+        "system_dlkm_staging_archive.tar.gz",
+    ],
+)
+
+pkg_files(
+    name = "rom_files",
+    srcs = [":rom_artifacts", ":vendor_source_archive"],
+    strip_prefix = strip_prefix.files_only(),
+)
+
+pkg_install(
+    name = "gki_dist",
+    srcs = [":rom_files"],
+    destdir = "out/nezha-kernel/dist",
+)
+
