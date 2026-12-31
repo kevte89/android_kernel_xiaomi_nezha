@@ -1,0 +1,50 @@
+{
+  "firmware": "OS4.0.5.0.XPACNXM",
+  "scope": "Unchanged UFS hardware firmware data; not a prebuilt Linux module replacement",
+  "payloads": {
+    "HYNIX_V8_X104": {
+      "size": 786432,
+      "sha256": "d7afd7dc3390cbd75a0a572d52372117267f9321a0ee5ddf155dd85a64bfe32f"
+    },
+    "HYNIX_V8_X0B0": {
+      "size": 786432,
+      "sha256": "b1765d029d5bc96d2931ce5dc2fbabc516b5c034cb95b91f841eedf754202d78"
+    },
+    "HYNIX_V8_X004": {
+      "size": 786432,
+      "sha256": "450ea9d019fdde61a2f2824a57e9b2fd0f7a1c68ee468437b46e6c82f70d7cac"
+    },
+    "SAMSUNG_SAVONA_V8_256_512_3300": {
+      "size": 1064960,
+      "sha256": "6ac893735429e72ad06a2a403333021d494e3c293845fae0ae65d8c550a3fe99"
+    },
+    "SAMSUNG_SAVONA_V8_1024_3300": {
+      "size": 1064960,
+      "sha256": "8346da5f5458e0e68b773281e671d59d94e17a4e05180599452d993e5804ff86"
+    },
+    "SAMSUNG_SAVONA_V8_256_512_3200": {
+      "size": 1064960,
+      "sha256": "240f8ef92d72d89d8cce478675fdfa7dd776f58e3c57645e89275c0cb7278d7d"
+    },
+    "SAMSUNG_SAVONA_V8_1024_3200": {
+      "size": 1064960,
+      "sha256": "53a1868c1c8b77d5a10b6c0e0241496f7a72587ccc073332885e31719dc0a25e"
+    },
+    "SAMSUNG_V8_256_512_1200": {
+      "size": 1032192,
+      "sha256": "71dd337f70823c9a00d47f1cb6f07e2525adefe8dabb0bfbdef59fd9e8d00b83"
+    },
+    "SAMSUNG_V8_1024_1200": {
+      "size": 1032192,
+      "sha256": "c4712523b5c848b4f17a8cbbfc0ec230aa4338f4b1fad23c7ff77c84520311e6"
+    },
+    "MICRON_4_1_256_512_0202": {
+      "size": 1682552,
+      "sha256": "5c7e932e8056671cd6ebad09f6bd8ca5531a96a1657ed2b8326c9fe302560342"
+    },
+    "YMTC_UFS41_0309": {
+      "size": 823296,
+      "sha256": "a6aed542f30ea80bf02fbd64b25f45eaddd3af1400ac1c8ae46d30e8a3483fb6"
+    }
+  }
+}

@@ -1199,3 +1199,11 @@ config QCOM_LPM_MONITOR
 	  then waits for the subsystem to return the data of the last ON/OFF timestamps
 	  for each clock.
 endmenu
+
+config MSM_CORE_HANG_DETECT
+        tristate "MSM Core Hang Detection Support"
+        help
+          This enables the core hang detection module. It causes SoC
+          reset on core hang detection and collects the core context
+          for hang. By using sysfs entries core hang detection can be
+          enabled or disabled dynamically.

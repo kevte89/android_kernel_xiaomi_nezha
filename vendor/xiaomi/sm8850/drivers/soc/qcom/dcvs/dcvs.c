@@ -155,28 +155,43 @@ static ssize_t store_boost_freq(struct kobject *kobj,
 	return count;
 }
 
-static ssize_t show_cur_freq(struct kobject *kobj,
-				struct attribute *attr, char *buf)
+static u32 dcvs_current_freq(struct dcvs_hw *hw)
 {
-	int i, cpu;
-	struct dcvs_hw *hw = to_dcvs_hw(kobj);
 	struct dcvs_path *path;
-	u32 cur_freq = 0;
+	u32 freq = 0;
+	int i, cpu;
 
+	if (!hw)
+		return 0;
 	for (i = 0; i < NUM_DCVS_PATHS; i++) {
-		path = hw->dcvs_paths[i];
+		path = READ_ONCE(hw->dcvs_paths[i]);
 		if (!path)
 			continue;
 		if (path->type != DCVS_PERCPU_PATH) {
-			cur_freq = max(cur_freq, path->cur_freq.ib);
+			freq = max(freq, READ_ONCE(path->cur_freq.ib));
 			continue;
 		}
 		for_each_possible_cpu(cpu)
-			cur_freq = max(cur_freq, path->percpu_cur_freqs[cpu]);
+			freq = max(freq, READ_ONCE(path->percpu_cur_freqs[cpu]));
 	}
-
-	return scnprintf(buf, PAGE_SIZE, "%d\n", cur_freq);
+	return freq;
 }
+
+u32 get_ddr_freq(void)
+{
+	struct qcom_dcvs_data *data = READ_ONCE(dcvs_data);
+
+	return data ? dcvs_current_freq(READ_ONCE(data->hw_devs[DCVS_DDR])) : 0;
+}
+EXPORT_SYMBOL(get_ddr_freq);
+
+static ssize_t show_cur_freq(struct kobject *kobj,
+				struct attribute *attr, char *buf)
+{
+	return scnprintf(buf, PAGE_SIZE, "%u\n",
+			 dcvs_current_freq(to_dcvs_hw(kobj)));
+}
+
 int boost_dcvs_freq(int freq,u32 hw_type)
 {
 	int ret;

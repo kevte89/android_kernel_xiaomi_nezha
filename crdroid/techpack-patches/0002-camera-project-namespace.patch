@@ -1,0 +1,40 @@
+diff --git a/qcom/opensource/camera-kernel/drivers/cam_sensor_module/cam_sensor_utils/cam_sensor_util.c b/qcom/opensource/camera-kernel/drivers/cam_sensor_module/cam_sensor_utils/cam_sensor_util.c
+--- a/qcom/opensource/camera-kernel/drivers/cam_sensor_module/cam_sensor_utils/cam_sensor_util.c
++++ b/qcom/opensource/camera-kernel/drivers/cam_sensor_module/cam_sensor_utils/cam_sensor_util.c
+@@ -22,9 +22,9 @@
+ #define VALIDATE_VOLTAGE(min, max, config_val) ((config_val) && \
+ 	(config_val >= min) && (config_val <= max))
+ //xiaomi add start
+-#define HARDWARE_PROJECT_P2         1
+-#define HARDWARE_PROJECT_P3         2
+-#define HARDWARE_PROJECT_Q200       3
++#define CAMERA_LEGACY_PROJECT_P2         1
++#define CAMERA_LEGACY_PROJECT_P3         2
++#define CAMERA_LEGACY_PROJECT_Q200       3
+ 
+ #define FACTORY_P0		    0
+ #define FACTORY_P1		    1
+@@ -3529,12 +3529,12 @@
+ 
+ 	CAM_DBG(CAM_SENSOR_UTIL, " hwversion info  id %d, major %d, minor %d",platform_id, major, minor);
+ 	switch (platform_id) {
+-		case HARDWARE_PROJECT_P2:
++		case CAMERA_LEGACY_PROJECT_P2:
+ 			if( FACTORY_P0 == major) {
+ 				rc = true;
+ 			}
+ 			break;
+-		case HARDWARE_PROJECT_P3:
++		case CAMERA_LEGACY_PROJECT_P3:
+ 			if((0 == minor) || (1 == minor)) {
+ 				if((FACTORY_P0 ==  major) || (FACTORY_P0_GL == major)) {
+ 					rc = true;
+@@ -3546,7 +3546,7 @@
+ 				}
+ 			}
+ 			break;
+-		case HARDWARE_PROJECT_Q200:
++		case CAMERA_LEGACY_PROJECT_Q200:
+ 			if( FACTORY_P0 == major ) {
+ 				if((0 == minor) || (1 == minor)) {
+ 					rc = true;

@@ -1,0 +1,6 @@
+# SPDX-License-Identifier: GPL-2.0-only
+config NEZHA_PERF_ACTUATOR_SOURCE
+	tristate "Nezha performance ioctl registries"
+	help
+	  Native misc-device performance and FBT callback registries. Matching
+	  client callback types are required by the complete module ABI gate.

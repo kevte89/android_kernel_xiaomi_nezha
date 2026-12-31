@@ -1,86 +1,58 @@
 #!/bin/bash
 # SPDX-License-Identifier: Apache-2.0
-# Kernel-only entry point derived from the Nezha ROM's kernel build wrapper.
 set -euo pipefail
-unset BUILD_NUMBER
-nezha_platform="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
-nezha_out="$nezha_platform/out/nezha-kernel"
-nezha_oem=""
+unset BUILD_NUMBER SOURCE_DATE_EPOCH
+kernel_root="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
+kernel_out="$kernel_root/out/nezha-kernel"
+stock_inputs=""
+analysis_only=false
 while (( $# )); do
     case "$1" in
-        --out|--oem-modules)
+        --stock|--out)
             (( $# >= 2 )) || { echo "Missing argument for $1" >&2; exit 2; }
-            if [[ "$1" == --out ]]; then nezha_out="$2"; else nezha_oem="$2"; fi
+            if [[ "$1" == --stock ]]; then stock_inputs="$2"; else kernel_out="$2"; fi
             shift 2 ;;
+        --check) analysis_only=true; shift ;;
         -h|--help)
-            echo 'Usage: ./build.sh [--out DIR] [--oem-modules DIR]'
-            echo 'Requires the pinned manifest dependencies and six original OEM provider modules.'
+            echo 'Usage: ./build.sh --stock DIR [--out DIR] [--check]'
+            echo 'DIR contains the original OS4.0.5.0 vendor_ramdisk/lib/modules and vendor_dlkm/lib/modules trees.'
             exit 0 ;;
         *) echo "Unknown argument: $1" >&2; exit 2 ;;
     esac
 done
-[[ -x "$nezha_platform/prebuilts/build-tools/linux_musl-x86/bin/py3-cmd" ]] || {
-    echo 'Missing toolchains. Sync manifests/default.xml as described in README.md.' >&2
+[[ -n "$stock_inputs" ]] || { echo '--stock is required for retained providers and UFS firmware data.' >&2; exit 2; }
+stock_inputs="$(cd -- "$stock_inputs" && pwd)"
+mkdir -p "$kernel_out"
+kernel_out="$(cd -- "$kernel_out" && pwd)"
+case "$kernel_out" in /dev/shm|/dev/shm/*) echo 'Use a disk-backed output directory.' >&2; exit 2 ;; esac
+exec 9>"$kernel_out/build.lock"
+flock 9
+python3 "$kernel_root/tools/verify_sources.py" --stamp --record "$kernel_out/source-state-before.json"
+python3 "$kernel_root/tools/prepare_inputs.py" --stock "$stock_inputs"
+python3 "$kernel_root/scripts/prepare_ufs_firmware.py" --stock "$stock_inputs" \
+    --soc "$kernel_root/vendor/xiaomi/sm8850"
+read -r kernel_jobs kernel_heap_mb kernel_ram_mb < <(python3 "$kernel_root/tools/resources.py")
+[[ "$kernel_jobs" =~ ^[1-9][0-9]*$ ]] || exit 1
+cd "$kernel_root"
+bazel=(./tools/bazel --output_user_root="$kernel_out/bazel" --output_root="$kernel_out" --host_jvm_args="-Xmx${kernel_heap_mb}m")
+flags=(--jobs="$kernel_jobs" --local_resources="memory=$kernel_ram_mb" --config=stamp --config=local
+    --kleaf_localversion --defconfig_fragment=//crdroid:branding.config --allow_ddk_unsafe_headers
+    --cache_dir="$kernel_out/kleaf-cache" --repo_manifest="$kernel_root:$kernel_root/manifests/stamp.xml"
+    --experimental_convenience_symlinks=ignore)
+if [[ "$analysis_only" == true ]]; then
+    "${bazel[@]}" build "${flags[@]}" --nobuild //crdroid:gki_dist 9>&-
+    exit 0
+fi
+"${bazel[@]}" build "${flags[@]}" --make_jobs="$kernel_jobs" //common:kernel_aarch64 9>&-
+"${bazel[@]}" run "${flags[@]}" --make_jobs=1 //crdroid:gki_dist -- --destdir="$kernel_out/dist" 9>&-
+python3 "$kernel_root/scripts/stage_kernel.py" --stock "$stock_inputs" --dist "$kernel_out/dist" \
+    --out "$kernel_out/staged" --module-list "$kernel_root/crdroid/gki-modules.list" \
+    --reference-abi "$kernel_root/common/gki/aarch64/abi.stg" --kernel-kmi 6 --kernel-version 6.12.122
+for partition in vendor_ramdisk vendor_dlkm system_dlkm; do
+    cp "$kernel_root/configs/module-layout/$partition/"* "$kernel_out/staged/$partition/"
+done
+python3 "$kernel_root/tools/verify_sources.py" --record "$kernel_out/source-state-after.json"
+cmp "$kernel_out/source-state-before.json" "$kernel_out/source-state-after.json" || {
+    echo 'Source state changed during compilation; release attestation rejected.' >&2
     exit 1
 }
-mkdir -p "$nezha_out"
-nezha_out="$(cd -- "$nezha_out" && pwd)"
-exec 9>"$nezha_out/build.lock"
-flock 9
-trap 'flock -u 9' EXIT
-if [[ -n "$nezha_oem" ]]; then nezha_oem="$(cd -- "$nezha_oem" && pwd)"; fi
-for nezha_module in clk-qcom debug-regulator panel_event_notifier qcom-dcvs qcom_dma_heaps ufshcd-crypto-qti; do
-    if [[ -n "$nezha_oem" ]]; then
-        [[ -f "$nezha_oem/$nezha_module.ko" ]] || { echo "Missing OEM input: $nezha_oem/$nezha_module.ko" >&2; exit 1; }
-        ln -sfn -- "$nezha_oem/$nezha_module.ko" "$nezha_platform/crdroid/original_modules/$nezha_module.ko"
-    fi
-    [[ -f "$nezha_platform/crdroid/original_modules/$nezha_module.ko" ]] || {
-        echo "Supply the original OS4.0.5.0 $nezha_module.ko using --oem-modules DIR." >&2
-        exit 1
-    }
-done
-read -r nezha_jobs nezha_heap_mb nezha_ram_mb < <(python3 - <<'PY'
-import os
-from pathlib import Path
-stats = {k.rstrip(':'): int(v.split()[0]) * 1024
-         for k, v in (line.split(':', 1) for line in Path('/proc/meminfo').read_text().splitlines())}
-available = stats['MemAvailable']
-groups = [(Path('/sys/fs/cgroup'), '', 'memory.max', 'memory.current')]
-for line in Path('/proc/self/cgroup').read_text().splitlines():
-    _, controllers, group = line.split(':', 2)
-    if not controllers:
-        groups.append((Path('/sys/fs/cgroup'), group.lstrip('/'), 'memory.max', 'memory.current'))
-    elif 'memory' in controllers.split(','):
-        groups.append((Path('/sys/fs/cgroup/memory'), group.lstrip('/'),
-                       'memory.limit_in_bytes', 'memory.usage_in_bytes'))
-for base, group, limit_name, used_name in groups:
-    directory = base / group
-    while directory == base or base in directory.parents:
-        try:
-            limit = (directory / limit_name).read_text().strip()
-            if limit != 'max':
-                cache = dict(line.split() for line in (directory / 'memory.stat').read_text().splitlines())
-                reclaimable = int(cache.get('total_inactive_file', cache.get('inactive_file', '0')))
-                available = min(available, int(limit) - int((directory / used_name).read_text()) + reclaimable)
-        except FileNotFoundError:
-            pass
-        directory = directory.parent
-mb = available // (1024 * 1024)
-if mb < 8192:
-    raise SystemExit('Less than 8 GiB headroom for GKI compilation/linking; retry with fewer concurrent heavy jobs')
-print(min(len(os.sched_getaffinity(0)), max(1, mb // 1024)), max(1024, mb // 5120 * 512), mb * 7 // 10)
-PY
-)
-[[ "${nezha_jobs:-}" =~ ^[1-9][0-9]*$ ]] || exit 1
-
-cd "$nezha_platform"
-nezha_log="$nezha_out/kernel-$(date -u +%Y%m%d-%H%M%S).log"
-nezha_bazel=(./tools/bazel --output_user_root="$nezha_out/bazel" --output_root="$nezha_out" --host_jvm_args="-Xmx${nezha_heap_mb}m")
-nezha_flags=(--jobs="$nezha_jobs" --local_resources="memory=$nezha_ram_mb" --config=stamp --config=local
-    --defconfig_fragment=//crdroid:branding.config
-    --repo_manifest="$nezha_platform:$nezha_platform/manifests/stamp.xml"
-    --experimental_convenience_symlinks=ignore)
-{
-    "${nezha_bazel[@]}" build "${nezha_flags[@]}" --make_jobs="$nezha_jobs" //common:kernel_aarch64 9>&- || exit "$?"
-    "${nezha_bazel[@]}" run "${nezha_flags[@]}" --make_jobs=1 --allow_ddk_unsafe_headers //crdroid:gki_dist -- --destdir="$nezha_out/dist" 9>&- || exit "$?"
-} 2>&1 | tee "$nezha_log"

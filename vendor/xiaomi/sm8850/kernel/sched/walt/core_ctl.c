@@ -19,6 +19,9 @@
 #include <linux/kstrtox.h>
 
 #include "walt.h"
+#ifdef CONFIG_NEZHA_OS_CPU_SOURCE
+#include "../../../drivers/xiaomi/source-candidates/plat-common-nezha/plat_common.h"
+#endif
 #include "trace.h"
 
 /* mask of all CPUs with a fully pause claim outstanding */
@@ -129,6 +132,12 @@ void miui_corectl_cpu_busy(unsigned int flag, unsigned int val)
 	spin_unlock_irqrestore(&state_lock, flags);
 }
 // END Task_Attribute_Sched
+void oem_corectl_cpu_busy(unsigned int flag, unsigned int val)
+{
+	miui_corectl_cpu_busy(flag, val);
+}
+EXPORT_SYMBOL(oem_corectl_cpu_busy);
+
 cpumask_t part_haltable_cpus = { CPU_BITS_NONE };
 /* ========================= sysfs interface =========================== */
 
@@ -1231,6 +1240,21 @@ static void sysfs_param_changed(struct cluster_data *cluster)
 
 /* ========================= core count enforcement ==================== */
 
+#ifdef CONFIG_NEZHA_OS_CPU_SOURCE
+static void core_ctl_update(void)
+{
+	struct cluster_data *cluster;
+	unsigned int index = 0;
+
+	if (!READ_ONCE(initialized))
+		return;
+	for_each_cluster(cluster, index) {
+		if (eval_need(cluster))
+			wake_up_core_ctl_thread();
+	}
+}
+#endif
+
 static void wake_up_core_ctl_thread(void)
 {
 	unsigned long flags;
@@ -1972,5 +1996,11 @@ int core_ctl_init(void)
 
 	initialized = true;
 
+#ifdef CONFIG_NEZHA_OS_CPU_SOURCE
+	ret = register_plat_func(FUNC_CORE_CTL_UPDATE, core_ctl_update);
+	if (ret)
+		pr_err("core_ctl: platform callback registration failed: %d\n", ret);
+	return ret;
+#endif
 	return 0;
 }

@@ -1,0 +1,2691 @@
+diff --git a/xiaomi/opensource/dump-binder/Kconfig b/xiaomi/opensource/dump-binder/Kconfig
+new file mode 100644
+index 00000000..acae8b05
+--- /dev/null
++++ b/xiaomi/opensource/dump-binder/Kconfig
+@@ -0,0 +1,3 @@
++# SPDX-License-Identifier: GPL-2.0-only
++config MI_DUMP_BINDER
++	tristate "Xiaomi dump binder"
+diff --git a/xiaomi/opensource/dump-binder/Makefile b/xiaomi/opensource/dump-binder/Makefile
+new file mode 100644
+index 00000000..b9c00f06
+--- /dev/null
++++ b/xiaomi/opensource/dump-binder/Makefile
+@@ -0,0 +1,2 @@
++# SPDX-License-Identifier: GPL-2.0-only
++obj-$(CONFIG_MI_DUMP_BINDER) += dump_binder.o
+diff --git a/xiaomi/opensource/dump-binder/dump_binder.c b/xiaomi/opensource/dump-binder/dump_binder.c
+new file mode 100644
+index 00000000..2211ca94
+--- /dev/null
++++ b/xiaomi/opensource/dump-binder/dump_binder.c
+@@ -0,0 +1,353 @@
++// SPDX-License-Identifier: GPL-2.0
++/*
++ * dump_binder: Xiaomi binder async buffer monitor.
++ * Reconstructed from the HyperOS 4.0 stock module (no public source).
++ *
++ * Hooks android_vh_binder_proc_transaction_finish; when system_server's async
++ * (oneway) buffer space runs low it snapshots the allocated async buffers of the
++ * offending sender and exposes the result through /proc/mi_bindermeminfo
++ * (poll() wakes up when a new snapshot is ready).
++ */
++#include <linux/module.h>
++#include <linux/init.h>
++#include <linux/kernel.h>
++#include <linux/slab.h>
++#include <linux/list.h>
++#include <linux/rbtree.h>
++#include <linux/proc_fs.h>
++#include <linux/seq_file.h>
++#include <linux/poll.h>
++#include <linux/sched.h>
++#include <linux/spinlock.h>
++#include <linux/uaccess.h>
++#include <linux/string.h>
++#include <linux/ktime.h>
++#include <linux/rtc.h>
++#include <linux/atomic.h>
++#include <linux/uidgid.h>
++#include <trace/hooks/binder.h>
++
++#include <../drivers/android/binder_internal.h>
++
++#define MAX_BUFFER_COUNT	512
++#define MASK_SPAM 1	/* large async allocation of one sender */
++#define MASK_LOW 2	/* free_async_space is low */
++#define MASK_EVENT 4	/* new snapshot not yet read */
++
++struct binder_buf_node {
++	size_t size;
++	int pid;
++	struct list_head list;
++	u64 ptr;
++	u64 cookie;
++	u32 code;
++	ktime_t start_time;
++};
++
++struct binder_info_s {
++	int pid;
++	char process_name[16];
++	int oneway_spam_suspect_pid;
++	struct timespec64 ts;
++	size_t buffer_size;
++	size_t free_async_space;
++	size_t total_alloc_size;
++	int valid_buffer_size;
++	struct list_head list;
++};
++
++static int is_monitoring;
++static DEFINE_SPINLOCK(binder_info_lock);
++static atomic_t low_buffer_status_mask;
++static struct binder_info_s binder_info;
++static wait_queue_head_t epoll_event_wait;
++
++static size_t binder_alloc_buffer_size(struct binder_alloc *alloc,
++				       struct binder_buffer *buffer)
++{
++	if (list_is_last(&buffer->entry, &alloc->buffers))
++		return alloc->buffer + alloc->buffer_size - buffer->user_data;
++	return list_next_entry(buffer, entry)->user_data - buffer->user_data;
++}
++
++static void clear_binder_info_locked(void)
++{
++	struct list_head *pos, *tmp;
++	struct binder_buf_node *node;
++
++	list_for_each_safe(pos, tmp, &binder_info.list) {
++		node = list_entry(pos, struct binder_buf_node, list);
++		if (node) {
++			list_del(&node->list);
++			kfree(node);
++		}
++	}
++	memset(&binder_info, 0, sizeof(binder_info));
++	INIT_LIST_HEAD(&binder_info.list);
++}
++
++static void extend_android_vh_binder_proc_transaction_finish(void *data,
++		struct binder_proc *proc, struct binder_transaction *t,
++		struct task_struct *binder_th_task, bool pending_async, bool sync)
++{
++	struct binder_alloc *alloc;
++	struct rb_node *n;
++	size_t total = 0;
++	bool large = false;
++	int status;
++	int count = 0;
++
++	if (!proc || sync || !proc->tsk || !t || !t->buffer)
++		return;
++	{ struct timespec64 ts = {};
++	if (unlikely(!strcmp("system_server", proc->tsk->comm))) {
++
++	alloc = &proc->alloc;
++	if (alloc->free_async_space > alloc->buffer_size / 10) {
++		if (!spin_trylock(&binder_info_lock))
++			return;
++		if (atomic_fetch_and(~(MASK_SPAM | MASK_LOW), &low_buffer_status_mask) &
++		    (MASK_SPAM | MASK_LOW))
++			clear_binder_info_locked();
++		else {
++			spin_unlock(&binder_info_lock);
++			return;
++		}
++		spin_unlock(&binder_info_lock);
++		atomic_or(MASK_EVENT, &low_buffer_status_mask);
++		wake_up_interruptible(&epoll_event_wait);
++		return;
++	}
++
++	if (!spin_trylock(&alloc->lock))
++		return;
++
++	if (alloc->oneway_spam_detected) {
++		if (!t->buffer->oneway_spam_suspect)
++			{ spin_unlock(&alloc->lock); return; }
++		for (n = rb_first(&alloc->allocated_buffers); n; n = rb_next(n)) {
++			struct binder_buffer *b = rb_entry(n, struct binder_buffer, rb_node);
++
++			if (b->pid == t->buffer->pid && b->async_transaction)
++				total += binder_alloc_buffer_size(alloc, b);
++		}
++		large = total >= alloc->buffer_size / 4;
++		status = large ? MASK_SPAM : MASK_LOW;
++	} else {
++		status = MASK_LOW;
++	}
++
++	if (atomic_read(&low_buffer_status_mask) & status)
++		{ spin_unlock(&alloc->lock); return; }
++	if (!spin_trylock(&binder_info_lock))
++		{ spin_unlock(&alloc->lock); return; }
++	atomic_or(status, &low_buffer_status_mask);
++	clear_binder_info_locked();
++	ktime_get_real_ts64(&ts);
++	binder_info.ts = ts;
++	binder_info.pid = proc->pid;
++	strscpy(binder_info.process_name, proc->tsk->comm,
++		sizeof(binder_info.process_name));
++	if (large) {
++		binder_info.total_alloc_size = total;
++		binder_info.oneway_spam_suspect_pid = t->buffer->pid;
++	}
++	binder_info.buffer_size = alloc->buffer_size;
++	binder_info.free_async_space = alloc->free_async_space;
++	for (n = rb_first(&alloc->allocated_buffers); n; n = rb_next(n)) {
++		struct binder_buffer *b = rb_entry(n, struct binder_buffer, rb_node);
++		struct binder_node *tnode;
++		struct binder_transaction *ttrans;
++		struct binder_buf_node *node;
++
++		if (!binder_info.oneway_spam_suspect_pid ||
++		    b->pid == binder_info.oneway_spam_suspect_pid) {
++			tnode = b->target_node;
++			ttrans = b->transaction;
++		} else {
++			continue;
++		}
++		if (tnode && ttrans && b->async_transaction) {
++			node = kzalloc(sizeof(*node), GFP_ATOMIC);
++			if (!node) {
++				pr_err("%s: kzalloc fail\n", __func__);
++				break;
++			}
++			node->size = binder_alloc_buffer_size(alloc, b);
++			node->pid = b->pid;
++			node->ptr = tnode->ptr;
++			node->cookie = tnode->cookie;
++			node->code = ttrans->code;
++			node->start_time = b->transaction->start_time;
++			list_add_tail(&node->list, &binder_info.list);
++			if (++count >= MAX_BUFFER_COUNT) {
++				pr_warn("%s: binder buffer too large, count:%d\n", __func__, count);
++				break;
++			}
++		}
++	}
++	binder_info.valid_buffer_size = count;
++	spin_unlock(&binder_info_lock);
++	spin_unlock(&alloc->lock);
++	pr_err("%s: extend_android_vh_binder_proc_transaction_finish start \n", __func__);
++	atomic_or(MASK_EVENT, &low_buffer_status_mask);
++	wake_up_interruptible(&epoll_event_wait);
++	return;
++
++	}
++	}
++}
++
++int start_monitor(void)
++{
++	int ret = register_trace_android_vh_binder_proc_transaction_finish(
++			extend_android_vh_binder_proc_transaction_finish, NULL);
++
++	if (!ret)
++		is_monitoring = 1;
++	pr_info("%s: start_monitor ret:%d\n", __func__, ret);
++	return ret;
++}
++
++int stop_monitor(void)
++{
++	int ret = unregister_trace_android_vh_binder_proc_transaction_finish(
++			extend_android_vh_binder_proc_transaction_finish, NULL);
++
++	if (ret)
++		return ret;
++	tracepoint_synchronize_unregister();
++	spin_lock(&binder_info_lock);
++	clear_binder_info_locked();
++	atomic_set(&low_buffer_status_mask, 0);
++	spin_unlock(&binder_info_lock);
++	if (!ret)
++		is_monitoring = 0;
++	pr_info("%s: stop_monitor ret:%d\n", __func__, ret);
++	return ret;
++}
++
++static int bindermeminfo_show(struct seq_file *m, void *v)
++{
++	struct binder_buf_node *node;
++	struct rtc_time tm = {};
++	ktime_t now;
++
++	if (!READ_ONCE(is_monitoring)) {
++		seq_printf(m, "monitor not start\n");
++		return 0;
++	}
++	atomic_and(~MASK_EVENT, &low_buffer_status_mask);
++	if (!(atomic_read(&low_buffer_status_mask) & (MASK_SPAM | MASK_LOW))) {
++		seq_printf(m, "binder free_async_space is sufficient\n");
++		return 0;
++	}
++	spin_lock(&binder_info_lock);
++	rtc_time64_to_tm(binder_info.ts.tv_sec, &tm);
++	seq_printf(m, "binder mem info collect time(utc0):%d-%02d-%02d %02d:%02d:%02d\n",
++		   tm.tm_year + 1900, tm.tm_mon + 1, tm.tm_mday, tm.tm_hour, tm.tm_min, tm.tm_sec);
++	seq_printf(m, "proc info pid: %d, process_name: %s, oneway_spam_suspect_pid:%d\n",
++		   binder_info.pid, binder_info.process_name, binder_info.oneway_spam_suspect_pid);
++	seq_printf(m, "alloc info buffer_size: %zu, free_async_space: %zu, total_alloc_size: %zu, valid_buffer_size:%d\n",
++		   binder_info.buffer_size, binder_info.free_async_space,
++		   binder_info.total_alloc_size, binder_info.valid_buffer_size);
++	now = ktime_get();
++	list_for_each_entry(node, &binder_info.list, list)
++		seq_printf(m, "buffer_info buffer_size: %zu, pid: %d, node_info.ptr: %llx, node_info.cookie: %llx, code:%u, elapsed %lldms\n",
++			   node->size, node->pid, node->ptr, node->cookie, node->code,
++			   ktime_to_ms(ktime_sub(now, node->start_time)));
++	spin_unlock(&binder_info_lock);
++	return 0;
++}
++
++static int bindermeminfo_open(struct inode *inode, struct file *file)
++{
++	return single_open(file, bindermeminfo_show, NULL);
++}
++
++static ssize_t bindermeminfo_write(struct file *file, const char __user *ubuf,
++				   size_t count, loff_t *ppos)
++{
++	static atomic_t bindermeminfo_write_busy;
++	char buf[128] = {};
++	unsigned long long val = 0;
++	ssize_t ret = count;
++
++	if (atomic_xchg(&bindermeminfo_write_busy, 1))
++		return -EBUSY;
++	if (count == 0 || count >= sizeof(buf) - 1) {
++		ret = -EINVAL;
++		goto out;
++	}
++	if (copy_from_user(buf, ubuf, count)) {
++		ret = -EFAULT;
++		goto out;
++	}
++	buf[count] = '\0';
++	if (kstrtoull(buf, 10, &val)) {
++		ret = -EINVAL;
++		goto out;
++	}
++	if (val == 0 && READ_ONCE(is_monitoring) == 1) {
++		int err = stop_monitor();
++
++		if (err)
++			ret = err;
++	} else if (val == 1 && READ_ONCE(is_monitoring) == 0) {
++		int err = start_monitor();
++
++		if (err)
++			ret = err;
++	}
++	pr_info("%s: callser:%s, in_data:%lu\n", __func__, current->comm, (unsigned long)val);
++out:
++	atomic_set(&bindermeminfo_write_busy, 0);
++	return ret;
++}
++
++static __poll_t binder_mem_event_poll(struct file *file, poll_table *wait)
++{
++	poll_wait(file, &epoll_event_wait, wait);
++	return (atomic_read(&low_buffer_status_mask) & MASK_EVENT) ? EPOLLIN : 0;
++}
++
++static const struct proc_ops bindermeminfo_ops = {
++	.proc_open	= bindermeminfo_open,
++	.proc_read	= seq_read,
++	.proc_write	= bindermeminfo_write,
++	.proc_lseek	= seq_lseek,
++	.proc_release	= single_release,
++	.proc_poll	= binder_mem_event_poll,
++};
++
++int init_bindermeminfo_proc(void)
++{
++	struct proc_dir_entry *entry;
++
++	entry = proc_create("mi_bindermeminfo", 0600, NULL, &bindermeminfo_ops);
++	if (!entry) {
++		pr_err("%s: create bindermeminfo node failed\n", __func__);
++		return -EIO;
++	}
++	proc_set_user(entry, KUIDT_INIT(1000), KGIDT_INIT(1000));
++	return 0;
++}
++
++static int __init dump_binder_init(void)
++{
++	INIT_LIST_HEAD(&binder_info.list);
++	init_waitqueue_head(&epoll_event_wait);
++	return init_bindermeminfo_proc();
++}
++
++static void __exit dump_binder_exit(void)
++{
++	remove_proc_entry("mi_bindermeminfo", NULL);
++	if (READ_ONCE(is_monitoring) == 1)
++		stop_monitor();
++}
++
++module_init(dump_binder_init);
++module_exit(dump_binder_exit);
++MODULE_DESCRIPTION("Xiaomi binder async buffer monitor");
++MODULE_LICENSE("GPL v2");
+diff --git a/xiaomi/opensource/dump-binder/dump_binder.config b/xiaomi/opensource/dump-binder/dump_binder.config
+new file mode 100644
+index 00000000..8e5629f2
+--- /dev/null
++++ b/xiaomi/opensource/dump-binder/dump_binder.config
+@@ -0,0 +1 @@
++CONFIG_MI_DUMP_BINDER=m
+diff --git a/xiaomi/opensource/mi-wmark/Kconfig b/xiaomi/opensource/mi-wmark/Kconfig
+new file mode 100644
+index 00000000..3d1ea716
+--- /dev/null
++++ b/xiaomi/opensource/mi-wmark/Kconfig
+@@ -0,0 +1,3 @@
++# SPDX-License-Identifier: GPL-2.0-only
++config MI_WMARK
++	tristate "Xiaomi mi wmark"
+diff --git a/xiaomi/opensource/mi-wmark/Makefile b/xiaomi/opensource/mi-wmark/Makefile
+new file mode 100644
+index 00000000..be5784db
+--- /dev/null
++++ b/xiaomi/opensource/mi-wmark/Makefile
+@@ -0,0 +1,2 @@
++# SPDX-License-Identifier: GPL-2.0-only
++obj-$(CONFIG_MI_WMARK) += mi_wmark.o
+diff --git a/xiaomi/opensource/mi-wmark/mi_wmark.c b/xiaomi/opensource/mi-wmark/mi_wmark.c
+new file mode 100644
+index 00000000..69de5965
+--- /dev/null
++++ b/xiaomi/opensource/mi-wmark/mi_wmark.c
+@@ -0,0 +1,260 @@
++// SPDX-License-Identifier: GPL-2.0-only
++#include <linux/kernel.h>
++#include <linux/module.h>
++#include <linux/page-flags.h>
++#include <linux/mm.h>
++#include <linux/mmzone.h>
++#include <linux/swap.h>
++#include <linux/slab.h>
++#include <linux/mutex.h>
++
++#include "mi_wmark.h"
++
++static struct kobject *mi_wmark_kobj;
++static int extra_free_kbytes;
++static unsigned long pages_low;
++static int min_free_kbytes_ = 1024;
++static int watermark_scale_factor_ = 10;
++static unsigned long vm_total_pages_;
++static DEFINE_MUTEX(mi_wmark_lock);
++
++
++static __always_inline struct zoneref *next_zones_zonelist_(struct zoneref *z,
++					enum zone_type highest_zoneidx)
++{
++	while (zonelist_zone_idx(z) > highest_zoneidx)
++		z++;
++	return z;
++}
++
++#define for_each_zone_zonelist_(zone, z, zlist, highidx) \
++	for (z = next_zones_zonelist_(zonelist->_zonerefs, highidx), zone = zonelist_zone(z);	\
++		zone;							\
++		z = next_zones_zonelist_(++z, highidx),	\
++			zone = zonelist_zone(z))
++
++static enum zone_type gfp_zone_(gfp_t flags)
++{
++	enum zone_type z;
++	gfp_t local_flags = flags;
++	int bit;
++
++	bit = (__force int) ((local_flags) & GFP_ZONEMASK);
++
++	z = (GFP_ZONE_TABLE >> (bit * GFP_ZONES_SHIFT)) &
++					 ((1 << GFP_ZONES_SHIFT) - 1);
++	return z;
++}
++
++static struct zone *next_zone_(struct zone *zone)
++{
++	pg_data_t *pgdat = zone->zone_pgdat;
++
++	if (zone < pgdat->node_zones + MAX_NR_ZONES - 1)
++		zone++;
++	else
++		zone = NULL;
++	return zone;
++}
++
++#define for_each_zone_(zone)			        \
++	for (zone = (NODE_DATA(numa_node_id()))->node_zones; \
++	     zone;					\
++	     zone = next_zone_(zone))
++
++static unsigned long nr_free_zone_pages(int offset)
++{
++	struct zoneref *z;
++	struct zone *zone;
++	/* Just pick one node, since fallback list is circular */
++	unsigned long sum = 0;
++	struct zonelist *zonelist = node_zonelist(numa_node_id(), GFP_KERNEL);
++
++	for_each_zone_zonelist_(zone, z, zonelist, offset) {
++		unsigned long size =  zone_managed_pages(zone);
++		unsigned long high = high_wmark_pages(zone);
++
++		if (size > high)
++			sum += size - high;
++	}
++
++	return sum;
++}
++
++static int setup_per_zone_wmarks_extra(void)
++{
++	unsigned long pages_min = min_free_kbytes_ >> (PAGE_SHIFT - 10);
++	unsigned long lowmem_pages = 0;
++	// unsigned long vm_total_pages_ = nr_free_zone_pages(gfp_zone_(GFP_HIGHUSER_MOVABLE));
++	struct zone *zone;
++	unsigned long flags;
++
++	/* Calculate total number of !ZONE_HIGHMEM pages */
++	for_each_zone_(zone) {
++		if (!is_highmem(zone))
++			lowmem_pages += zone_managed_pages(zone);
++	}
++	if (!lowmem_pages || !vm_total_pages_)
++		return -EINVAL;
++
++	for_each_zone_(zone) {
++		u64 tmp, low;
++
++		spin_lock_irqsave(&zone->lock, flags);
++		tmp = (u64)pages_min * zone_managed_pages(zone);
++		do_div(tmp, lowmem_pages);
++		low = (u64)pages_low * zone_managed_pages(zone);
++		do_div(low, vm_total_pages_);
++		if (is_highmem(zone)) {
++			/*
++			 * __GFP_HIGH and PF_MEMALLOC allocations usually don't
++			 * need highmem pages, so cap pages_min to a small
++			 * value here.
++			 *
++			 * The WMARK_HIGH-WMARK_LOW and (WMARK_LOW-WMARK_MIN)
++			 * deltas control async page reclaim, and so should
++			 * not be capped for highmem.
++			 */
++			unsigned long min_pages;
++
++			min_pages = zone_managed_pages(zone) / 1024;
++			min_pages = clamp(min_pages, SWAP_CLUSTER_MAX, 128UL);
++			zone->_watermark[WMARK_MIN] = min_pages;
++		} else {
++			/*
++			 * If it's a lowmem zone, reserve a number of pages
++			 * proportionate to the zone's size.
++			 */
++			zone->_watermark[WMARK_MIN] = tmp;
++		}
++
++		/*
++		 * Set the kswapd watermarks distance according to the
++		 * scale factor in proportion to available memory, but
++		 * ensure a minimum size on small systems.
++		 */
++		tmp = max_t(u64, tmp >> 2,
++			    mult_frac(zone_managed_pages(zone),
++				      watermark_scale_factor_, 10000));
++
++		zone->watermark_boost = 0;
++		zone->_watermark[WMARK_LOW]  = min_wmark_pages(zone) + low + tmp;
++		zone->_watermark[WMARK_HIGH] = low_wmark_pages(zone) + tmp;
++		zone->_watermark[WMARK_PROMO] = high_wmark_pages(zone) + tmp;
++
++
++		spin_unlock_irqrestore(&zone->lock, flags);
++	}
++	return 0;
++}
++
++ssize_t extra_free_kbytes_show(struct kobject *kobj, struct kobj_attribute *attr,
++								char *buf)
++{
++	ssize_t ret;
++
++	mutex_lock(&mi_wmark_lock);
++	ret = sysfs_emit(buf, "min_free_kbytes: %d  watermark_scale_factor: %d"
++		" extra_free_kbytes: %d\n", min_free_kbytes_, watermark_scale_factor_,
++		extra_free_kbytes);
++	mutex_unlock(&mi_wmark_lock);
++	return ret;
++}
++
++/*
++ * Example in cmdline:
++ * step1(note: following 2 lines are a long command.):
++ *   echo `cat /proc/sys/vm/min_free_kbytes` " " `cat /proc/sys/vm/watermark_scale_factor` " "
++ *   `cat /proc/sys/vm/extra_free_kbytes` > /sys/kernel/mi_wmark/extra_free_kbytes
++ * step2:
++ *   cat /proc/sys/vm/lowmem_reserve_ratio
++ */
++ssize_t extra_free_kbytes_store(struct kobject *kobj, struct kobj_attribute *attr,
++							const char *buf, size_t count)
++{
++	int extra_free_kbytes_ = -1, min_free_kbytes__ = -1, watermark_scale_factor__ = -1;
++	int ret;
++
++	if (sscanf(buf, "%d %d %d", &min_free_kbytes__, &watermark_scale_factor__,
++		&extra_free_kbytes_) != 3) {
++		min_free_kbytes__ = -1;
++		watermark_scale_factor__ = -1;
++		if (sscanf(buf, "%d", &extra_free_kbytes_) != 1) {
++			return -EINVAL;
++		}
++	}
++	if (extra_free_kbytes_ < -1 || min_free_kbytes__ < -1 || watermark_scale_factor__ < -1)
++		return -EINVAL;
++	mutex_lock(&mi_wmark_lock);
++	if (extra_free_kbytes_ != -1) {
++		extra_free_kbytes = extra_free_kbytes_;
++		pages_low =  extra_free_kbytes >> (PAGE_SHIFT - 10);
++	}
++	if (min_free_kbytes__ != -1)
++		min_free_kbytes_ = min_free_kbytes__;
++	if (watermark_scale_factor__ != -1)
++		watermark_scale_factor_ = watermark_scale_factor__;
++	ret = setup_per_zone_wmarks_extra();
++	mutex_unlock(&mi_wmark_lock);
++	if (ret)
++		return ret;
++	pr_info("extra_free_kbytes_store pid=%d, comm=%s", current->pid, current->comm);
++	return count;
++}
++
++static MI_PERF_ATTR_RW(extra_free_kbytes);
++
++static struct attribute *attrs[] = {&kobj_attr_extra_free_kbytes.attr, NULL};
++
++static int mi_wmark_sysfs_create(void)
++{
++	int err;
++
++	mi_wmark_kobj = kobject_create_and_add("mi_wmark", kernel_kobj);
++	if (!mi_wmark_kobj) {
++		pr_err("failed to create mi_wmark node.\n");
++		return -ENOMEM;
++	}
++	err = sysfs_create_files(mi_wmark_kobj, (const struct attribute **)attrs);
++	if (err) {
++		pr_err("failed to create mi_wmark attrs.\n");
++		kobject_put(mi_wmark_kobj);
++		return err;
++	}
++	return 0;
++}
++
++static void mi_wmark_sysfs_destory(void)
++{
++	if (mi_wmark_kobj != NULL) {
++		kobject_put(mi_wmark_kobj);
++		mi_wmark_kobj = NULL;
++	}
++}
++
++
++
++int __init mi_wmark_init(void)
++{
++	int ret;
++
++	vm_total_pages_ = nr_free_zone_pages(gfp_zone_(GFP_HIGHUSER_MOVABLE));
++	if (!vm_total_pages_)
++		return -EINVAL;
++	ret = mi_wmark_sysfs_create();
++	if (ret)
++		return ret;
++	pr_info("mi_wmark init ok.\n");
++	return 0;
++}
++
++void __exit mi_wmark_exit(void)
++{
++	mi_wmark_sysfs_destory();
++}
++
++module_init(mi_wmark_init);
++module_exit(mi_wmark_exit);
++MODULE_LICENSE("GPL");
++MODULE_AUTHOR("zhouwenhao");
++MODULE_DESCRIPTION("A moudle to adjust kswapd watermark.");
+diff --git a/xiaomi/opensource/mi-wmark/mi_wmark.config b/xiaomi/opensource/mi-wmark/mi_wmark.config
+new file mode 100644
+index 00000000..478cf01c
+--- /dev/null
++++ b/xiaomi/opensource/mi-wmark/mi_wmark.config
+@@ -0,0 +1 @@
++CONFIG_MI_WMARK=m
+diff --git a/xiaomi/opensource/mi-wmark/mi_wmark.h b/xiaomi/opensource/mi-wmark/mi_wmark.h
+new file mode 100644
+index 00000000..6349d463
+--- /dev/null
++++ b/xiaomi/opensource/mi-wmark/mi_wmark.h
+@@ -0,0 +1,9 @@
++#ifndef _MI_PERF_MODULE_H_
++#define _MI_PERF_MODULE_H_
++
++#define MI_PERF_ATTR_RW(_name)	\
++	struct kobj_attribute kobj_attr_##_name =	\
++		__ATTR(_name, 0660,	\
++		_name##_show, _name##_store)
++
++#endif
+diff --git a/xiaomi/opensource/rss-monitor/Kconfig b/xiaomi/opensource/rss-monitor/Kconfig
+new file mode 100644
+index 00000000..8bc0c552
+--- /dev/null
++++ b/xiaomi/opensource/rss-monitor/Kconfig
+@@ -0,0 +1,3 @@
++# SPDX-License-Identifier: GPL-2.0-only
++config MI_RSS_MONITOR
++	tristate "Xiaomi rss monitor"
+diff --git a/xiaomi/opensource/rss-monitor/Makefile b/xiaomi/opensource/rss-monitor/Makefile
+new file mode 100644
+index 00000000..38025751
+--- /dev/null
++++ b/xiaomi/opensource/rss-monitor/Makefile
+@@ -0,0 +1,2 @@
++# SPDX-License-Identifier: GPL-2.0-only
++obj-$(CONFIG_MI_RSS_MONITOR) += rss_monitor.o
+diff --git a/xiaomi/opensource/rss-monitor/rss_monitor.c b/xiaomi/opensource/rss-monitor/rss_monitor.c
+new file mode 100644
+index 00000000..3ea0de2c
+--- /dev/null
++++ b/xiaomi/opensource/rss-monitor/rss_monitor.c
+@@ -0,0 +1,757 @@
++// SPDX-License-Identifier: GPL-2.0
++/*
++ * rss_monitor: per-process RSS memory change tracking via tracepoints.
++ * Reconstructed from the HyperOS 4.0 stock module (no public source).
++ *
++ * rss_stat probe: for a thread-group leader whose RSS counter moved by more than
++ * rss_threshold since the last report, queue a generic netlink event
++ * (family RSS_MONITOR, group "events"); sched_process_exit drops the entry.
++ */
++#include <linux/module.h>
++#include <linux/init.h>
++#include <linux/kernel.h>
++#include <linux/slab.h>
++#include <linux/list.h>
++#include <linux/rculist.h>
++#include <linux/hash.h>
++#include <linux/jiffies.h>
++#include <linux/ktime.h>
++#include <linux/mm_types.h>
++#include <linux/proc_fs.h>
++#include <linux/seq_file.h>
++#include <linux/sched.h>
++#include <linux/cred.h>
++#include <linux/mutex.h>
++#include <linux/spinlock.h>
++#include <linux/atomic.h>
++#include <linux/workqueue.h>
++#include <linux/tracepoint.h>
++#include <linux/jump_label.h>
++#include <linux/uaccess.h>
++#include <linux/string.h>
++#include <net/genetlink.h>
++#include <net/net_namespace.h>
++
++#define HT_BITS 10
++
++struct rss_track_entry {
++	struct hlist_node node;
++	spinlock_t lock;
++	int tgid;
++	int last[NR_MM_COUNTERS];
++	int pad;
++	unsigned long last_report;
++	struct rcu_head rcu;
++};
++
++struct rss_nl_work {
++	struct work_struct work;
++	int tgid;
++	int ppid;
++	int uid;
++	char comm[TASK_COMM_LEN];
++	int new_rss[NR_MM_COUNTERS];
++	int old_rss[NR_MM_COUNTERS];
++};
++
++static struct rss_mon_s {
++	u64 rss_thresh_pages;
++	unsigned long time_thresh_jiffies;
++	struct hlist_head ht[1 << HT_BITS];
++	int enabled;
++	unsigned long rss_threshold_kb;
++	unsigned long time_threshold_ms;
++	int debug;
++	unsigned long event_threshold;
++	unsigned long max_pending_works;
++	spinlock_t lock;
++	struct kmem_cache *entry_cache;
++	struct kmem_cache *work_cache;
++	struct workqueue_struct *wq;
++	atomic_t events_this_sec;
++	unsigned long window_start;
++	struct proc_dir_entry *dir;
++	atomic_t entry_count;
++	atomic_t dropped_events;
++	atomic_t pending_works;
++	struct static_key_false debug_key;
++	atomic64_t probe_ns_total;
++	atomic64_t probe_count;
++} rss_mon;
++
++struct interest {
++	const char *name;
++	void *probe;
++	struct tracepoint *tp;
++};
++
++static void rss_stat_probe(void *data, struct mm_struct *mm, int member);
++static void process_exit_probe(void *data, struct task_struct *p);
++
++static struct interest interests[] = {
++	{ "rss_stat", rss_stat_probe, NULL },
++	{ "sched_process_exit", process_exit_probe, NULL },
++};
++
++static DEFINE_MUTEX(rss_enable_mutex);
++
++static const struct genl_multicast_group rss_mon_mcgrps[] = {
++	{ .name = "events" },
++};
++
++static struct genl_family rss_mon_genl_family __ro_after_init = {
++	.name = "RSS_MONITOR",
++	.version = 1,
++	.maxattr = 7,
++	.mcgrps = rss_mon_mcgrps,
++	.n_mcgrps = ARRAY_SIZE(rss_mon_mcgrps),
++	.module = THIS_MODULE,
++};
++
++static void lookup_tracepoints(struct tracepoint *tp, void *priv)
++{
++	int i;
++
++	for (i = 0; i < ARRAY_SIZE(interests); i++)
++		if (!strcmp(interests[i].name, tp->name))
++			interests[i].tp = tp;
++}
++
++/* ---- proc files ---- */
++
++static int proc_enable_open(struct inode *inode, struct file *file);
++static int proc_enable_show(struct seq_file *m, void *v)
++{
++	seq_printf(m, "%d\n", rss_mon.enabled);
++	return 0;
++}
++
++static int proc_enable_open(struct inode *inode, struct file *file)
++{
++	return single_open(file, proc_enable_show, NULL);
++}
++
++static ssize_t proc_enable_write(struct file *file, const char __user *ubuf,
++				 size_t count, loff_t *ppos)
++{
++	int val = 0, on, ret, i;
++
++	ret = kstrtoint_from_user(ubuf, count, 10, &val);
++	if (ret)
++		return ret;
++	on = val;
++	if (on < 0 || on > 1)
++		return -EINVAL;
++
++	mutex_lock(&rss_enable_mutex);
++	if (on == 1 && !rss_mon.enabled) {
++		atomic_set(&rss_mon.dropped_events, 0);
++		atomic_set(&rss_mon.events_this_sec, 0);
++		ret = tracepoint_probe_register(interests[0].tp, interests[0].probe, NULL);
++		if (ret) {
++			mutex_unlock(&rss_enable_mutex);
++			return ret;
++		}
++		WRITE_ONCE(rss_mon.enabled, 1);
++		pr_err("rss_monitor: enabled\n");
++	} else if (on == 0 && rss_mon.enabled) {
++		WRITE_ONCE(rss_mon.enabled, 0);
++		ret = tracepoint_probe_unregister(interests[0].tp, interests[0].probe, NULL);
++		if (ret) {
++			WRITE_ONCE(rss_mon.enabled, 1);
++			mutex_unlock(&rss_enable_mutex);
++			return ret;
++		}
++		tracepoint_synchronize_unregister();
++		rcu_barrier();
++		flush_workqueue(rss_mon.wq);
++		spin_lock(&rss_mon.lock);
++		for (i = 0; i < (1 << HT_BITS); i++) {
++			struct hlist_node *pos, *tmp;
++
++			hlist_for_each_safe(pos, tmp, &rss_mon.ht[i]) {
++				hlist_del_init(pos);
++				kmem_cache_free(rss_mon.entry_cache,
++						hlist_entry(pos, struct rss_track_entry, node));
++			}
++		}
++		atomic_set(&rss_mon.entry_count, 0);
++		spin_unlock(&rss_mon.lock);
++		atomic_set(&rss_mon.dropped_events, 0);
++		atomic_set(&rss_mon.events_this_sec, 0);
++		atomic64_set(&rss_mon.probe_ns_total, 0);
++		atomic64_set(&rss_mon.probe_count, 0);
++		pr_err("rss_monitor: disabled\n");
++	}
++	mutex_unlock(&rss_enable_mutex);
++	return count;
++}
++
++static int proc_rss_threshold_show(struct seq_file *m, void *v)
++{
++	seq_printf(m, "%lu\n", READ_ONCE(rss_mon.rss_threshold_kb));
++	return 0;
++}
++
++static int proc_rss_threshold_open(struct inode *inode, struct file *file)
++{
++	return single_open(file, proc_rss_threshold_show, NULL);
++}
++
++static ssize_t proc_rss_threshold_write(struct file *file, const char __user *ubuf,
++					size_t count, loff_t *ppos)
++{
++	unsigned long val = 0;
++	int ret;
++
++	ret = kstrtoul_from_user(ubuf, count, 10, &val);
++	if (ret)
++		return ret;
++	if (val > (ULONG_MAX >> 10))
++		return -ERANGE;
++	rss_mon.rss_threshold_kb = val;
++	rss_mon.rss_thresh_pages = (val << 10) >> PAGE_SHIFT;
++	return count;
++}
++
++static int proc_time_threshold_show(struct seq_file *m, void *v)
++{
++	seq_printf(m, "%lu\n", READ_ONCE(rss_mon.time_threshold_ms));
++	return 0;
++}
++
++static int proc_time_threshold_open(struct inode *inode, struct file *file)
++{
++	return single_open(file, proc_time_threshold_show, NULL);
++}
++
++static ssize_t proc_time_threshold_write(struct file *file, const char __user *ubuf,
++					 size_t count, loff_t *ppos)
++{
++	unsigned long val = 0;
++	int ret;
++
++	ret = kstrtoul_from_user(ubuf, count, 10, &val);
++	if (ret)
++		return ret;
++	if (val > UINT_MAX)
++		return -ERANGE;
++	rss_mon.time_threshold_ms = val;
++	rss_mon.time_thresh_jiffies = msecs_to_jiffies(val);
++	return count;
++}
++
++static int proc_debug_show(struct seq_file *m, void *v)
++{
++	seq_printf(m, "%d\n", rss_mon.debug);
++	return 0;
++}
++
++static int proc_debug_open(struct inode *inode, struct file *file)
++{
++	return single_open(file, proc_debug_show, NULL);
++}
++
++static ssize_t proc_debug_write(struct file *file, const char __user *ubuf,
++				size_t count, loff_t *ppos)
++{
++	int val = 0, ret;
++
++	ret = kstrtoint_from_user(ubuf, count, 10, &val);
++	if (ret)
++		return ret;
++	if (val < 0 || val > 1)
++		return -EINVAL;
++	mutex_lock(&rss_enable_mutex);
++	if (val && !rss_mon.debug) {
++		static_branch_enable(&rss_mon.debug_key);
++		rss_mon.debug = 1;
++	} else if (!val && rss_mon.debug) {
++		static_branch_disable(&rss_mon.debug_key);
++		rss_mon.debug = 0;
++	}
++	mutex_unlock(&rss_enable_mutex);
++	return count;
++}
++
++static int proc_event_threshold_show(struct seq_file *m, void *v)
++{
++	seq_printf(m, "%lu\n", READ_ONCE(rss_mon.event_threshold));
++	return 0;
++}
++
++static int proc_event_threshold_open(struct inode *inode, struct file *file)
++{
++	return single_open(file, proc_event_threshold_show, NULL);
++}
++
++static ssize_t proc_event_threshold_write(struct file *file, const char __user *ubuf,
++					  size_t count, loff_t *ppos)
++{
++	unsigned long val = 0;
++	int ret;
++
++	ret = kstrtoul_from_user(ubuf, count, 10, &val);
++	if (ret)
++		return ret;
++	if (!val)
++		return -EINVAL;
++	rss_mon.event_threshold = val;
++	return count;
++}
++
++static int proc_max_pending_works_show(struct seq_file *m, void *v)
++{
++	seq_printf(m, "%lu\n", READ_ONCE(rss_mon.max_pending_works));
++	return 0;
++}
++
++static int proc_max_pending_works_open(struct inode *inode, struct file *file)
++{
++	return single_open(file, proc_max_pending_works_show, NULL);
++}
++
++static ssize_t proc_max_pending_works_write(struct file *file, const char __user *ubuf,
++					    size_t count, loff_t *ppos)
++{
++	unsigned long val = 0;
++	int ret;
++
++	ret = kstrtoul_from_user(ubuf, count, 10, &val);
++	if (ret)
++		return ret;
++	if (!val)
++		return -EINVAL;
++	rss_mon.max_pending_works = val;
++	return count;
++}
++
++static int proc_stats_show(struct seq_file *m, void *v)
++{
++	int cnt = atomic_read(&rss_mon.entry_count);
++	s64 total, n;
++
++	seq_printf(m, "entry_count: %d\n", cnt);
++	seq_printf(m, "memory_bytes: %zu\n", (size_t)cnt * sizeof(struct rss_track_entry));
++	seq_printf(m, "events_this_sec: %d\n", atomic_read(&rss_mon.events_this_sec));
++	seq_printf(m, "dropped_events: %d\n", atomic_read(&rss_mon.dropped_events));
++	seq_printf(m, "pending_works: %d\n", atomic_read(&rss_mon.pending_works));
++	if (rss_mon.debug) {
++		total = atomic64_read(&rss_mon.probe_ns_total);
++		n = atomic64_read(&rss_mon.probe_count);
++		seq_printf(m, "probe_avg_ns: %lld\n", n >= 1 ? total / n : 0);
++	}
++	return 0;
++}
++
++static int proc_stats_open(struct inode *inode, struct file *file)
++{
++	return single_open(file, proc_stats_show, NULL);
++}
++
++static ssize_t proc_stats_write(struct file *file, const char __user *ubuf,
++				size_t count, loff_t *ppos)
++{
++	int val = 0, ret;
++
++	ret = kstrtoint_from_user(ubuf, count, 10, &val);
++	if (ret)
++		return ret;
++	if (val != 1)
++		return -EINVAL;
++	atomic_set(&rss_mon.dropped_events, 0);
++	atomic_set(&rss_mon.events_this_sec, 0);
++	atomic64_set(&rss_mon.probe_ns_total, 0);
++	atomic64_set(&rss_mon.probe_count, 0);
++	return count;
++}
++
++#define RSS_PROC_OPS(name)						\
++static const struct proc_ops proc_##name##_ops = {			\
++	.proc_open	= proc_##name##_open,				\
++	.proc_read	= seq_read,					\
++	.proc_write	= proc_##name##_write,				\
++	.proc_lseek	= seq_lseek,					\
++	.proc_release	= single_release,				\
++}
++
++RSS_PROC_OPS(enable);
++RSS_PROC_OPS(rss_threshold);
++RSS_PROC_OPS(time_threshold);
++RSS_PROC_OPS(debug);
++RSS_PROC_OPS(event_threshold);
++RSS_PROC_OPS(max_pending_works);
++RSS_PROC_OPS(stats);
++
++/* ---- tracepoint probes ---- */
++
++static bool rss_comm_filtered(const char *comm);
++static bool rss_rate_allow(void);
++static void rss_nl_send_work(struct work_struct *work);
++
++static void rss_track_entry_free_rcu(struct rcu_head *head)
++{
++	kmem_cache_free(rss_mon.entry_cache, container_of(head, struct rss_track_entry, rcu));
++}
++
++static void process_exit_probe(void *data, struct task_struct *p)
++{
++	int tgid = p->pid;
++	struct rss_track_entry *e;
++	unsigned long flags;
++
++	if (!READ_ONCE(rss_mon.enabled) || p->pid != p->tgid)
++		return;
++	spin_lock_irqsave(&rss_mon.lock, flags);
++	hlist_for_each_entry(e, &rss_mon.ht[hash_32(tgid, HT_BITS)], node) {
++		if (e->tgid == tgid) {
++			hlist_del_init_rcu(&e->node);
++			atomic_dec(&rss_mon.entry_count);
++			spin_unlock_irqrestore(&rss_mon.lock, flags);
++			if (static_branch_unlikely(&rss_mon.debug_key))
++				pr_err("rss_monitor: exit tgid=%d\n", tgid);
++			call_rcu(&e->rcu, rss_track_entry_free_rcu);
++			return;
++		}
++	}
++	spin_unlock_irqrestore(&rss_mon.lock, flags);
++}
++
++static noinline void rss_ht_try_insert(int tgid, struct task_struct *p, struct mm_struct *mm)
++{
++	struct rss_track_entry *e, *e2;
++	struct hlist_head *head;
++	int i;
++	unsigned long flags;
++
++	if (rss_comm_filtered(p->comm)) {
++		if (static_branch_unlikely(&rss_mon.debug_key))
++			pr_err("rss_monitor: filtered tgid=%d comm=%s\n", tgid, p->comm);
++		return;
++	}
++	e = kmem_cache_alloc(rss_mon.entry_cache, GFP_ATOMIC);
++	if (!e)
++		return;
++	e->tgid = tgid;
++	spin_lock_init(&e->lock);
++	for (i = 0; i < NR_MM_COUNTERS; i++)
++		e->last[i] = percpu_counter_read_positive(&mm->rss_stat[i]);
++	e->last_report = 0;
++	e->pad = 0;
++
++	spin_lock_irqsave(&rss_mon.lock, flags);
++	head = &rss_mon.ht[hash_32(tgid, HT_BITS)];
++	hlist_for_each_entry(e2, head, node) {
++		if (e2->tgid == tgid) {
++			spin_unlock_irqrestore(&rss_mon.lock, flags);
++			kmem_cache_free(rss_mon.entry_cache, e);
++			if (static_branch_unlikely(&rss_mon.debug_key))
++				pr_err("rss_monitor: dup tgid=%d, skip insert\n", tgid);
++			return;
++		}
++	}
++	hlist_add_head_rcu(&e->node, head);
++	atomic_inc(&rss_mon.entry_count);
++	spin_unlock_irqrestore(&rss_mon.lock, flags);
++	if (static_branch_unlikely(&rss_mon.debug_key))
++		pr_err("rss_monitor: insert tgid=%d comm=%s\n", tgid, p->comm);
++}
++
++static noinline bool rss_check_and_report(struct rss_track_entry *e, struct task_struct *p,
++				 int member, int old, int new)
++{
++	unsigned long now = jiffies;
++	struct rss_nl_work *w;
++	kuid_t uid;
++
++	if (e->last_report && time_before(now, e->last_report + READ_ONCE(rss_mon.time_thresh_jiffies))) {
++		if (static_branch_unlikely(&rss_mon.debug_key))
++			pr_err("rss_monitor: throttled tgid=%d\n", e->tgid);
++		return false;
++	}
++	if (!rss_rate_allow())
++		return false;
++	if (atomic_inc_return(&rss_mon.pending_works) > READ_ONCE(rss_mon.max_pending_works)) {
++		atomic_dec(&rss_mon.pending_works);
++		atomic_inc(&rss_mon.dropped_events);
++		return false;
++	}
++	w = kmem_cache_alloc(rss_mon.work_cache, GFP_ATOMIC);
++	if (!w) {
++		atomic_dec(&rss_mon.pending_works);
++		atomic_inc(&rss_mon.dropped_events);
++		return false;
++	}
++	w->tgid = e->tgid;
++	w->ppid = rcu_dereference(p->real_parent)->tgid;
++	rcu_read_lock();
++	uid = __task_cred(p)->uid;
++	rcu_read_unlock();
++	w->uid = uid.val;
++	memcpy(w->comm, p->comm, TASK_COMM_LEN);
++	memcpy(w->new_rss, e->last, sizeof(w->new_rss));
++	memcpy(w->old_rss, e->last, sizeof(w->old_rss));
++	w->new_rss[member] = new;
++	w->old_rss[member] = old;
++	INIT_WORK(&w->work, rss_nl_send_work);
++	queue_work(rss_mon.wq, &w->work);
++	e->last_report = now;
++	if (static_branch_unlikely(&rss_mon.debug_key))
++		pr_err("rss_monitor: report tgid=%d comm=%s member=%d delta=%d pages\n",
++		       e->tgid, p->comm, member, new - old);
++	return true;
++}
++
++static void rss_stat_probe(void *data, struct mm_struct *mm, int member)
++{
++	struct task_struct *p;
++	struct rss_track_entry *e;
++	u64 start = 0;
++	int tgid, cur, old;
++	int *last;
++	unsigned long flags;
++
++	if (!READ_ONCE(rss_mon.enabled) || !mm || member < 0 || member >= NR_MM_COUNTERS)
++		return;
++	if (static_branch_unlikely(&rss_mon.debug_key))
++		start = ktime_get();
++	rcu_read_lock();
++	p = current;
++	if (unlikely(p->mm != mm)) {
++		p = rcu_dereference(mm->owner);
++		if (!p)
++			goto out;
++	}
++	if (p->flags & PF_KTHREAD)
++		goto out;
++	tgid = p->tgid;
++	if (p->pid != tgid)
++		goto out;
++	hlist_for_each_entry_rcu(e, &rss_mon.ht[hash_32(tgid, HT_BITS)], node) {
++		if (e->tgid == tgid)
++			goto found;
++	}
++	rss_ht_try_insert(tgid, p, mm);
++	goto out;
++found:
++	spin_lock_irqsave(&e->lock, flags);
++	cur = percpu_counter_read_positive(&mm->rss_stat[member]);
++	last = &e->last[member];
++	old = READ_ONCE(*last);
++	if (unlikely(READ_ONCE(rss_mon.rss_thresh_pages) <= (long)abs(cur - old))) {
++		if (rss_check_and_report(e, p, member, old, cur))
++			*last = cur;
++	}
++	spin_unlock_irqrestore(&e->lock, flags);
++out:
++	rcu_read_unlock();
++	if (static_branch_unlikely(&rss_mon.debug_key) && start) {
++		atomic64_add(ktime_get() - start, &rss_mon.probe_ns_total);
++		atomic64_inc(&rss_mon.probe_count);
++	}
++}
++
++static noinline bool rss_comm_filtered(const char *comm)
++{
++	return !strcmp(comm, "sh") || !strcmp(comm, "dumpsys");
++}
++
++static noinline bool rss_rate_allow(void)
++{
++	unsigned long now = jiffies;
++	long cnt;
++	unsigned long thr;
++	unsigned long flags;
++
++	spin_lock_irqsave(&rss_mon.lock, flags);
++	if (time_after(now, READ_ONCE(rss_mon.window_start) + HZ)) {
++		atomic_set(&rss_mon.events_this_sec, 0);
++		rss_mon.window_start = now;
++	}
++	cnt = atomic_inc_return(&rss_mon.events_this_sec);
++	thr = READ_ONCE(rss_mon.event_threshold);
++	spin_unlock_irqrestore(&rss_mon.lock, flags);
++	if (thr < cnt) {
++		atomic_inc(&rss_mon.dropped_events);
++		if (static_branch_unlikely(&rss_mon.debug_key))
++			pr_err("rss_monitor: rate limited, dropped=%d\n",
++			       atomic_read(&rss_mon.dropped_events));
++	}
++	return thr >= cnt;
++}
++
++static void rss_nl_send_work(struct work_struct *work)
++{
++	struct rss_nl_work *w = container_of(work, struct rss_nl_work, work);
++	struct sk_buff *skb;
++	void *hdr;
++	u64 newb[NR_MM_COUNTERS], oldb[NR_MM_COUNTERS];
++	int i, ret;
++
++	for (i = 0; i < NR_MM_COUNTERS; i++) {
++		newb[i] = (u64)(long)w->new_rss[i] << PAGE_SHIFT;
++		oldb[i] = (u64)(long)w->old_rss[i] << PAGE_SHIFT;
++	}
++	skb = genlmsg_new(nla_total_size(4) * 4 + nla_total_size(TASK_COMM_LEN) +
++			  nla_total_size(sizeof(newb)) * 2, GFP_KERNEL);
++	if (!skb) {
++		if (static_branch_unlikely(&rss_mon.debug_key))
++			pr_err("rss_monitor: send failed tgid=%d ret=-ENOMEM\n", w->tgid);
++		goto out;
++	}
++	hdr = genlmsg_put(skb, 0, 0, &rss_mon_genl_family, 0, 0);
++	if (!hdr)
++		goto nla_fail;
++	if (nla_put_u32(skb, 1, 50004) ||
++	    nla_put_u32(skb, 2, w->tgid) ||
++	    nla_put_u32(skb, 3, w->ppid) ||
++	    nla_put_u32(skb, 4, w->uid) ||
++	    nla_put(skb, 5, TASK_COMM_LEN, w->comm) ||
++	    nla_put(skb, 6, sizeof(newb), newb) ||
++	    nla_put(skb, 7, sizeof(oldb), oldb))
++		goto nla_fail;
++	genlmsg_end(skb, hdr);
++	ret = genlmsg_multicast(&rss_mon_genl_family, skb, 0, 0, GFP_KERNEL);
++	if (ret == -ESRCH) {
++		if (static_branch_unlikely(&rss_mon.debug_key))
++			pr_err("rss_monitor: no listener, skip send\n");
++	} else if (ret) {
++		if (static_branch_unlikely(&rss_mon.debug_key))
++			pr_err("rss_monitor: send failed tgid=%d ret=%d\n", w->tgid, ret);
++	} else {
++		if (static_branch_unlikely(&rss_mon.debug_key))
++			pr_err("rss_monitor: sent tgid=%d\n", w->tgid);
++	}
++	goto out;
++nla_fail:
++	if (static_branch_unlikely(&rss_mon.debug_key))
++		pr_err("rss_monitor: send failed tgid=%d ret=-EMSGSIZE\n", w->tgid);
++	nlmsg_free(skb);
++out:
++	atomic_dec(&rss_mon.pending_works);
++	kmem_cache_free(rss_mon.work_cache, w);
++}
++
++static int __init rss_monitor_init(void)
++{
++	int ret, i;
++
++	rss_mon.rss_threshold_kb = 3072;
++	rss_mon.time_threshold_ms = 2500;
++	rss_mon.time_thresh_jiffies = msecs_to_jiffies(2500);
++	rss_mon.rss_thresh_pages = 768;
++	rss_mon.event_threshold = 10;
++	rss_mon.enabled = 0;
++	rss_mon.debug = 0;
++	rss_mon.max_pending_works = 256;
++	memset(rss_mon.ht, 0, sizeof(rss_mon.ht));
++	spin_lock_init(&rss_mon.lock);
++	atomic_set(&rss_mon.entry_count, 0);
++	atomic_set(&rss_mon.dropped_events, 0);
++	atomic_set(&rss_mon.pending_works, 0);
++	atomic_set(&rss_mon.events_this_sec, 0);
++	rss_mon.window_start = jiffies;
++	atomic64_set(&rss_mon.probe_ns_total, 0);
++	atomic64_set(&rss_mon.probe_count, 0);
++
++	rss_mon.entry_cache = kmem_cache_create("rss_track_entry", sizeof(struct rss_track_entry), 0, 0, NULL);
++	if (!rss_mon.entry_cache)
++		return -ENOMEM;
++	rss_mon.work_cache = kmem_cache_create("rss_nl_work", sizeof(struct rss_nl_work), 0, 0, NULL);
++	if (!rss_mon.work_cache) {
++		ret = -ENOMEM;
++		goto err_entry_cache;
++	}
++	rss_mon.wq = alloc_workqueue("rss_mon_wq", WQ_UNBOUND | WQ_MEM_RECLAIM, 0);
++	if (!rss_mon.wq) {
++		ret = -ENOMEM;
++		goto err_work_cache;
++	}
++	ret = genl_register_family(&rss_mon_genl_family);
++	if (ret)
++		goto err_wq;
++	for_each_kernel_tracepoint(lookup_tracepoints, NULL);
++	for (i = 0; i < ARRAY_SIZE(interests); i++) {
++		if (!interests[i].tp) {
++			pr_err("rss_monitor: tracepoint %s not found\n", interests[i].name);
++			ret = -ENOENT;
++			goto err_genl;
++		}
++	}
++	ret = tracepoint_probe_register(interests[1].tp, interests[1].probe, NULL);
++	if (ret)
++		goto err_genl;
++	rss_mon.dir = proc_mkdir("rss_monitor", NULL);
++	if (!rss_mon.dir) {
++		ret = -ENOMEM;
++		goto err_exit_probe;
++	}
++	if (!proc_create("enable", 0644, rss_mon.dir, &proc_enable_ops) ||
++	    !proc_create("rss_threshold", 0644, rss_mon.dir, &proc_rss_threshold_ops) ||
++	    !proc_create("time_threshold", 0644, rss_mon.dir, &proc_time_threshold_ops) ||
++	    !proc_create("debug", 0644, rss_mon.dir, &proc_debug_ops) ||
++	    !proc_create("event_threshold", 0644, rss_mon.dir, &proc_event_threshold_ops) ||
++	    !proc_create("max_pending_works", 0644, rss_mon.dir, &proc_max_pending_works_ops) ||
++	    !proc_create("stats", 0644, rss_mon.dir, &proc_stats_ops)) {
++		ret = -ENOMEM;
++		goto err_proc;
++	}
++	pr_err("rss_monitor: loaded\n");
++	return 0;
++
++err_proc:
++	proc_remove(rss_mon.dir);
++err_exit_probe:
++	tracepoint_probe_unregister(interests[1].tp, interests[1].probe, NULL);
++	tracepoint_synchronize_unregister();
++	rcu_barrier();
++err_genl:
++	genl_unregister_family(&rss_mon_genl_family);
++err_wq:
++	destroy_workqueue(rss_mon.wq);
++err_work_cache:
++	kmem_cache_destroy(rss_mon.work_cache);
++err_entry_cache:
++	kmem_cache_destroy(rss_mon.entry_cache);
++	return ret;
++}
++
++static void __exit rss_monitor_exit(void)
++{
++	int i;
++
++	/* Drain proc writers before serializing enable/disable and teardown. */
++	proc_remove(rss_mon.dir);
++	mutex_lock(&rss_enable_mutex);
++	if (rss_mon.enabled)
++		tracepoint_probe_unregister(interests[0].tp, interests[0].probe, NULL);
++	WRITE_ONCE(rss_mon.enabled, 0);
++	tracepoint_probe_unregister(interests[1].tp, interests[1].probe, NULL);
++	tracepoint_synchronize_unregister();
++	rcu_barrier();
++	flush_workqueue(rss_mon.wq);
++	destroy_workqueue(rss_mon.wq);
++	genl_unregister_family(&rss_mon_genl_family);
++	spin_lock(&rss_mon.lock);
++	for (i = 0; i < (1 << HT_BITS); i++) {
++		struct hlist_node *pos, *tmp;
++
++		hlist_for_each_safe(pos, tmp, &rss_mon.ht[i]) {
++			hlist_del_init(pos);
++			kmem_cache_free(rss_mon.entry_cache,
++					hlist_entry(pos, struct rss_track_entry, node));
++		}
++	}
++	atomic_set(&rss_mon.entry_count, 0);
++	spin_unlock(&rss_mon.lock);
++	kmem_cache_destroy(rss_mon.entry_cache);
++	kmem_cache_destroy(rss_mon.work_cache);
++	mutex_unlock(&rss_enable_mutex);
++	pr_err("rss_monitor: unloaded\n");
++}
++
++module_init(rss_monitor_init);
++module_exit(rss_monitor_exit);
++MODULE_LICENSE("GPL");
++MODULE_AUTHOR("gaoxiang17 <gaoxiang17@xiaomi.com>");
++MODULE_DESCRIPTION("Per-process RSS memory change tracking via tracepoints");
+diff --git a/xiaomi/opensource/rss-monitor/rss_monitor.config b/xiaomi/opensource/rss-monitor/rss_monitor.config
+new file mode 100644
+index 00000000..2a6c8fc2
+--- /dev/null
++++ b/xiaomi/opensource/rss-monitor/rss_monitor.config
+@@ -0,0 +1 @@
++CONFIG_MI_RSS_MONITOR=m
+diff --git a/xiaomi/opensource/sla/Kconfig b/xiaomi/opensource/sla/Kconfig
+new file mode 100644
+index 00000000..bf5c12da
+--- /dev/null
++++ b/xiaomi/opensource/sla/Kconfig
+@@ -0,0 +1,3 @@
++# SPDX-License-Identifier: GPL-2.0-only
++config MI_SLA
++	tristate "Xiaomi sla"
+diff --git a/xiaomi/opensource/sla/Makefile b/xiaomi/opensource/sla/Makefile
+new file mode 100644
+index 00000000..b6b73cc0
+--- /dev/null
++++ b/xiaomi/opensource/sla/Makefile
+@@ -0,0 +1,3 @@
++# SPDX-License-Identifier: GPL-2.0-only
++obj-$(CONFIG_MI_SLA) += sla.o
++sla-y := stats.o
+diff --git a/xiaomi/opensource/sla/sla.config b/xiaomi/opensource/sla/sla.config
+new file mode 100644
+index 00000000..8466a90a
+--- /dev/null
++++ b/xiaomi/opensource/sla/sla.config
+@@ -0,0 +1 @@
++CONFIG_MI_SLA=m
+diff --git a/xiaomi/opensource/sla/sla_stats.h b/xiaomi/opensource/sla/sla_stats.h
+new file mode 100644
+index 00000000..935259fc
+--- /dev/null
++++ b/xiaomi/opensource/sla/sla_stats.h
+@@ -0,0 +1,93 @@
++/*
++    Copyright (c) 2018, The Linux Foundation. All rights reserved.
++
++    This program is free software; you can redistribute it and/or modify it under the terms
++    of the GNU General Public License version 2 and only version 2 as published by the Free
++    Software Foundation.
++
++    This program is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY;
++    without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
++    See the GNU General Public License for more details.
++*/
++
++#ifndef __NET_SLA_STATS_H__
++#define __NET_SLA_STATS_H__
++
++/* config */
++#define CMD_ENABLE          "enable="
++#define CMD_RATE_ON         "rate_on="
++#define CMD_PORTS           "ports="
++#define CMD_RESET_TRAFFIC   "reset_traffic="
++#define CMD_HASH_PRINT      "hash_print"
++#define CMD_HASH_CLEAR      "hash_clear"
++#define CMD_MAX_SIZE        "max_size="
++#define CMD_LIMIT_TIME      "limit_time="
++#define CMD_WLAN_IFNAME     "wlan_interface="
++#define CMD_WWAN_IFNAME     "data_interface="
++#define CMD_IFACE_ADD       "iface="
++#define CMD_VOIP_ENABLE     "voip_enable="
++#define CMD_VOIP_UID        "voip_uid="
++#define PORTS_MAX           127
++#define CONFIG_CMD_MAX      (PORTS_MAX*6 + 18)  // 6 is max char num. strlen("xxxxx,"). 18 used for CMD_PORTS
++#define IF_NAME_LEN         16  //equal to IFNAMSIZ
++#define VOIP_STATE_MAX      21
++/* sla_stats_entry */
++#define STATS_MAGIC         0x686A7379
++#define ENTRY_TOTAL         1279
++
++/* link_type */
++#define LT_INVALID       0
++#define LT_UPLINK        1
++#define LT_DOWNLINK     2
++
++struct sla_config
++{
++    u8 enable;      // 0:disable, 1:enable
++    u8 rate_on;     // 0:off, 1:on
++    u16 ports[PORTS_MAX];   // the local ports, sla will statistics packets under these ports
++    u16 max_size;   // The max size of the consolidated packet
++    u16 limit_time;   // The max time between consolidated packets
++    u8 voip_enable;
++    uid_t voip_uid;
++};
++
++struct sla_stats_entry //16 bytes
++{
++    u64 timestamp;  //Packet arrival timestamp in ms
++    u32 size;       //Size of packet in Bytes
++    u16 port;       //Source port of the packet to identify the socket flow it belongs to
++    u8 link_type;  //Uplink or downlink. LT_INVALID:invalid, LT_UPLINK:uplink, LT_DOWNLINK:downlink
++    u8 discard;    //Tagged discarded, used only as a timestamp reference. 1:true, 0:false
++};
++
++struct sla_interface_stats //16 bytes + circular buffer
++{
++    u32 magic_num;   //magic_num is 0x686A7379, Used to indicate that the buffer status is ready
++    u32 total;      //The total number of entries
++    u32 cur_idx;    //The index of the entry currently being written or next. Starting from 0.
++    u32 reserve;    //reserve field
++    struct sla_stats_entry entries[ENTRY_TOTAL];  //pointer of first entry, alse circular buffer's head pointer
++};
++
++struct sla_stats_buffer;
++
++struct sla_interface
++{
++    struct list_head interface_list_hook;
++    struct proc_dir_entry *mmap_file;
++    struct proc_dir_entry *total_stats_file;
++    u64    total_trfc;
++    struct sla_interface_stats *mmap_struct;
++    char   interface_name[IF_NAME_LEN];
++    struct sla_stats_buffer *buffer;
++    u32 cur_idx;
++
++};
++
++struct sla_voip_state
++{
++    __be32 address;
++    __be16 port;
++};
++
++#endif
+diff --git a/xiaomi/opensource/sla/stats.c b/xiaomi/opensource/sla/stats.c
+new file mode 100644
+index 00000000..9f2bad0e
+--- /dev/null
++++ b/xiaomi/opensource/sla/stats.c
+@@ -0,0 +1,1086 @@
++/*
++    Copyright (c) 2018, The Linux Foundation. All rights reserved.
++
++    This program is free software; you can redistribute it and/or modify it under the terms
++    of the GNU General Public License version 2 and only version 2 as published by the Free
++    Software Foundation.
++
++    This program is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY;
++    without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
++    See the GNU General Public License for more details.
++*/
++#include <linux/gfp.h>
++#include <linux/kernel.h>
++#include <linux/export.h>
++#include <linux/module.h>
++#include <asm/uaccess.h>
++#include <linux/seq_file.h>
++#include <linux/mm.h>
++#include <linux/slab.h>
++#include <linux/tcp.h>
++#include <linux/udp.h>
++#include <linux/ip.h>
++#include <linux/version.h>
++#include <linux/skbuff.h>
++#include <linux/netfilter.h>
++#include <linux/netfilter_ipv4.h>
++#include <linux/moduleparam.h>
++#include <linux/spinlock.h>
++#include <linux/netfilter_ipv4/ip_tables.h>
++#include <linux/hash.h>
++#include <linux/rculist.h>
++#include <linux/debugfs.h>
++#include <linux/proc_fs.h>
++#include <linux/list.h>
++#include <linux/ktime.h>
++#include <linux/kref.h>
++#include <linux/mutex.h>
++#include <net/ip.h>
++
++#include "sla_stats.h"
++
++/* about fs config */
++#define USE_PROCFS
++
++/* about stats */
++#define STATS_BUF_SIZE (sizeof(struct sla_interface_stats)) //16*(1+ENTRY_TOTAL) = (20*1024)
++
++#define MMAP_FILE_SUFFIX "_mmap"
++#define TOTAL_STATS_FILE_SUFFIX "_stats"
++#define VOIP_STATS_FILE "sla_voip_state"
++
++#if (LINUX_VERSION_CODE < KERNEL_VERSION(5, 17, 0))
++/*
++ * Commit 359745d78351 ("proc: remove PDE_DATA() completely")
++ * Replaced PDE_DATA() with pde_data()
++ */
++#define pde_data(inode) PDE_DATA(inode)
++#endif
++
++static DEFINE_MUTEX(sla_config_mutex);
++static DEFINE_SPINLOCK(stats_spin_lock);
++
++struct sla_stats_buffer {
++    struct kref ref;
++    struct sla_interface_stats *data;
++};
++
++static struct sla_config config_data;
++static struct sla_voip_state voip_state;
++static u64 pkt_alloc_num = 0;
++static u64 pkt_free_num = 0;
++
++
++LIST_HEAD(sla_iface_list) ;
++
++
++/* about port hash list */
++#define PORT_HASH_BITS 8
++#define PORT_HASH_SIZE (1<<PORT_HASH_BITS)
++#define MAX_SIZE_DEFAULT    (4*1024)
++#define LIMIT_TIME_DEFAULT  (5)
++
++#define STATS_LOCK_IRQ spin_lock_irqsave
++#define STATS_UNLOCK_IRQ spin_unlock_irqrestore
++
++struct uplink_pkt
++{
++    struct hlist_node   hlist;
++    u16 local_port;
++};
++
++struct hlist_head   pkt_list[PORT_HASH_SIZE];
++
++
++/* about fs */
++
++static int procfs_u64_set(void *data, u64 val)
++{
++    unsigned long flags;
++
++    spin_lock_irqsave(&stats_spin_lock, flags);
++    *(u64 *)data = val;
++    spin_unlock_irqrestore(&stats_spin_lock, flags);
++    return 0;
++}
++
++static int procfs_u64_get(void *data, u64 *val)
++{
++    unsigned long flags;
++
++    spin_lock_irqsave(&stats_spin_lock, flags);
++    *val = *(u64 *)data;
++    spin_unlock_irqrestore(&stats_spin_lock, flags);
++    return 0;
++}
++
++static int fops_u64_open(struct inode *inode, struct file *filp)
++{
++    inode->i_private = pde_data(inode);
++    return simple_attr_open(inode, filp, procfs_u64_get, procfs_u64_set, "%llu\n");
++}
++
++#if LINUX_VERSION_CODE >= KERNEL_VERSION(5, 10, 0)
++static const struct proc_ops fops_u64 =
++{
++    .proc_open    = fops_u64_open,
++    .proc_release = simple_attr_release,
++    .proc_read    = simple_attr_read,
++    .proc_write   = simple_attr_write,
++    .proc_lseek  = generic_file_llseek,
++};
++#else
++static const struct file_operations fops_u64 =
++{
++    .owner   = THIS_MODULE,
++    .open    = fops_u64_open,
++    .release = simple_attr_release,
++    .read    = simple_attr_read,
++    .write   = simple_attr_write,
++    .llseek  = generic_file_llseek,
++};
++#endif
++
++
++/* dir */
++static struct proc_dir_entry *sla_dir;
++/* config file */
++static struct proc_dir_entry *config_file; //Used for SLA config: enable, prots, reset_traffic and so on
++
++static struct sla_interface * sla_find_interface(const char *interface_name);
++/* sla voip file */
++static struct proc_dir_entry *sla_voip_file;
++
++/* about lock */
++
++
++static inline void stats_lock_init(void)
++{
++    spin_lock_init(&stats_spin_lock);
++}
++
++static inline void stats_lock(void)
++{
++    spin_lock(&stats_spin_lock);
++}
++
++static inline void stats_unlock(void)
++{
++    spin_unlock(&stats_spin_lock);
++}
++
++static spinlock_t pkt_spin_lock;
++
++static inline void pkt_lock_init(void)
++{
++    spin_lock_init(&pkt_spin_lock);
++}
++
++static spinlock_t list_spin_lock;
++
++static inline void list_lock_init(void)
++{
++    spin_lock_init(&list_spin_lock);
++}
++
++static inline struct hlist_head *pkt_hlist_head(u16 port)
++{
++    return &pkt_list[hash_32(port, PORT_HASH_BITS)];
++}
++
++static struct uplink_pkt *pkt_find(u16 port)
++{
++    struct uplink_pkt *pkt;
++
++    hlist_for_each_entry(pkt, pkt_hlist_head(port), hlist)
++    {
++        if (pkt->local_port == port)
++            return pkt;
++    }
++
++    return NULL;
++}
++
++static void pkt_add(u16 port)
++{
++    struct uplink_pkt *pkt;
++    unsigned long flags;
++
++    spin_lock_irqsave(&pkt_spin_lock, flags);
++    if (pkt_find(port))
++        goto out;
++    pkt = kzalloc(sizeof(*pkt), GFP_ATOMIC);
++    if (!pkt)
++        goto out;
++    pkt->local_port = port;
++    ++pkt_alloc_num;
++    hlist_add_head(&pkt->hlist, pkt_hlist_head(port));
++out:
++    spin_unlock_irqrestore(&pkt_spin_lock, flags);
++}
++
++/* Caller holds pkt_spin_lock. */
++static void pkt_release(struct uplink_pkt *pkt)
++{
++    ++pkt_free_num;
++    hlist_del(&pkt->hlist);
++    kfree(pkt);
++}
++
++static void pkt_hlist_init(void)
++{
++    unsigned int h;
++    unsigned long flags;
++
++    spin_lock_irqsave(&pkt_spin_lock, flags);
++    for (h = 0; h < PORT_HASH_SIZE; h++)
++        INIT_HLIST_HEAD(&pkt_list[h]);
++    spin_unlock_irqrestore(&pkt_spin_lock, flags);
++}
++
++static void pkt_hlist_deinit(void)
++{
++    struct uplink_pkt *pkt;
++    struct hlist_node *next;
++    unsigned int h;
++    unsigned long flags;
++
++    spin_lock_irqsave(&pkt_spin_lock, flags);
++    for (h = 0; h < PORT_HASH_SIZE; h++)
++        hlist_for_each_entry_safe(pkt, next, &pkt_list[h], hlist)
++            pkt_release(pkt);
++    spin_unlock_irqrestore(&pkt_spin_lock, flags);
++}
++
++static void pkt_hlist_print(void)
++{
++    struct uplink_pkt *pkt;
++    unsigned int h;
++    unsigned long flags;
++
++    spin_lock_irqsave(&pkt_spin_lock, flags);
++
++    for (h = 0; h < PORT_HASH_SIZE; h++)
++    {
++        hlist_for_each_entry(pkt, &pkt_list[h], hlist)
++            printk("%s() pkt_list[%d] local_port=%d\n", __func__, h, pkt->local_port);
++    }
++    spin_unlock_irqrestore(&pkt_spin_lock, flags);
++}
++
++static bool sla_pkt_valid(struct sk_buff *skb, u8 link_type)
++{
++    // int i;
++    u16 local_port;
++    u16 ext_port;
++    u16 len;
++    struct tcphdr *tcph;
++    struct uplink_pkt *pkt;
++    unsigned long flags;
++
++    unsigned int iplen;
++
++    if (!pskb_may_pull(skb, skb_network_offset(skb) + sizeof(struct iphdr)))
++        return false;
++    iplen = ip_hdr(skb)->ihl * 4;
++    if (IPPROTO_TCP != ip_hdr(skb)->protocol || iplen < sizeof(struct iphdr) ||
++        ip_is_fragment(ip_hdr(skb)) ||
++        !pskb_may_pull(skb, skb_network_offset(skb) + iplen + sizeof(struct tcphdr)))
++        return false;
++    skb_set_transport_header(skb, skb_network_offset(skb) + iplen);
++    if (tcp_hdrlen(skb) < sizeof(struct tcphdr) ||
++        ntohs(ip_hdr(skb)->tot_len) < iplen + tcp_hdrlen(skb))
++        return false;
++
++    if(LT_UPLINK == link_type)
++    {
++        local_port = ntohs(tcp_hdr(skb)->source);
++        ext_port = ntohs(tcp_hdr(skb)->dest);
++    }
++    else
++    {
++        local_port = ntohs(tcp_hdr(skb)->dest);
++        ext_port = ntohs(tcp_hdr(skb)->source);
++    }
++
++    // for(i=0; (i<PORTS_MAX) && (0!=config_data.ports[i]); i++)
++    // {
++    //     if(ext_port == config_data.ports[i])
++    //         break;
++    // }
++
++    // if((i == PORTS_MAX) || ext_port != config_data.ports[i])
++    // {
++    //     return false;
++    // }
++
++    len = ntohs(ip_hdr(skb)->tot_len) - (ip_hdr(skb)->ihl*4 + tcp_hdrlen(skb));
++    if(0 == len)
++    {
++        tcph = tcp_hdr(skb);
++        if(tcph->fin || tcph->rst)
++        {
++            spin_lock_irqsave(&pkt_spin_lock, flags);
++            pkt = pkt_find(local_port);
++            if(pkt)
++            {
++                pkt_release(pkt);
++            }
++            spin_unlock_irqrestore(&pkt_spin_lock, flags);
++        }
++        return false;
++    }
++
++    return true;
++}
++
++static bool sla_pkt_consolidate(struct sla_interface_stats *stats, u32 index)
++{
++    u32 prev;
++    struct sla_stats_entry* entry = &stats->entries[index];
++
++    if(0 == index)
++        prev = ENTRY_TOTAL - 1;
++    else
++        prev = index - 1;
++
++    if(stats->entries[prev].discard)
++        return false;
++
++    if(stats->entries[prev].port != entry->port)
++        return false;
++
++    if((stats->entries[prev].timestamp + config_data.limit_time) < entry->timestamp)
++        return false;
++
++    if((stats->entries[prev].size + entry->size) > config_data.max_size)
++        return false;
++
++    stats->entries[prev].size += entry->size;
++
++    return true;
++}
++
++static inline bool sla_voip_pack_filter(struct sk_buff *skb)
++{
++    unsigned int iplen;
++
++    if (!pskb_may_pull(skb, skb_network_offset(skb) + sizeof(struct iphdr)))
++        return false;
++    iplen = ip_hdr(skb)->ihl * 4;
++    if (iplen < sizeof(struct iphdr) || ip_is_fragment(ip_hdr(skb)) ||
++        !pskb_may_pull(skb, skb_network_offset(skb) + iplen + sizeof(struct udphdr)))
++        return false;
++    skb_set_transport_header(skb, skb_network_offset(skb) + iplen);
++    if (ip_hdr(skb)->protocol == IPPROTO_UDP && !IS_ERR_OR_NULL(skb->sk)) {
++        uid_t voip_uid = __kuid_val(skb->sk->sk_uid);
++        if (config_data.voip_uid == voip_uid && voip_state.address == 0) {
++            __be16 port = udp_hdr(skb)->dest;
++            // Exclude port 53 of udp
++            if (port != 13568) {
++                voip_state.address = ip_hdr(skb)->daddr;
++                voip_state.port = port;
++            }
++        }
++            return true;
++    }
++    return false;
++}
++
++static unsigned int sla_ipv4_in(void *priv,
++                                struct sk_buff *skb,
++                                const struct nf_hook_state *state)
++{
++    struct sla_interface_stats *p;
++    struct sla_stats_entry *entry;
++    struct timespec64 tm;
++    struct uplink_pkt *pkt;
++    bool consolidated = false;
++    struct sla_interface* iface = NULL;
++    unsigned long flags;
++    unsigned long pkt_flags;
++
++    if(config_data.enable && config_data.rate_on)
++    {
++        if(!sla_pkt_valid(skb, LT_DOWNLINK))
++            return NF_ACCEPT;
++
++        //printk("#### SLA sla_ipv4_in ");
++        //printk("#### %s devname=[%s] mac len=%d skb->len=%d ifaceid = ((%d)) \n", __func__, state->in->name, skb->mac_len, skb->len, state->in->ifindex);
++
++        STATS_LOCK_IRQ(&stats_spin_lock,flags);
++        iface = config_data.enable && state->in ? sla_find_interface(state->in->name) : NULL;
++
++        if(iface == NULL)
++        {
++            STATS_UNLOCK_IRQ(&stats_spin_lock,flags);
++            return NF_ACCEPT;
++        }
++        p = iface->mmap_struct;
++
++        iface->total_trfc += skb->len;
++
++        ktime_get_real_ts64(&tm);
++        entry = &p->entries[iface->cur_idx];
++        entry->link_type = LT_DOWNLINK;
++        entry->timestamp = tm.tv_sec*1000 + tm.tv_nsec/1000000;
++        entry->size = skb->len + 14; //14 is mac len
++        entry->port = ntohs(tcp_hdr(skb)->dest);
++
++        spin_lock_irqsave(&pkt_spin_lock, pkt_flags);
++        pkt = pkt_find(entry->port);
++        if(pkt)
++        {
++            pkt_release(pkt);
++
++            entry->discard = 1;
++        }
++        else
++        {
++            entry->discard = 0;
++            consolidated = sla_pkt_consolidate(p, iface->cur_idx);
++        }
++        spin_unlock_irqrestore(&pkt_spin_lock, pkt_flags);
++
++        if(!consolidated)
++        {
++            iface->cur_idx = (iface->cur_idx + 1) % ENTRY_TOTAL;
++            WRITE_ONCE(p->cur_idx, iface->cur_idx);
++        }
++        else
++            memset(entry, 0, sizeof(*entry));
++
++        STATS_UNLOCK_IRQ(&stats_spin_lock,flags);
++    }
++
++    return NF_ACCEPT;
++}
++
++static unsigned int sla_ipv4_out(void *priv,
++                                 struct sk_buff *skb,
++                                 const struct nf_hook_state *state)
++{
++    struct sla_interface_stats *p;
++    struct sla_stats_entry *entry;
++    struct timespec64 tm;
++    struct sla_interface* iface = NULL;
++    unsigned long flags;
++
++    if (config_data.enable && config_data.voip_enable && config_data.voip_uid != 0)
++    {
++        if (sla_voip_pack_filter(skb))
++            return NF_ACCEPT;
++    }
++
++    if(config_data.enable && config_data.rate_on)
++    {
++        if(!sla_pkt_valid(skb, LT_UPLINK))
++            return NF_ACCEPT;
++
++        //printk("#### SLA sla_ipv4_out ");
++        //printk("#### %s devname=[%s] mac-len=%d skb->len=%d ifaceid = ((%d)) \n", __func__, state->out->name, skb->mac_len, skb->len, state->out->ifindex);
++        STATS_LOCK_IRQ(&stats_spin_lock,flags);
++        iface = config_data.enable && state->out ? sla_find_interface(state->out->name) : NULL;
++
++        if(iface == NULL)
++        {
++            STATS_UNLOCK_IRQ(&stats_spin_lock,flags);
++            return NF_ACCEPT;
++        }
++        p = iface->mmap_struct;
++
++        ktime_get_real_ts64(&tm);
++        pkt_add(ntohs(tcp_hdr(skb)->source));
++
++        entry = &p->entries[iface->cur_idx];
++        entry->link_type = LT_UPLINK;
++
++        entry->timestamp = tm.tv_sec*1000 + tm.tv_nsec/1000000;
++        entry->size = skb->len + 14; //14 is mac len
++        entry->port = ntohs(tcp_hdr(skb)->source);
++        entry->discard = 1;
++
++        iface->cur_idx = (iface->cur_idx + 1) % ENTRY_TOTAL;
++        WRITE_ONCE(p->cur_idx, iface->cur_idx);
++
++        STATS_UNLOCK_IRQ(&stats_spin_lock,flags);
++    }
++
++    return NF_ACCEPT;
++}
++
++static struct nf_hook_ops sla_ipv4_ops[] __read_mostly =
++{
++    {
++        .hook       = sla_ipv4_in,
++        .pf         = NFPROTO_IPV4,
++        .hooknum    = NF_INET_PRE_ROUTING,
++        .priority   = NF_IP_PRI_CONNTRACK+2,
++    },
++    {
++        .hook       = sla_ipv4_out,
++        .pf         = NFPROTO_IPV4,
++        .hooknum    = NF_INET_POST_ROUTING,
++        .priority   = NF_IP_PRI_LAST,
++    },
++};
++
++static void stats_buffer_release(struct kref *ref)
++{
++    struct sla_stats_buffer *buffer = container_of(ref, struct sla_stats_buffer, ref);
++
++    free_pages_exact(buffer->data, PAGE_ALIGN(STATS_BUF_SIZE));
++    kfree(buffer);
++}
++
++static ssize_t stats_read(struct file *file, char __user *user_buf,
++                          size_t count, loff_t *ppos)
++{
++    struct sla_stats_buffer *buffer = file->private_data;
++
++    return simple_read_from_buffer(user_buf, count, ppos, buffer->data, STATS_BUF_SIZE);
++}
++
++static void stats_vma_open(struct vm_area_struct *vma)
++{
++    struct sla_stats_buffer *buffer = vma->vm_private_data;
++
++    kref_get(&buffer->ref);
++    __module_get(THIS_MODULE);
++}
++
++static void stats_vma_close(struct vm_area_struct *vma)
++{
++    struct sla_stats_buffer *buffer = vma->vm_private_data;
++
++    kref_put(&buffer->ref, stats_buffer_release);
++    module_put(THIS_MODULE);
++}
++
++static const struct vm_operations_struct stats_vm_ops = {
++    .open = stats_vma_open,
++    .close = stats_vma_close,
++};
++
++static int stats_map(struct file *file, struct vm_area_struct *vma)
++{
++    struct sla_stats_buffer *buffer = file->private_data;
++    unsigned long size = vma->vm_end - vma->vm_start;
++    int ret;
++
++    if (!buffer || vma->vm_pgoff || size > PAGE_ALIGN(STATS_BUF_SIZE))
++        return -EINVAL;
++    if (!try_module_get(THIS_MODULE))
++        return -ENODEV;
++    ret = remap_pfn_range(vma, vma->vm_start,
++                          virt_to_phys(buffer->data) >> PAGE_SHIFT,
++                          size, vma->vm_page_prot);
++    if (ret) {
++        module_put(THIS_MODULE);
++        return ret;
++    }
++    kref_get(&buffer->ref);
++    vma->vm_private_data = buffer;
++    vma->vm_ops = &stats_vm_ops;
++    return 0;
++}
++
++static int stats_open(struct inode *inode, struct file *file)
++{
++    struct sla_stats_buffer *buffer = pde_data(inode);
++
++    kref_get(&buffer->ref);
++    file->private_data = buffer;
++    return 0;
++}
++
++static int stats_release(struct inode *inode, struct file *file)
++{
++    struct sla_stats_buffer *buffer = file->private_data;
++
++    kref_put(&buffer->ref, stats_buffer_release);
++    return 0;
++}
++
++#if LINUX_VERSION_CODE >= KERNEL_VERSION(5, 10, 0)
++static const struct proc_ops stats_fops =
++{
++    .proc_open = stats_open,
++    .proc_read = stats_read,
++    .proc_lseek = default_llseek,
++    .proc_mmap = stats_map,
++    .proc_release = stats_release,
++};
++#else
++static const struct file_operations stats_fops =
++{
++    .owner = THIS_MODULE,
++    .open = stats_open,
++    .read = stats_read,
++    .llseek = default_llseek,
++    .mmap = stats_map,
++    .release = stats_release,
++};
++#endif
++
++/*sla voip state file operations start*/
++static int sla_voip_file_show(struct seq_file *s, void *data)
++{
++    seq_printf(s, "address=%u\n", voip_state.address);
++    seq_printf(s, "port=%d\n", voip_state.port);
++    return 0;
++}
++
++static int sla_voip_file_open(struct inode *inode, struct file *filp)
++{
++    return single_open(filp, sla_voip_file_show, pde_data(inode));
++}
++
++static ssize_t sla_voip_file_read(struct file *filp, char __user *buffer, size_t size, loff_t *poss)
++{
++    int ret=0;
++    char buf[VOIP_STATE_MAX];
++    ret = sprintf(buf, "%u,%d", voip_state.address, voip_state.port);
++    printk("sla voip file read is %s", buf);
++    memset(&voip_state, 0, sizeof(voip_state));
++    return simple_read_from_buffer(buffer, size, poss, buf, strlen(buf));
++}
++
++#if LINUX_VERSION_CODE >= KERNEL_VERSION(5, 10, 0)
++static const struct proc_ops sla_voip_fops =
++{
++    .proc_open = sla_voip_file_open,
++    .proc_read = sla_voip_file_read,
++};
++#else
++static const struct file_operations sla_voip_fops =
++{
++    .owner = THIS_MODULE,
++    .open = sla_voip_file_open,
++    .read = sla_voip_file_read,
++};
++#endif
++/*sla voip state file operations end*/
++
++static void sla_stats_data_init(struct sla_interface_stats *p)
++{
++    memset(p, 0, STATS_BUF_SIZE);
++
++    p->magic_num = STATS_MAGIC;
++    p->total = ENTRY_TOTAL;
++    p->cur_idx = 0;
++    p->reserve = 0;
++}
++
++/**
++ *
++ * @param interface_name
++ *
++ * @return struct sla_interface*
++ *
++ * This function itterates over sla_iface_list to find the
++ * interface structure that matches interface_name.
++ *
++ * The caller needs to acquire stats_lock() before calling the
++ * function and while using the returned sla_interface ptr.
++ *
++ * The caller also needs to release the lock by calling
++ * stats_unlock() after using ( reading or writing to)
++ * sla_interface ptr.
++ */
++static struct sla_interface * sla_find_interface(const char *interface_name)
++{
++    struct sla_interface * iface = NULL;
++
++    list_for_each_entry (iface , &sla_iface_list, interface_list_hook)
++    {
++         if(strcmp(interface_name,iface->interface_name ) == 0)
++         {
++             return iface;
++         }
++    }
++
++    return NULL;
++}
++
++static int sla_interface_start(const char *interface_name)
++{
++    struct sla_interface *iface;
++    char mmap_name[IF_NAME_LEN + sizeof(MMAP_FILE_SUFFIX)];
++    char total_name[IF_NAME_LEN + sizeof(TOTAL_STATS_FILE_SUFFIX)];
++    unsigned long flags;
++    int ret = -ENOMEM;
++
++    if (!interface_name[0] || strnlen(interface_name, IF_NAME_LEN) == IF_NAME_LEN ||
++        strchr(interface_name, '/'))
++        return -EINVAL;
++    if (sla_find_interface(interface_name))
++        return 0;
++    iface = kzalloc(sizeof(*iface), GFP_KERNEL);
++    if (!iface)
++        return -ENOMEM;
++    iface->buffer = kzalloc(sizeof(*iface->buffer), GFP_KERNEL);
++    if (!iface->buffer)
++        goto free_interface;
++    kref_init(&iface->buffer->ref);
++    iface->buffer->data = alloc_pages_exact(PAGE_ALIGN(STATS_BUF_SIZE), GFP_KERNEL | __GFP_ZERO);
++    if (!iface->buffer->data)
++        goto free_buffer;
++    iface->mmap_struct = iface->buffer->data;
++    sla_stats_data_init(iface->mmap_struct);
++    strscpy(iface->interface_name, interface_name, sizeof(iface->interface_name));
++    snprintf(mmap_name, sizeof(mmap_name), "%s%s", interface_name, MMAP_FILE_SUFFIX);
++    snprintf(total_name, sizeof(total_name), "%s%s", interface_name, TOTAL_STATS_FILE_SUFFIX);
++    iface->mmap_file = proc_create_data(mmap_name, 0644, sla_dir, &stats_fops, iface->buffer);
++    if (!iface->mmap_file)
++        goto put_buffer;
++    iface->total_stats_file = proc_create_data(total_name, 0644, sla_dir, &fops_u64, &iface->total_trfc);
++    if (!iface->total_stats_file)
++        goto remove_mmap;
++    spin_lock_irqsave(&stats_spin_lock, flags);
++    list_add_tail(&iface->interface_list_hook, &sla_iface_list);
++    spin_unlock_irqrestore(&stats_spin_lock, flags);
++    return 0;
++
++remove_mmap:
++    proc_remove(iface->mmap_file);
++put_buffer:
++    kref_put(&iface->buffer->ref, stats_buffer_release);
++    goto free_interface;
++free_buffer:
++    kfree(iface->buffer);
++free_interface:
++    kfree(iface);
++    return ret;
++}
++
++static void sla_stats_disable(void)
++{
++    LIST_HEAD(detached);
++    struct sla_interface *iface, *next;
++    unsigned long flags;
++
++    spin_lock_irqsave(&stats_spin_lock, flags);
++    WRITE_ONCE(config_data.enable, 0);
++    WRITE_ONCE(config_data.rate_on, 0);
++    list_splice_init(&sla_iface_list, &detached);
++    spin_unlock_irqrestore(&stats_spin_lock, flags);
++    synchronize_net();
++    list_for_each_entry_safe(iface, next, &detached, interface_list_hook) {
++        proc_remove(iface->mmap_file);
++        proc_remove(iface->total_stats_file);
++        memset(iface->mmap_struct, 0, STATS_BUF_SIZE);
++        list_del(&iface->interface_list_hook);
++        kref_put(&iface->buffer->ref, stats_buffer_release);
++        kfree(iface);
++    }
++    pkt_hlist_deinit();
++}
++
++static void sla_stats_enable(void)
++{
++    if(config_data.enable)
++    {
++        printk("### %s enable already\n", __func__);
++        return;
++    }
++
++    //sla_stats_disable();
++    //sla_stats_remove_file();
++
++    pkt_hlist_init();
++    config_data.enable = 1;
++    config_data.rate_on = 1;
++}
++
++static int config_file_show(struct seq_file *s, void *data)
++{
++    struct sla_config *config = (struct sla_config *)s->private;
++    int i;
++
++    seq_printf(s, CMD_ENABLE"%d\n", config->enable);
++    seq_printf(s, CMD_RATE_ON"%d\n", config->rate_on);
++
++    seq_puts(s, CMD_PORTS);
++    if(0 != config->ports[0])
++    {
++        seq_printf(s, "%d", config->ports[0]);
++
++        for(i=1; (i<PORTS_MAX) && (0!=config->ports[i]); i++)
++            seq_printf(s, ",%d", config->ports[i]);
++    }
++
++    seq_printf(s, "\n");
++    seq_printf(s, CMD_MAX_SIZE"%d\n", config->max_size);
++    seq_printf(s, CMD_LIMIT_TIME"%d\n", config->limit_time);
++    seq_printf(s, CMD_VOIP_ENABLE"%d\n", config->voip_enable);
++    seq_printf(s, CMD_VOIP_UID"%u\n", config->voip_uid);
++
++    return 0;
++}
++
++static int config_file_open(struct inode *inode, struct file *filp)
++{
++    return single_open(filp, config_file_show, pde_data(inode));
++}
++
++static ssize_t config_file_write_locked(struct file *filp, const char __user *buffer,  size_t count, loff_t *ppos)
++{
++    char cmd[CONFIG_CMD_MAX + 1];
++    unsigned long num = 0;
++    int len = 0;
++    int i = 0;
++    char *p = NULL;
++    char *buf = NULL;
++
++    if(!count || count > CONFIG_CMD_MAX)
++        return -EFAULT;
++
++    if(copy_from_user(cmd, buffer, count))
++        return -EFAULT;
++
++    cmd[count] = 0;
++    if (cmd[count - 1] == '\n')
++        cmd[count - 1] = 0;
++
++    len = strlen(CMD_IFACE_ADD);
++    if(0 == strncmp(cmd, CMD_IFACE_ADD, len))
++    {
++        printk("#### %s CMD_IFACE_ADD=[%s]\n", __func__, cmd+len);
++        buf = cmd+len;
++        if(strlen(buf) < IF_NAME_LEN)
++            return sla_interface_start(buf) ?: count;
++        else
++            printk(KERN_ERR "#### %s ifname=[%s] is invaild\n", __func__, buf);
++
++        return count;
++    }
++
++    len = strlen(CMD_ENABLE);
++    if(0 == strncmp(cmd, CMD_ENABLE, len))
++    {
++        printk("#### %s enable=%c\n", __func__, cmd[len]);
++        if('1' == cmd[len] && 0 == cmd[len+1])
++        {
++            sla_stats_enable();
++        }
++        else if('0' == cmd[len] && 0 == cmd[len+1])
++        {
++            sla_stats_disable();
++        }
++
++        return count;
++    }
++
++    len = strlen(CMD_RATE_ON);
++    if(0 == strncmp(cmd, CMD_RATE_ON, len))
++    {
++        printk("#### %s rate_on=%c\n", __func__, cmd[len]);
++        if('1' == cmd[len] && 0 == cmd[len+1])
++            config_data.rate_on = 1;
++        else if('0' == cmd[len] && 0 == cmd[len+1])
++            config_data.rate_on = 0;
++
++        return count;
++    }
++
++    len = strlen(CMD_PORTS);
++    if(0 == strncmp(cmd, CMD_PORTS, len))
++    {
++        printk("#### %s ports=[%s]\n", __func__, cmd+len);
++        buf = cmd+len;
++        i = 0;
++        while(NULL != (p = strsep(&buf, ",")))
++        {
++            num = simple_strtoul(p, NULL, 10);
++            if((0 < num) && (num <= 0xFFFF))
++            {
++                config_data.ports[i] = num & 0xFFFF;
++                printk("#### %s ports=[%d]\n", __func__, config_data.ports[i]);
++
++                i++;
++                if(i >= PORTS_MAX)
++                    break;
++            }
++        }
++
++        return count;
++    }
++
++    len = strlen(CMD_RESET_TRAFFIC);
++    if(0 == strncmp(cmd, CMD_RESET_TRAFFIC, len))
++    {
++        if('1' == cmd[len] && 0 == cmd[len+1])
++        {
++            struct sla_interface * iface = NULL;
++            unsigned long flags;
++            STATS_LOCK_IRQ(&stats_spin_lock,flags);
++            list_for_each_entry (iface , &sla_iface_list, interface_list_hook)
++            {
++                iface->total_trfc = 0;
++            }
++            STATS_UNLOCK_IRQ(&stats_spin_lock,flags);
++            printk("#### %s reset_traffic=%c\n", __func__, cmd[len]);
++
++        }
++
++        return count;
++    }
++
++    len = strlen(CMD_HASH_PRINT);
++    if(0 == strncmp(cmd, CMD_HASH_PRINT, len))
++    {
++        printk("#### %s hash print %llu, %llu\n", __func__, pkt_alloc_num, pkt_free_num);
++        pkt_hlist_print();
++
++        return count;
++    }
++
++    len = strlen(CMD_HASH_CLEAR);
++    if(0 == strncmp(cmd, CMD_HASH_CLEAR, len))
++    {
++        printk("#### %s hash clear\n", __func__);
++        pkt_hlist_deinit();
++
++        return count;
++    }
++
++    len = strlen(CMD_MAX_SIZE);
++    if(0 == strncmp(cmd, CMD_MAX_SIZE, len))
++    {
++        num = simple_strtoul(&cmd[len], NULL, 10);
++        if(num < MAX_SIZE_DEFAULT)
++        {
++            printk(KERN_ERR "#### %s max_size=%lu is invaild, need greater than %d\n", __func__, num, MAX_SIZE_DEFAULT);
++        }
++        else
++        {
++            config_data.max_size = num & 0xFFFF;
++            printk("#### %s max_size=%d\n", __func__, config_data.max_size);
++        }
++
++        return count;
++    }
++
++    len = strlen(CMD_LIMIT_TIME);
++    if(0 == strncmp(cmd, CMD_LIMIT_TIME, len))
++    {
++        num = simple_strtoul(&cmd[len], NULL, 10);
++        if(num < LIMIT_TIME_DEFAULT)
++        {
++            printk(KERN_ERR "#### %s limit_time=%lu is invaild, need longer than %d\n", __func__, num, LIMIT_TIME_DEFAULT);
++        }
++        else
++        {
++            config_data.limit_time = num & 0xFFFF;
++            printk("#### %s limit_time=%d\n", __func__, config_data.limit_time);
++        }
++
++        return count;
++    }
++
++    len = strlen(CMD_VOIP_ENABLE);
++    if(0 == strncmp(cmd, CMD_VOIP_ENABLE, len)) {
++        printk("#### %s voip_enbale=%s\n", __func__, cmd+len);
++        if('1' == cmd[len] && 0 == cmd[len+1]) {
++            memset(&voip_state, 0, sizeof(voip_state));
++            if (!sla_voip_file) {
++                printk(KERN_ERR "#### %s Fail to open file: sla_voip_file\n", __func__);
++                return 1;
++            }
++            config_data.voip_enable = 1;
++        } else if('0' == cmd[len] && 0 == cmd[len+1]) {
++            config_data.voip_enable = 0;
++        }
++
++        return count;
++    }
++
++    len = strlen(CMD_VOIP_UID);
++    if(0 == strncmp(cmd, CMD_VOIP_UID, len)) {
++        printk("#### %s voip_uid=%s\n", __func__, cmd+len);
++        config_data.voip_uid = simple_strtoul(cmd+len, NULL, 10);
++        return count;
++    }
++
++    return count;
++}
++
++static ssize_t config_file_write(struct file *file, const char __user *buffer,
++                                 size_t count, loff_t *pos)
++{
++    ssize_t ret;
++
++    mutex_lock(&sla_config_mutex);
++    ret = config_file_write_locked(file, buffer, count, pos);
++    mutex_unlock(&sla_config_mutex);
++    return ret;
++}
++
++#if LINUX_VERSION_CODE >= KERNEL_VERSION(5, 10, 0)
++static const struct proc_ops config_fops =
++{
++    .proc_open = config_file_open,
++    .proc_read = seq_read,
++    .proc_write = config_file_write,
++    .proc_lseek = seq_lseek,
++    .proc_release = single_release,
++};
++#else
++static const struct file_operations config_fops =
++{
++    .owner = THIS_MODULE,
++    .open = config_file_open,
++    .read = seq_read,
++    .write = config_file_write,
++    .llseek = seq_lseek,
++    .release = single_release,
++};
++#endif
++
++static int __init sla_static_collector_init(void)
++{
++    int ret;
++
++    list_lock_init();
++    stats_lock_init();
++    pkt_lock_init();
++    pkt_hlist_init();
++    config_data.ports[0] = 80;
++    config_data.ports[1] = 443;
++    config_data.max_size = MAX_SIZE_DEFAULT;
++    config_data.limit_time = LIMIT_TIME_DEFAULT;
++    ret = nf_register_net_hooks(&init_net, sla_ipv4_ops, ARRAY_SIZE(sla_ipv4_ops));
++    if (ret)
++        return ret;
++    sla_dir = proc_mkdir("sla", NULL);
++    if (!sla_dir)
++        goto unregister_hooks;
++    sla_voip_file = proc_create_data(VOIP_STATS_FILE, 0644, sla_dir, &sla_voip_fops, &voip_state);
++    if (!sla_voip_file)
++        goto remove_proc;
++    config_file = proc_create_data("config", 0644, sla_dir, &config_fops, &config_data);
++    if (!config_file)
++        goto remove_proc;
++    return 0;
++
++remove_proc:
++    proc_remove(sla_dir);
++unregister_hooks:
++    nf_unregister_net_hooks(&init_net, sla_ipv4_ops, ARRAY_SIZE(sla_ipv4_ops));
++    return -ENOMEM;
++}
++
++static void __exit sla_static_collector_deinit(void)
++{
++    proc_remove(config_file);
++    mutex_lock(&sla_config_mutex);
++    nf_unregister_net_hooks(&init_net, sla_ipv4_ops, ARRAY_SIZE(sla_ipv4_ops));
++    sla_stats_disable();
++    proc_remove(sla_dir);
++    mutex_unlock(&sla_config_mutex);
++}
++
++MODULE_LICENSE("GPL v2");
++module_init(sla_static_collector_init);
++module_exit(sla_static_collector_deinit);

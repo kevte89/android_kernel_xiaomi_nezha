@@ -1,43 +1,70 @@
 # Xiaomi 17 Ultra kernel
 
-Linux **6.12.122**, Android 16 GKI, **KMI6**, ARM64, **4 KiB** pages.
-Used by crDroid 13.2 for Xiaomi 17 Ultra (`nezha`, SM8850).
+Linux 6.12.122, Android GKI, KMI6, ARM64 with 4 KiB pages for Xiaomi 17 Ultra
+(`nezha`, SM8850). Firmware reference: HyperOS OS4.0.5.0.XPACNXM.
+Maintained by kevte89 for crDroid 13.2 / Android 17.
 
-Based on Android Common Kernel and Xiaomi's official `nezha-w-oss` sources.
-Upstream revisions are listed in `UPSTREAMS.json`. The changes in `patches/`
-are already applied. `configs/nezha_gki.config` contains the resolved kernel
-configuration; Kleaf uses the configuration fragments in `crdroid/`.
+| Source tag | ROM build | Source-built modules | Retained original modules |
+| --- | --- | ---: | ---: |
+| `crdroid-13.2-20261229` | 29 December 2026, XDA release | 589 | 76 |
+| `crdroid-13.2-20261230` | 30 December 2026, tester build | 606 | 59 |
+
+Each tag contains its own build selection. `releases/<tag>/` records the ROM and
+kernel hashes, canonical source revisions, module identities and source gaps.
+The two releases use the same GKI Image; their driver sets and packaging differ.
+
+## Layout
+
+- `common/`: Android Common Kernel and Nezha KMI6 changes.
+- `vendor/xiaomi/sm8850/`: Xiaomi/Qualcomm platform and driver sources.
+- `build/kernel/`: Kleaf with the required DDK generated-source path fix.
+- `crdroid/`: kernel configuration fragments, module selections and DDK rules.
+- `scripts/`, `tools/`, `build.sh`: firmware input preparation, build and staging.
+- `manifests/`: immutable public toolchain and techpack dependencies.
+- `history/`: original authored patches, with pinned public upstream bases.
 
 ## Build
 
-Requires a Linux x86-64 host with Git, Repo, Python 3, Bash and `flock`.
-From a new workspace:
+Use an x86-64 Linux host with Git, Repo, Python 3, Bash, Make and standard Android
+kernel build prerequisites. The manifest selects the required Clang, Rust,
+Bazel and host tools.
 
 ```sh
-repo init -u https://github.com/kevte89/android_kernel_xiaomi_nezha.git -b main -m manifests/default.xml
-repo sync -c
+mkdir nezha-kernel && cd nezha-kernel
+repo init -u https://github.com/kevte89/android_kernel_xiaomi_nezha \
+    -b refs/tags/crdroid-13.2-20261229 -m manifests/default.xml --depth=1
+repo sync -c -j8
 cd kernel
-./build.sh --oem-modules /path/to/OS4.0.5.0/original-modules
+./build.sh --stock /path/to/OS4.0.5.0-modules
 ```
 
-Supply the original Nezha OS4.0.5.0 provider modules separately:
-`clk-qcom.ko`, `debug-regulator.ko`, `panel_event_notifier.ko`, `qcom-dcvs.ko`,
-`qcom_dma_heaps.ko` and `ufshcd-crypto-qti.ko`. Their symbol/order metadata is
-included. The proprietary binaries, other unpublished hardware modules,
-firmware and device trees are not included.
+Select the other tag in `repo init` to build the tester source release. The stock
+input directory must contain the original `vendor_ramdisk/lib/modules`,
+`vendor_dlkm/lib/modules` and `system_dlkm/lib/modules` trees. Original provider
+modules and UFS firmware payloads are still required; none are included here.
+`configs/oem-link-inputs.json` lists the provider and firmware-extraction inputs.
 
-Build outputs go to `out/nezha-kernel/dist/`. Use `--out DIR` to change this.
-The script keeps incremental caches and schedules work according to available
-RAM. The standalone build wrapper has not yet been tested. Boot-image and ROM
-packaging remain in the device tree.
+Outputs and the original module load profiles are written to
+`out/nezha-kernel/{dist,staged}`. `--out DIR` selects a
+separate disk-backed output directory. `--check` resolves the Bazel graph without
+compiling. Staging enforces the recorded KMI, module and loader checks. It does
+not generate or flash an Android ROM.
 
-The local version suffix is `kevte89-nezha-4k`. SCM stamping uses this
-repository's history, so its release string may differ from the ROM build.
+Non-build development notes are excluded; driver code and configuration match
+the recorded canonical revisions. The wrapper verifies these exported source
+trees before using Kleaf's supported
+`workspace_status.json` mechanism to preserve their canonical SCM identities.
+It does not rewrite module versions, symbol CRCs or kernel interfaces. Modified
+sources require a new recorded source release.
 
-## Credits
+## Sources and licences
 
-Linux contributors, the Android Open Source Project, Qualcomm and Xiaomi/MiCode.
-Nezha integration and maintenance: **kevte89**.
+See [SOURCES.md](SOURCES.md), original file notices, `COPYING` and `LICENSES/`.
+Linux, Android, Qualcomm, Xiaomi and the credited upstream driver authors retain
+their copyrights. Additional driver origins are recorded in `source-origins.json` and
+`crdroid/techpack-source-patches.json`.
 
-Original copyright notices and licenses are preserved. See `COPYING`,
-`LICENSES/`, `build/kernel/LICENSE` and the individual source files.
+Corresponding source has not been established for all retained GPL-marked
+modules. These releases do **not** establish complete GPL source coverage for
+those binaries. Source reconstruction and static checks do not replace a
+reproduction build or hardware validation.

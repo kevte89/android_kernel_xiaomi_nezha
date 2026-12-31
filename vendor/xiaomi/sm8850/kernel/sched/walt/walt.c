@@ -25,6 +25,13 @@
 #include "walt.h"
 #include "trace.h"
 #include "sysctl_walt_stats.h"
+#ifdef CONFIG_NEZHA_OS_CPU_SOURCE
+#include "../../../drivers/xiaomi/source-candidates/plat-common-nezha/plat_common.h"
+#include "../../../drivers/xiaomi/source-candidates/rtg-nezha/rtg.h"
+#endif
+
+EXPORT_TRACEPOINT_SYMBOL_GPL(sched_assi_init_new_task_load);
+EXPORT_TRACEPOINT_SYMBOL_GPL(sched_update_task_ravg);
 
 const char *task_event_names[] = {
 	"PUT_PREV_TASK",
@@ -76,6 +83,7 @@ bool walt_rotation_enabled;
 bool plenty_giant_tasks;
 
 unsigned int __read_mostly sched_ravg_window = 20000000;
+EXPORT_SYMBOL(sched_ravg_window);
 int min_possible_cluster_id;
 int max_possible_cluster_id;
 /* Initial task load. Newly created tasks are assigned this load. */
@@ -105,6 +113,21 @@ bool walt_is_idle_task(struct task_struct *p)
 {
 	return walt_flag_test(p, WALT_IDLE_TASK_BIT);
 }
+EXPORT_SYMBOL_GPL(walt_is_idle_task);
+
+u64 get_scale_exec_time(u64 delta, int cpu)
+{
+	struct walt_rq *wrq = &per_cpu(walt_rq, cpu);
+
+	return (delta * wrq->task_exec_scale) >> SCHED_CAPACITY_SHIFT;
+}
+EXPORT_SYMBOL_GPL(get_scale_exec_time);
+
+unsigned long get_capacity_orig_of(int cpu)
+{
+	return capacity_orig_of(cpu);
+}
+EXPORT_SYMBOL_GPL(get_capacity_orig_of);
 
 u64 walt_sched_clock(void)
 {
@@ -125,6 +148,29 @@ static int walt_suspend(void)
 	walt_clock_suspended = true;
 	return 0;
 }
+
+#ifdef CONFIG_MI_CAM_WALT
+typedef u64 (*micam_cpu_cycles_calibration_f)(u64 wallclock, int cpu,
+                                           u64 cycles_delta);
+static micam_cpu_cycles_calibration_f __rcu micam_cpu_cycles_calibration_hook;
+
+void register_micam_cpu_cycles_calibration_hook(micam_cpu_cycles_calibration_f f);
+void unregister_micam_cpu_cycles_calibration_hook(void);
+
+void register_micam_cpu_cycles_calibration_hook(micam_cpu_cycles_calibration_f f)
+{
+	if (likely(f))
+		rcu_assign_pointer(micam_cpu_cycles_calibration_hook, f);
+}
+EXPORT_SYMBOL_GPL(register_micam_cpu_cycles_calibration_hook);
+
+void unregister_micam_cpu_cycles_calibration_hook(void)
+{
+	rcu_assign_pointer(micam_cpu_cycles_calibration_hook, NULL);
+	synchronize_rcu();
+}
+EXPORT_SYMBOL_GPL(unregister_micam_cpu_cycles_calibration_hook);
+#endif
 
 static struct syscore_ops walt_syscore_ops = {
 	.resume		= walt_resume,
@@ -1237,12 +1283,13 @@ static void migrate_top_tasks_addition(struct task_struct *p, struct rq *rq)
 	}
 }
 
-static inline bool is_new_task(struct task_struct *p)
+bool is_new_task(struct task_struct *p)
 {
 	struct walt_task_struct *wts = (struct walt_task_struct *)android_task_vendor_data(p);
 
 	return wts->active_time < NEW_TASK_ACTIVE_TIME;
 }
+EXPORT_SYMBOL_GPL(is_new_task);
 
 static inline int run_walt_irq_work_rollover(u64 old_window_start, struct rq *rq);
 
@@ -2666,6 +2713,18 @@ update_task_rq_cpu_cycles(struct task_struct *p, struct rq *rq, int event,
 		else
 			cycles_delta = cur_cycles - wts->cpu_cycles;
 
+#ifdef CONFIG_MI_CAM_WALT
+		{
+			micam_cpu_cycles_calibration_f calibrate;
+
+			rcu_read_lock();
+			calibrate = rcu_dereference(micam_cpu_cycles_calibration_hook);
+			if (calibrate)
+				cycles_delta = calibrate(wallclock, cpu, cycles_delta);
+			rcu_read_unlock();
+		}
+#endif
+
 		cycles_delta = cycles_delta * NSEC_PER_MSEC;
 
 		if (event == IRQ_UPDATE && walt_is_idle_task(p))
@@ -2966,6 +3025,8 @@ done:
 static inline void __sched_fork_init(struct task_struct *p)
 {
 	struct walt_task_struct *wts = (struct walt_task_struct *)android_task_vendor_data(p);
+
+	trace_sched_assi_init_new_task_load(p);
 	wts->last_sleep_ts	= 0;
 	wts->wake_up_idle	= false;
 	wts->boost		= 0;
@@ -3291,6 +3352,8 @@ static void update_all_clusters_stats(void)
 
 static bool walt_clusters_parsed;
 cpumask_t __read_mostly **cpu_array;
+unsigned long __read_mostly **metis_lb_cpu_array;
+EXPORT_SYMBOL_GPL(metis_lb_cpu_array);
 
 u8 cpu_arrays_init_x11[1][1] = {
 	{0}, /* S */
@@ -3330,6 +3393,9 @@ static void init_cpu_array(void)
 		if (!cpu_array[i])
 			WALT_PANIC(1);
 	}
+	/* OEM clients consume one bitmap word per cluster in this same table. */
+	static_assert(sizeof(cpumask_t) == sizeof(unsigned long));
+	metis_lb_cpu_array = (unsigned long **)cpu_array;
 }
 
 static void build_cpu_array(void)
@@ -3805,6 +3871,10 @@ static void add_new_task_to_grp(struct task_struct *new)
 	raw_spin_unlock(&grp->lock);
 	write_unlock_irqrestore(&related_thread_group_lock, flags);
 }
+
+#ifdef CONFIG_NEZHA_OS_CPU_SOURCE
+#include "source-candidates/nezha-rtg-transfer.inc"
+#endif
 
 static int __sched_set_group_id(struct task_struct *p, unsigned int group_id)
 {
@@ -5884,6 +5954,21 @@ static void walt_remove_cpufreq_efficiencies_available(void)
 	}
 }
 
+#ifdef CONFIG_NEZHA_OS_CPU_SOURCE
+static void walt_init_nezha_rtg_preference(void)
+{
+	struct walt_sched_cluster *cluster;
+	cpumask_t preferred;
+
+	cpumask_clear(&preferred);
+	for_each_sched_cluster(cluster) {
+		if (cluster->id > min_possible_cluster_id)
+			cpumask_or(&preferred, &preferred, &cluster->cpus);
+	}
+	os_cpu_init_rtg_grp_prefer_cpus((u8)cpumask_bits(&preferred)[0]);
+}
+#endif
+
 static void walt_init(struct work_struct *work)
 {
 	static atomic_t already_inited = ATOMIC_INIT(0);
@@ -5921,6 +6006,9 @@ static void walt_init(struct work_struct *work)
 	}
 
 	walt_update_cluster_topology();
+#ifdef CONFIG_NEZHA_OS_CPU_SOURCE
+	walt_init_nezha_rtg_preference();
+#endif
 	midpoint_init();
 	walt_remove_cpufreq_efficiencies_available();
 	walt_config();
@@ -5971,9 +6059,17 @@ static void android_vh_update_topology_flags_workfn(void *unused, void *unused2)
 
 static int walt_module_init(void)
 {
+#ifdef CONFIG_NEZHA_OS_CPU_SOURCE
+	int ret;
+#endif
 	/* compile time checks for vendor data size */
 	WALT_VENDOR_DATA_SIZE_TEST(struct walt_task_group, struct task_group);
 
+#ifdef CONFIG_NEZHA_OS_CPU_SOURCE
+	ret = walt_register_nezha_platform();
+	if (ret)
+		return ret;
+#endif
 	register_trace_android_vh_update_topology_flags_workfn(
 			android_vh_update_topology_flags_workfn, NULL);
 

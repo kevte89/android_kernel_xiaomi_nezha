@@ -1,0 +1,437 @@
+[
+  {
+    "license": "GPL v2, Xiaomi attribution retained",
+    "location": "vendor/xiaomi/sm8850/drivers/power/supply/mca/mca_common/nezha-battery-smem-port.json",
+    "reference_commit": "d347804ff3e54288003c7d5c9481801b2abd2386",
+    "reference_path": "drivers/power/supply/mca/mca_common/mca_qcom_smem.c",
+    "reference_repository": "https://github.com/lolipuru/android_kernel_xiaomi_sm8850"
+  },
+  {
+    "commit": "83c8adb150d326ad9dbb1ec47327e44909215813",
+    "license": "GPL-2.0; individual source copyright and SPDX notices retained",
+    "location": "vendor/xiaomi/sm8850/drivers/xiaomi/source-candidates/aw882xx-v2.0.11/provenance.json",
+    "repository": "sonyxperiadev/vendor-qcom-opensource-audio-kernel-ar"
+  },
+  {
+    "commit": "8cd6529612c72bf046f2bb9bda564e7cb07d6af9",
+    "license": "GPL-2.0",
+    "location": "vendor/xiaomi/sm8850/drivers/xiaomi/source-candidates/cpq-nezha/provenance.json/sources/0",
+    "path": "oems/xiaomi/block/cpq/",
+    "repository": "https://github.com/Lunation-Studio/lunarkernel_vendor_oss"
+  },
+  {
+    "commit": "c27593a8feee9042dabbb98ef0452e8e76a59b65",
+    "copyright": "Copyright (C) 2016 Jens Axboe <axboe@kernel.dk>",
+    "license": "GPL-2.0",
+    "location": "vendor/xiaomi/sm8850/drivers/xiaomi/source-candidates/cpq-nezha/provenance.json/sources/1",
+    "path": "block/mq-deadline.c; block/blk-cgroup.h; block/elevator.h; block/blk-mq-sched.h",
+    "repository": "common/ (canonical revision in configs/source-revisions.json)"
+  },
+  {
+    "location": "vendor/xiaomi/sm8850/drivers/xiaomi/source-candidates/cpq-nezha/provenance.json/sources/2",
+    "original_module_credit": "wangshuai12@xiaomi.com"
+  },
+  {
+    "commit": "403b9da3dbb03e216b1cc8f4f4127e634e15bf04",
+    "license": "GPL-2.0",
+    "location": "vendor/xiaomi/sm8850/drivers/xiaomi/source-candidates/io-monitor-nezha/provenance.json/sources/0",
+    "path": "drivers/misc/xiaomi/io_monitor/",
+    "repository": "https://github.com/Content-Creation-Club/android_kernel_device_modules_xiaomi_dash"
+  },
+  {
+    "commit": "c27593a8feee9042dabbb98ef0452e8e76a59b65",
+    "location": "vendor/xiaomi/sm8850/drivers/xiaomi/source-candidates/io-monitor-nezha/provenance.json/sources/1",
+    "path": "include/trace/events/block.h; include/trace/events/f2fs.h; include/trace/hooks/mm.h; include/trace/hooks/ufshcd.h; mm/filemap.c",
+    "repository": "common/ (canonical revision in configs/source-revisions.json)"
+  },
+  {
+    "commit": "eabe8ab7f271830b4731476787ea86f594f84efe",
+    "license": "GPL v2, original MODULE_LICENSE and author retained",
+    "location": "vendor/xiaomi/sm8850/drivers/xiaomi/source-candidates/jtag-nezha/provenance.json",
+    "paths": [
+      "kernel/soc-repo/drivers/rfchip/jtag/jtag-io.c",
+      "kernel/soc-repo/drivers/rfchip/jtag/define.h"
+    ],
+    "repository": "https://github.com/lykwzzwzss/redmi-k90-6.18-kernel"
+  },
+  {
+    "commit": "3c6328d3485aa7a630fe39af99f5a7d3e6e4f58e",
+    "license": "GPL-2.0",
+    "location": "vendor/xiaomi/sm8850/drivers/xiaomi/source-candidates/mi-damon-nezha/provenance.json/sources/0",
+    "path": "reconstructed/mi_damon/",
+    "repository": "https://github.com/klarnet2009/dada-closed-modules"
+  },
+  {
+    "author": "SeongJae Park",
+    "commit": "c27593a8feee9042dabbb98ef0452e8e76a59b65",
+    "location": "vendor/xiaomi/sm8850/drivers/xiaomi/source-candidates/mi-damon-nezha/provenance.json/sources/1",
+    "path": "mm/damon/; include/trace/events/damon.h; include/linux/mm_types.h; include/linux/hugetlb.h",
+    "repository": "common/ (canonical revision in configs/source-revisions.json)"
+  },
+  {
+    "branch": "erhu-w-oss",
+    "commit": "2d19e01a5a6b48d74bff97be72cd43404b2e0f58",
+    "license": "GPL; official module declaration and kernel licensing",
+    "location": "vendor/xiaomi/sm8850/drivers/xiaomi/source-candidates/mi-memory-nezha/provenance.json/sources/0",
+    "original_module_credit": "Venco <duwenchao@xiaomi.com>",
+    "path": "drivers/scsi/mi_ufs/mi-memory/",
+    "repository": "https://github.com/MiCode/Xiaomi_Kernel_OpenSource"
+  },
+  {
+    "commit": "c27593a8feee9042dabbb98ef0452e8e76a59b65",
+    "location": "vendor/xiaomi/sm8850/drivers/xiaomi/source-candidates/mi-memory-nezha/provenance.json/sources/1",
+    "path": "include/ufs/; drivers/ufs/core/ufshcd.c; drivers/scsi/scsi_lib.c",
+    "repository": "common/ (canonical revision in configs/source-revisions.json)"
+  },
+  {
+    "commit": "2ce8142186a46c5176af823f3f22a50f3d659bd8",
+    "license": "GPL-2.0-only",
+    "location": "vendor/xiaomi/sm8850/drivers/xiaomi/source-candidates/mi-memory-nezha/provenance.json/sources/3",
+    "path": "research/ufs/ufsswap_debug_load_reconstruction.c",
+    "repository": "https://github.com/hgn284/xiaomi_17pro_max_sm8850"
+  },
+  {
+    "commit": "3c6328d3485aa7a630fe39af99f5a7d3e6e4f58e",
+    "location": "vendor/xiaomi/sm8850/drivers/xiaomi/source-candidates/mi-memory-nezha/provenance.json/excluded_reference",
+    "repository": "klarnet2009/dada-closed-modules"
+  },
+  {
+    "commit": "3c6328d3485aa7a630fe39af99f5a7d3e6e4f58e",
+    "license": "Dual BSD/GPL",
+    "location": "vendor/xiaomi/sm8850/drivers/xiaomi/source-candidates/mibbr-nezha/provenance.json/sources/0",
+    "path": "reconstructed/mibbr/",
+    "repository": "https://github.com/klarnet2009/dada-closed-modules"
+  },
+  {
+    "commit": "c27593a8feee9042dabbb98ef0452e8e76a59b65",
+    "location": "vendor/xiaomi/sm8850/drivers/xiaomi/source-candidates/mibbr-nezha/provenance.json/sources/1",
+    "path": "net/ipv4/tcp_bbr.c; net/ipv4/tcp_cong.c; include/net/tcp.h",
+    "repository": "common/ (canonical revision in configs/source-revisions.json)"
+  },
+  {
+    "commit": "d0275a26d614939e211a3e329ea76213e06cfe44",
+    "license": "GPL-2.0",
+    "location": "vendor/xiaomi/sm8850/drivers/xiaomi/source-candidates/mist-nezha/provenance.json",
+    "paths": [
+      "techpack/soc/drivers/mihw/mist/",
+      "techpack/soc/include/linux/mi_soc.h",
+      "techpack/soc/include/linux/pkg_stat.h:MAX_CLUSTER"
+    ],
+    "repository": "https://github.com/JohnTheFarm3r/android_kernel_xiaomi_nezha"
+  },
+  {
+    "license": "Original GPL notices and authors retained. The later fe777d95 charging-failsafe changes and thresholds were not imported.",
+    "location": "vendor/xiaomi/sm8850/source-imports.json/imports/0",
+    "paths": [
+      "drivers/power/supply/mca",
+      "drivers/misc/hwid"
+    ],
+    "repository": "https://github.com/lolipuru/android_kernel_xiaomi_sm8850",
+    "revision": "844caa1f46c00afa73c49d3eb9a3c8a8856570bd"
+  },
+  {
+    "destination": "drivers/misc/miev",
+    "license": "Original Xiaomi author, comments and MODULE_LICENSE(GPL) retained.",
+    "location": "vendor/xiaomi/sm8850/source-imports.json/imports/1",
+    "paths": [
+      "drivers/misc/xiaomi/miev"
+    ],
+    "repository": "https://github.com/MiCode/MTK_kernel_device_modules",
+    "revision": "9c6256406e2afb9c316fe3be05a66c1eaa88d900"
+  },
+  {
+    "destination": "drivers/misc/cameramsger",
+    "license": "Original GPL-2.0-only / GPL-2.0-or-later notices retained.",
+    "location": "vendor/xiaomi/sm8850/source-imports.json/imports/2",
+    "paths": [
+      "drivers/cam_msger/cam_msger.c",
+      "drivers/cam_msger/cam_msger.h",
+      "drivers/cam_msger/cam_mm.c",
+      "drivers/cam_msger/cam_mm.h",
+      "drivers/cam_msger/cam_fs.c",
+      "drivers/cam_msger/cam_fs.h"
+    ],
+    "repository": "https://github.com/MiCode/vendor_qcom_opensource_camera-kernel",
+    "revision": "4422f9b31c69ca633cb4ea48ba22f0203487ea74"
+  },
+  {
+    "destination": "drivers/misc/cameramsger",
+    "license": "Original GPL-2.0-only / GPL-2.0-or-later notices retained.",
+    "location": "vendor/xiaomi/sm8850/source-imports.json/imports/3",
+    "paths": [
+      "drivers/cam_msger/cam_sched.c",
+      "drivers/cam_msger/cam_sched.h",
+      "drivers/cam_msger/cam_preempt.c",
+      "drivers/cam_msger/cam_preempt.h",
+      "drivers/cam_msger/cam_pid.c",
+      "drivers/cam_msger/cam_pid.h",
+      "drivers/cam_msger/cam_msger_common.c",
+      "drivers/cam_msger/cam_msger_common.h"
+    ],
+    "repository": "https://github.com/MiCode/vendor_qcom_opensource_camera-kernel",
+    "revision": "f7e6e577b2810b68e86f3842c7afda72894d1eca"
+  },
+  {
+    "license": "Original Xiaomi GPL-2.0 notices retained.",
+    "location": "vendor/xiaomi/sm8850/source-imports.json/imports/4",
+    "paths": [
+      "drivers/power/mca/mca_log.c"
+    ],
+    "repository": "https://github.com/MiCode/MTK_kernel_device_modules",
+    "revision": "b9d51e845272ec001a1312a89881bf88c660ea95"
+  },
+  {
+    "license": "Original Linux Foundation/Qualcomm GPL-2.0-only notices retained.",
+    "location": "vendor/xiaomi/sm8850/source-imports.json/imports/5",
+    "paths": [
+      "kernel/sched/walt/walt.c",
+      "kernel/sched/walt/walt_cfs.c",
+      "kernel/sched/walt/walt.h",
+      "kernel/sched/walt/sysctl.c",
+      "kernel/sched/walt/trace.h"
+    ],
+    "repository": "https://github.com/MiCode/Xiaomi_Kernel_OpenSource",
+    "revision": "da9af1b6d83e1f53e4b8e4f4421e3c4161d2133d"
+  },
+  {
+    "license": "Original GPL notice, Xiaomi copyright and MODULE_LICENSE retained; whitespace-only normalization.",
+    "location": "vendor/xiaomi/sm8850/source-imports.json/imports/6",
+    "paths": [
+      "drivers/usb/gadget/function/xm_usb_pri_interface.c",
+      "drivers/usb/gadget/Kconfig"
+    ],
+    "repository": "https://github.com/MiCode/Xiaomi_Kernel_OpenSource",
+    "revision": "9e766bdbc268e14a80c875f3c492632e19ec395b"
+  },
+  {
+    "license": "Original Xiaomi authors and copyright retained alongside the original SCSI and UFS-core attributions.",
+    "location": "vendor/xiaomi/sm8850/source-imports.json/imports/7",
+    "paths": [
+      "drivers/scsi/mi_ufs/mi_ffu/ufs_ffu.c"
+    ],
+    "repository": "https://github.com/MiCode/Xiaomi_Kernel_OpenSource",
+    "revision": "2d19e01a5a6b48d74bff97be72cd43404b2e0f58"
+  },
+  {
+    "license": "Original BSD/GPL allocator notices and authors retained.",
+    "location": "vendor/xiaomi/sm8850/source-imports.json/imports/8",
+    "paths": [
+      "include/linux/zsmalloc.h",
+      "mm/zsmalloc.c"
+    ],
+    "repository": "https://github.com/MiCode/MTK_kernel_device_modules",
+    "revision": "50da8b3c19a331c676dcaa1334fa3b49e4b1a531"
+  },
+  {
+    "license": "Original GPL notices, authors and credits retained. Exact source paths/declarations are in the isolated import-progress report.",
+    "location": "vendor/xiaomi/sm8850/source-imports.json/imports/9",
+    "paths": [
+      "drivers/clk/qcom/*-{chora,sm4450}.c",
+      "drivers/eom",
+      "drivers/interconnect/qcom/{chora,ravelin}.c",
+      "drivers/phy/qualcomm/phy-qcom-ufs-qmp-v4-crow.*",
+      "drivers/pinctrl/qcom/pinctrl-ravelin.*",
+      "drivers/soc/qcom/core_hang_detect.c",
+      "drivers/mihw/millet",
+      "drivers/mihw/powersave",
+      "drivers/xiaomi/mi_qmi_trace",
+      "drivers/dma-buf/heaps/mi_dma_dio.*",
+      "drivers/dma-buf/heaps/qcom_{system_heap,dynamic_page_pool}.* (Mi extensions only)",
+      "include/linux/os-mem/mi_low_lat_mem/mi_dmabuf_smart_refill.h",
+      "include/trace/events/mi_low_lat_mem.h",
+      "include/linux/soc/qcom/panel_event_notifier.h (ninth role)",
+      "drivers/clk/qcom/clk-debug.c (MC debug helpers)"
+    ],
+    "repository": "https://github.com/MiCode/Xiaomi_Kernel_OpenSource",
+    "revision": "9e766bdbc268e14a80c875f3c492632e19ec395b"
+  },
+  {
+    "license": "Original GPL notices and authors retained.",
+    "location": "vendor/xiaomi/sm8850/source-imports.json/imports/10",
+    "paths": [
+      "drivers/gpio/gpio-mi-t1.c",
+      "drivers/tee/mitee",
+      "drivers/thermal/xiaomi"
+    ],
+    "repository": "https://github.com/lolipuru/android_kernel_xiaomi_sm8850",
+    "revision": "844caa1f46c00afa73c49d3eb9a3c8a8856570bd"
+  },
+  {
+    "license": "Original GPL notices, authors and upstream commit attribution/trailers retained. Tiantong whitespace only normalized.",
+    "location": "vendor/xiaomi/sm8850/source-imports.json/imports/13",
+    "paths": [
+      "drivers/ntn/p1",
+      "drivers/ntn/modules.bzl",
+      "drivers/misc/focus_ring_bridge"
+    ],
+    "repository": "https://github.com/lolipuru/android_kernel_xiaomi_sm8850",
+    "revision": "d347804ff3e54288003c7d5c9481801b2abd2386"
+  },
+  {
+    "license": "Original author, Signed-off-by and GPL source attribution preserved.",
+    "location": "vendor/xiaomi/sm8850/source-imports.json/imports/14",
+    "paths": [
+      "drivers/tee/mitee/mitee/msgq_abi.c"
+    ],
+    "repository": "https://github.com/lolipuru/android_kernel_xiaomi_sm8850",
+    "revision": "a73266a424e8e93d27f37f606f36a02d1337cf88"
+  },
+  {
+    "license": "Original Qualcomm/Xiaomi source notices retained; upstream patch credit recorded here.",
+    "location": "vendor/xiaomi/sm8850/source-imports.json/imports/15",
+    "paths": [
+      "drivers/input/misc/qcom-hv-haptics.c"
+    ],
+    "repository": "https://github.com/lolipuru/android_kernel_xiaomi_sm8850",
+    "revision": "cc1b5a9f87cc51b26f447ee4d4fd94049919a2e6"
+  },
+  {
+    "license": "Original GPL notices, Xiaomi/Qualcomm credits and source headers retained. ACK private scheduler include uses the existing header contract.",
+    "location": "vendor/xiaomi/sm8850/source-imports.json/imports/16",
+    "paths": [
+      "techpack/soc/drivers/xiaomi/fault_report",
+      "techpack/soc/drivers/mimon",
+      "techpack/camera/drivers/cam_log",
+      "techpack/camera/drivers/mi_cam",
+      "techpack/soc/kernel/sched/walt/walt.c"
+    ],
+    "repository": "https://github.com/JohnTheFarm3r/android_kernel_xiaomi_nezha",
+    "revision": "d0275a26d614939e211a3e329ea76213e06cfe44"
+  },
+  {
+    "branch": "dijun-v-oss",
+    "license": "Original GPL/Dual BSD-GPL notices, authors and module metadata retained.",
+    "location": "vendor/xiaomi/sm8850/source-imports.json/imports/17",
+    "paths": [
+      "xiaomi-modules/mi_net/ftun",
+      "xiaomi-modules/mi_net/miicmpfilter",
+      "xiaomi-modules/mi_net/minet"
+    ],
+    "repository": "https://github.com/MiCode/Xiaomi_Kernel_OpenSource",
+    "revision": "0b426219a9a24b56c1593ebc84edb8a3f3b897b0"
+  },
+  {
+    "branch": "pinned public commit",
+    "license": "Original MODULE_LICENSE(GPL) retained. Core F2FS code retains GPL-2.0 and existing Samsung/Xiaomi/Lineage authors.",
+    "location": "vendor/xiaomi/sm8850/source-imports.json/imports/18",
+    "paths": [
+      "xiaomi/mi-perf/node_cache.c"
+    ],
+    "repository": "https://github.com/neokoni/android_kernel_xiaomi_sm8650-modules",
+    "revision": "8427a696cf30625c701871e13b22cf21cdfae07c"
+  },
+  {
+    "branch": "oneplus/sm8850_b_16.0.0_oneplus_15",
+    "license": "GPL-2.0 source and GPL-2.0 WITH Linux-syscall-note UAPI header; original Amanieu d'Antras author credit retained.",
+    "location": "vendor/xiaomi/sm8850/source-imports.json/imports/19",
+    "paths": [
+      "vendor/oplus/kernel/boot/htb/tango32.c",
+      "vendor/oplus/kernel/boot/htb/tango32.h"
+    ],
+    "repository": "https://github.com/OnePlusOSS/android_kernel_modules_and_devicetree_oneplus_sm8850",
+    "revision": "4c03af1d6d462b9573a7a9f85b983c6bae49497a"
+  },
+  {
+    "branch": "pinned public commit",
+    "license": "GPL-2.0-only OR BSD-2-Clause clock binding; GPL-2.0-only IPA interface. Original Qualcomm notices retained.",
+    "location": "vendor/xiaomi/sm8850/source-imports.json/imports/20",
+    "paths": [
+      "include/dt-bindings/clock/qcom,malabar-gpucc.h",
+      "include/linux/ipa_usb.h"
+    ],
+    "repository": "https://github.com/lolipuru/android_kernel_xiaomi_sm8850",
+    "revision": "d347804ff3e54288003c7d5c9481801b2abd2386"
+  },
+  {
+    "branch": "pinned public commit",
+    "license": "GPL-2.0 and GPL-2.0-only; original Linux Foundation, QIC and QTI notices retained",
+    "location": "vendor/xiaomi/sm8850/source-imports.json/imports/21",
+    "paths": [
+      "drivers/cpufreq/qcom-cpufreq-hw.c",
+      "drivers/usb/phy/phy-msm-snps-hs.c"
+    ],
+    "repository": "https://github.com/lolipuru/android_kernel_xiaomi_sm8850",
+    "revision": "d347804ff3e54288003c7d5c9481801b2abd2386"
+  },
+  {
+    "license": "GPL-2.0-only; original Qualcomm copyright retained",
+    "location": "vendor/xiaomi/sm8850/source-imports.json/cpu_reverse_map_port",
+    "path": "drivers/soc/qcom/cpu_phys_log_map.c",
+    "repository": "https://github.com/lolipuru/android_kernel_xiaomi_sm8850",
+    "revision": "d347804ff3e54288003c7d5c9481801b2abd2386"
+  },
+  {
+    "license": "Original GPL module license and zhouwenhao attribution preserved; independent Linux6.12 DDK/Kconfig/Kbuild definitions.",
+    "location": "crdroid/techpack-source-patches.json/mempool_source_port",
+    "paths": [
+      "ported/mi_mempool/mi_mempool.c",
+      "ported/mi_mempool/mi_mempool.h"
+    ],
+    "repository": "https://github.com/klarnet2009/dada-closed-modules",
+    "revision": "3c6328d3485aa7a630fe39af99f5a7d3e6e4f58e"
+  },
+  {
+    "location": "crdroid/techpack-source-patches.json/mempool_source_port/upstream_ancestor",
+    "path": "drivers/staging/mi-perf/mi_mempool",
+    "repository": "https://github.com/xiaomi-sm8550/android_kernel_xiaomi_sm8550",
+    "revision": "6338ef71562440ddf9d05c8d373e4790ebd42ecd"
+  },
+  {
+    "license": "GPL-2.0-only; original Xiaomi2024 copyright retained. Source in the source-tree directory, not its explicitly unverified re_drivers directory.",
+    "location": "crdroid/techpack-source-patches.json/wq_priority_source_port",
+    "paths": [
+      "kernel/soc-repo/drivers/xiaomi/mi_wq_dynamic_priority/mi_wq_dynamic_priority.c",
+      "kernel/soc-repo/drivers/xiaomi/mi_wq_dynamic_priority/mi_wq_dynamic_priority.h"
+    ],
+    "repository": "https://github.com/lykwzzwzss/redmi-k90-6.18-kernel",
+    "revision": "eabe8ab7f271830b4731476787ea86f594f84efe"
+  },
+  {
+    "license": "GPL-2.0-only; original Oplus 2020-2022 copyright retained",
+    "location": "crdroid/techpack-source-patches.json/dynamic_readahead_source_port",
+    "path": "ported/dynamic_readahead/dynamic_readahead.c",
+    "repository": "https://github.com/klarnet2009/dada-closed-modules",
+    "revision": "3c6328d3485aa7a630fe39af99f5a7d3e6e4f58e"
+  },
+  {
+    "branch": "dijun-v-oss",
+    "license": "Original MODULE_LICENSE GPL; GPL-2.0-only source port",
+    "location": "crdroid/techpack-source-patches.json/hardwareinfo_source_port",
+    "path": "xiaomi-modules/vendor_stability/hardwareinfo/hardwareinfo.c",
+    "repository": "https://github.com/MiCode/Xiaomi_Kernel_OpenSource",
+    "revision": "0b426219a9a24b56c1593ebc84edb8a3f3b897b0"
+  },
+  {
+    "location": "crdroid/techpack-source-patches.json/monitor_source_ports",
+    "paths": [
+      "ported/dump_binder/dump_binder.c",
+      "ported/rss_monitor/rss_monitor.c",
+      "ported/mi_wmark/mi_wmark.c",
+      "ported/mi_wmark/mi_wmark.h"
+    ],
+    "reference_repository": "https://github.com/klarnet2009/dada-closed-modules",
+    "revision": "3c6328d3485aa7a630fe39af99f5a7d3e6e4f58e"
+  },
+  {
+    "branch": "dijun-v-oss",
+    "license": "GPL-2.0-only; original Linux Foundation2018 notice retained",
+    "location": "crdroid/techpack-source-patches.json/sla_source_port",
+    "paths": [
+      "xiaomi-modules/mi_net/slm/stats.c",
+      "xiaomi-modules/mi_net/slm/sla_stats.h"
+    ],
+    "repository": "https://github.com/MiCode/Xiaomi_Kernel_OpenSource",
+    "revision": "0b426219a9a24b56c1593ebc84edb8a3f3b897b0"
+  },
+  {
+    "license": "GPL-2.0; original Xiaomi author and truthful reconstruction notice retained",
+    "location": "crdroid/techpack-source-patches.json/miscore_source_port",
+    "paths": [
+      "ported/miscore/miscore_core.c",
+      "ported/miscore/miscore_nl.c",
+      "ported/miscore/miscore.h"
+    ],
+    "repository": "https://github.com/klarnet2009/dada-closed-modules",
+    "revision": "3c6328d3485aa7a630fe39af99f5a7d3e6e4f58e"
+  }
+]

@@ -1,0 +1,70 @@
+/* SPDX-License-Identifier: GPL-2.0 */
+/* Unchanged hardware firmware; see firmware/README.md for licensing scope. */
+	.section .rodata,"a",%progbits
+	.balign 64
+	.global HYNIX_V8_X104
+	.type HYNIX_V8_X104, %object
+HYNIX_V8_X104:
+	.incbin "HYNIX_V8_X104.bin"
+	.size HYNIX_V8_X104, . - HYNIX_V8_X104
+	.balign 64
+	.global HYNIX_V8_X0B0
+	.type HYNIX_V8_X0B0, %object
+HYNIX_V8_X0B0:
+	.incbin "HYNIX_V8_X0B0.bin"
+	.size HYNIX_V8_X0B0, . - HYNIX_V8_X0B0
+	.balign 64
+	.global HYNIX_V8_X004
+	.type HYNIX_V8_X004, %object
+HYNIX_V8_X004:
+	.incbin "HYNIX_V8_X004.bin"
+	.size HYNIX_V8_X004, . - HYNIX_V8_X004
+	.balign 64
+	.global SAMSUNG_SAVONA_V8_256_512_3300
+	.type SAMSUNG_SAVONA_V8_256_512_3300, %object
+SAMSUNG_SAVONA_V8_256_512_3300:
+	.incbin "SAMSUNG_SAVONA_V8_256_512_3300.bin"
+	.size SAMSUNG_SAVONA_V8_256_512_3300, . - SAMSUNG_SAVONA_V8_256_512_3300
+	.balign 64
+	.global SAMSUNG_SAVONA_V8_1024_3300
+	.type SAMSUNG_SAVONA_V8_1024_3300, %object
+SAMSUNG_SAVONA_V8_1024_3300:
+	.incbin "SAMSUNG_SAVONA_V8_1024_3300.bin"
+	.size SAMSUNG_SAVONA_V8_1024_3300, . - SAMSUNG_SAVONA_V8_1024_3300
+	.balign 64
+	.global SAMSUNG_SAVONA_V8_256_512_3200
+	.type SAMSUNG_SAVONA_V8_256_512_3200, %object
+SAMSUNG_SAVONA_V8_256_512_3200:
+	.incbin "SAMSUNG_SAVONA_V8_256_512_3200.bin"
+	.size SAMSUNG_SAVONA_V8_256_512_3200, . - SAMSUNG_SAVONA_V8_256_512_3200
+	.balign 64
+	.global SAMSUNG_SAVONA_V8_1024_3200
+	.type SAMSUNG_SAVONA_V8_1024_3200, %object
+SAMSUNG_SAVONA_V8_1024_3200:
+	.incbin "SAMSUNG_SAVONA_V8_1024_3200.bin"
+	.size SAMSUNG_SAVONA_V8_1024_3200, . - SAMSUNG_SAVONA_V8_1024_3200
+	.balign 64
+	.global SAMSUNG_V8_256_512_1200
+	.type SAMSUNG_V8_256_512_1200, %object
+SAMSUNG_V8_256_512_1200:
+	.incbin "SAMSUNG_V8_256_512_1200.bin"
+	.size SAMSUNG_V8_256_512_1200, . - SAMSUNG_V8_256_512_1200
+	.balign 64
+	.global SAMSUNG_V8_1024_1200
+	.type SAMSUNG_V8_1024_1200, %object
+SAMSUNG_V8_1024_1200:
+	.incbin "SAMSUNG_V8_1024_1200.bin"
+	.size SAMSUNG_V8_1024_1200, . - SAMSUNG_V8_1024_1200
+	.balign 64
+	.global MICRON_4_1_256_512_0202
+	.type MICRON_4_1_256_512_0202, %object
+MICRON_4_1_256_512_0202:
+	.incbin "MICRON_4_1_256_512_0202.bin"
+	.size MICRON_4_1_256_512_0202, . - MICRON_4_1_256_512_0202
+	.balign 64
+	.global YMTC_UFS41_0309
+	.type YMTC_UFS41_0309, %object
+YMTC_UFS41_0309:
+	.incbin "YMTC_UFS41_0309.bin"
+	.size YMTC_UFS41_0309, . - YMTC_UFS41_0309
+	.section .note.GNU-stack,"",%progbits

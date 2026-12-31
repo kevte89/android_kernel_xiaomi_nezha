@@ -633,6 +633,7 @@ def register_modules(registry):
         srcs = [
             # do not sort
             "drivers/soc/qcom/panel_event_notifier.c",
+            "include/linux/soc/qcom/panel_event_notifier.h",
         ],
     )
 
@@ -831,7 +832,7 @@ def register_modules(registry):
         ],
         deps = [
             # do not sort
-            "drivers/soc/qcom/qcom_cpucp.c",
+            "drivers/soc/qcom/qcom_cpucp",
             "kernel/sched/walt/sched-walt",
         ],
     )
@@ -1562,7 +1563,7 @@ def register_modules(registry):
     registry.register(
         name = "drivers/soc/qcom/spmi-pmic-err-debug",
         out = "spmi-pmic-err-debug.ko",
-        config = "CONFIG_SPMI_PMIC_ERR_DBG",
+        config = "CONFIG_QCOM_SPMI_PMIC_ERR_DBG",
         srcs = [
             # do not sort
             "drivers/soc/qcom/spmi-pmic-err-debug.c",
@@ -1570,7 +1571,7 @@ def register_modules(registry):
         deps = [
             # do not sort
             "drivers/firmware/qcom/qcom-scm",
-            "drivers/nvmem/qfprom.c",
+            "drivers/nvmem/nvmem_qfprom",
         ],
     )
 
@@ -1657,4 +1658,19 @@ def register_modules(registry):
             # do not sort
             "drivers/soc/qcom/minidump",
         ],
+    )
+
+    registry.register(
+        name = "drivers/soc/qcom/core_hang_detect",
+        out = "core_hang_detect.ko",
+        config = "CONFIG_MSM_CORE_HANG_DETECT",
+        srcs = [
+            # do not sort
+            "drivers/soc/qcom/core_hang_detect.c",
+        ],
+        deps = [
+            # do not sort
+            "drivers/firmware/qcom/qcom-scm",
+        ],
+        includes = ["include"],
     )

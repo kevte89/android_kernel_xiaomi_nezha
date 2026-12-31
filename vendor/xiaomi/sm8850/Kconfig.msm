@@ -134,6 +134,8 @@ source "$(KCONFIG_EXT_PREFIX)sound/usb/Kconfig"
 
 source "$(KCONFIG_EXT_PREFIX)drivers/misc/hwid/Kconfig"
 
+source "$(KCONFIG_EXT_PREFIX)drivers/misc/miev/Kconfig"
+
 source "$(KCONFIG_EXT_PREFIX)drivers/block/Kconfig"
 
 source "$(KCONFIG_EXT_PREFIX)Kconfig.qtvm"
@@ -167,4 +169,25 @@ source "$(KCONFIG_EXT_PREFIX)drivers/xiaomi/boottime/Kconfig"
 source "$(KCONFIG_EXT_PREFIX)drivers/block/zram/Kconfig"
 
 source "$(KCONFIG_EXT_PREFIX)drivers/mihw/Kconfig"
+source "$(KCONFIG_EXT_PREFIX)drivers/misc/cameramsger/Kconfig"
 endmenu
+
+source "$(KCONFIG_EXT_PREFIX)drivers/eom/Kconfig"
+source "$(KCONFIG_EXT_PREFIX)drivers/eom/pcie/Kconfig"
+
+source "$(KCONFIG_EXT_PREFIX)drivers/gpio/Kconfig"
+
+source "$(KCONFIG_EXT_PREFIX)drivers/tee/mitee/Kconfig"
+
+source "$(KCONFIG_EXT_PREFIX)drivers/thermal/xiaomi/Kconfig"
+
+source "$(KCONFIG_EXT_PREFIX)drivers/ntn/p1/Kconfig"
+source "$(KCONFIG_EXT_PREFIX)drivers/misc/focus_ring_bridge/Kconfig"
+
+source "$(KCONFIG_EXT_PREFIX)drivers/xiaomi/fault_report/Kconfig"
+
+source "$(KCONFIG_EXT_PREFIX)drivers/mimon/Kconfig"
+
+source "$(KCONFIG_EXT_PREFIX)drivers/misc/cameralog/Kconfig"
+
+source "$(KCONFIG_EXT_PREFIX)drivers/misc/mi_cam/Kconfig"

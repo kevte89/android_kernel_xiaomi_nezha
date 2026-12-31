@@ -152,3 +152,11 @@ config F2FS_UNFAIR_RWSEM
 	help
 	  Use unfair rw_semaphore, if system configured IO priority by block
 	  cgroup.
+
+config MI_F2FS_NODE_CACHE
+	bool "Xiaomi F2FS node-cache provider interface"
+	depends on F2FS_FS
+	default n
+	help
+	  Register a reclaimable compressed node-cache module with F2FS node
+	  reads and NAT invalidation. The filesystem remains the source of truth.

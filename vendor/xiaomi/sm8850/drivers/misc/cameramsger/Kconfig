@@ -1,0 +1,6 @@
+# SPDX-License-Identifier: GPL-2.0-only
+config MI_CAMERAMSGER
+	tristate "Xiaomi camera message and resource coordination"
+	depends on ARM64 && ANDROID_VENDOR_HOOKS
+	help
+	  Xiaomi camera messaging, scheduler, memory and filesystem coordination.

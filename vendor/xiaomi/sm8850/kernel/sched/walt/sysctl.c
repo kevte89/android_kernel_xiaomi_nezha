@@ -35,6 +35,9 @@ static int max_nr_pipeline = MAX_NR_PIPELINE;
 static unsigned int min_cfs_boost_prio = 99;
 static unsigned int max_cfs_boost_prio = 119;
 
+miui_cluster_packing_fn __rcu miui_cluster_packing_callback;
+EXPORT_SYMBOL_GPL(miui_cluster_packing_callback);
+
 char *cgroup_names[ANDROID_CGROUPS] = {"", "top-app", "foreground", "background"};
 unsigned int sysctl_sched_topapp_updownmigrate_0[NUM_UPDOWN_SETTINGS];
 unsigned int sysctl_sched_topapp_updownmigrate_1[NUM_UPDOWN_SETTINGS];

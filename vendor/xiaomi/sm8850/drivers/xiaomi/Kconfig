@@ -9,3 +9,6 @@ source "$(KCONFIG_EXT_PREFIX)drivers/xiaomi/printk_enhance/Kconfig"
 source "$(KCONFIG_EXT_PREFIX)drivers/xiaomi/mi_stack/Kconfig"
 source "$(KCONFIG_EXT_PREFIX)drivers/xiaomi/mi_ubt/Kconfig"
 source "$(KCONFIG_EXT_PREFIX)drivers/xiaomi/bootmonitor/Kconfig"
+source "$(KCONFIG_EXT_PREFIX)drivers/xiaomi/mi_qmi_trace/Kconfig"
+
+source "drivers/xiaomi/node_cache/Kconfig"

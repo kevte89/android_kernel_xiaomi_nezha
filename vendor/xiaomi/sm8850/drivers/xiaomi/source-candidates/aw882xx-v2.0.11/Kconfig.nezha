@@ -1,0 +1,8 @@
+# SPDX-License-Identifier: GPL-2.0
+config NEZHA_AW882XX_SOURCE
+	tristate "Nezha Awinic v2.0.11 source candidate"
+	depends on I2C && SND_SOC && REGMAP_I2C && MIEV
+	help
+	  Source candidate for the native Awinic smart amplifier family.
+	  Xiaomi telemetry and the complete Nezha interface contract must be
+	  qualified before it replaces the original amplifier module.

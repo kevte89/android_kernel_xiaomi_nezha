@@ -1,0 +1,4 @@
+# SPDX-License-Identifier: GPL-2.0
+config MI_T2_JTAG
+	tristate "Xiaomi T2 JTAG GPIO control"
+	depends on GPIOLIB && OF && PROC_FS

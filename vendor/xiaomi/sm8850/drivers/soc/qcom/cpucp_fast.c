@@ -39,7 +39,7 @@ static void qcom_cpucp_fast_rx(struct mbox_client *cl, void *msg)
 		return;
 	}
 
-	if (cpumask_test_cpu(cpu, &data->fast_cpus) ||
+	if ((cpu < nr_cpu_ids && cpumask_test_cpu(cpu, &data->fast_cpus)) ||
 			((cpu == FAST_MBOX_CPUMASK) && (data->last_cpu < nr_cpu_ids))) {
 		data->last_cpu = cpu;
 		sched_walt_oscillate(cpu);
@@ -59,10 +59,9 @@ static int qcom_cpucp_fast_probe(struct platform_device *pdev)
 	data->ch = mbox_request_channel(&data->cl, 0);
 	if (IS_ERR(data->ch)) {
 		ret = PTR_ERR(data->ch);
-		if (ret != -EPROBE_DEFER) {
+		if (ret != -EPROBE_DEFER)
 			dev_err(dev, "Error getting mailbox %d\n", ret);
-			goto err_ch;
-		}
+		goto err_ch;
 	}
 
 	ret = of_property_read_u32(dev->of_node, "qcom,policy-cpus", &cpu);
@@ -73,6 +72,7 @@ static int qcom_cpucp_fast_probe(struct platform_device *pdev)
 
 	if (cpu >= nr_cpu_ids || !cpu_present(cpu)) {
 		dev_err(dev, "Invalid CPU%d\n", cpu);
+		ret = -EINVAL;
 		goto err;
 	}
 
@@ -119,4 +119,5 @@ static struct platform_driver qcom_cpucp_fast_driver = {
 module_platform_driver(qcom_cpucp_fast_driver);
 
 MODULE_DESCRIPTION("QCOM CPUCP FAST Driver");
+MODULE_SOFTDEP("pre: qcom_scmi_client");
 MODULE_LICENSE("GPL");

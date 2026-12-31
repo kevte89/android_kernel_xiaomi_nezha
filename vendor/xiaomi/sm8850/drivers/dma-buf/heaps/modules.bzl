@@ -18,12 +18,15 @@ def register_modules(registry):
             "drivers/dma-buf/heaps/qcom_system_heap.h",
             "drivers/dma-buf/heaps/qcom_system_movable_heap.h",
             "drivers/dma-buf/heaps/deferred-free-helper.h",
+            "include/trace/events/mi_low_lat_mem.h",
+            "include/linux/os-mem/mi_low_lat_mem/mi_dmabuf_smart_refill.h",
         ],
         conditional_srcs = {
             "CONFIG_QCOM_DMABUF_HEAPS_SYSTEM": {
                 True: [
                     # do not sort
                     "drivers/dma-buf/heaps/qcom_system_heap.c",
+                    "drivers/dma-buf/heaps/mi_dma_dio.h",
                     "drivers/dma-buf/heaps/qcom_dynamic_page_pool.c",
                     "drivers/dma-buf/heaps/qcom_dma_heap_secure_utils.h",
                 ],
@@ -92,4 +95,14 @@ def register_modules(registry):
             "drivers/dma-buf/heaps/deferred-free-helper.c",
             "drivers/dma-buf/heaps/deferred-free-helper.h",
         ],
+    )
+    registry.register(
+        name = "drivers/dma-buf/heaps/mi_dma_dio",
+        out = "mi_dma_dio.ko",
+        config = "CONFIG_MI_DMABUF_DIO",
+        srcs = [
+            "drivers/dma-buf/heaps/mi_dma_dio.c",
+            "drivers/dma-buf/heaps/mi_dma_dio.h",
+        ],
+        deps = ["drivers/dma-buf/heaps/qcom_dma_heaps"],
     )

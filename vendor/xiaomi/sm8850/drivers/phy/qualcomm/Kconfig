@@ -112,3 +112,12 @@ config PHY_QCOM_QMP_COMBO
 	  with USB3 and DisplayPort controllers on Qualcomm chips. This is
 	  required for the USB controller to communicate with the USB host
 	  in Super-Speed mode.
+
+config PHY_QCOM_UFS_V4_CROW
+	tristate "Qualcomm Technologies, Inc. UFS Crow Phy Driver"
+	depends on PHY_QCOM_UFS
+	help
+	  This configuration option adds support for the UFS
+	  PHY present on QCOM Crow chipsets.
+	  This is required to enable UFS on crow, volcano, chora chipsets.
+	  To compile this driver as a module, choose M here.

@@ -266,6 +266,14 @@ bool clk_is_regmap_clk(struct clk_hw *hw)
 }
 EXPORT_SYMBOL(clk_is_regmap_clk);
 
+void devm_clk_regmap_list_node(struct device *dev, struct clk_regmap *rclk)
+{
+	spin_lock(&clk_regmap_lock);
+	list_add(&rclk->list_node, &clk_regmap_list);
+	spin_unlock(&clk_regmap_lock);
+}
+EXPORT_SYMBOL_GPL(devm_clk_regmap_list_node);
+
 /**
  * devm_clk_register_regmap - register a clk_regmap clock
  *
@@ -300,9 +308,7 @@ int devm_clk_register_regmap(struct device *dev, struct clk_regmap *rclk)
 
 	ret = devm_clk_hw_register(dev, &rclk->hw);
 	if (!ret) {
-		spin_lock(&clk_regmap_lock);
-		list_add(&rclk->list_node, &clk_regmap_list);
-		spin_unlock(&clk_regmap_lock);
+		devm_clk_regmap_list_node(dev, rclk);
 
 		ret = clk_hw_debug_register(dev, &rclk->hw);
 		if (ret)

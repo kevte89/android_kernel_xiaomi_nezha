@@ -1,0 +1,6 @@
+0xdfbdca25	__mca_log_debug	mca_log	EXPORT_SYMBOL	
+0xdfbdca25	__mca_log_err	mca_log	EXPORT_SYMBOL	
+0xdfbdca25	__mca_log_info	mca_log	EXPORT_SYMBOL	
+0x27ecb1e1	mca_log_charge_log_register	mca_log	EXPORT_SYMBOL	
+0x7851be11	mca_log_get_charge_boot_mode	mca_log	EXPORT_SYMBOL	
+0xc9d03968	mca_log_get_rtc_time	mca_log	EXPORT_SYMBOL	

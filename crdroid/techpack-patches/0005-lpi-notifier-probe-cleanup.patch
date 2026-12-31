@@ -1,0 +1,35 @@
+diff --git a/qcom/opensource/audio-kernel/soc/pinctrl-lpi.c b/qcom/opensource/audio-kernel/soc/pinctrl-lpi.c
+--- a/qcom/opensource/audio-kernel/soc/pinctrl-lpi.c
++++ b/qcom/opensource/audio-kernel/soc/pinctrl-lpi.c
+@@ -884,7 +884,7 @@
+ 	} else {
+ 		dev_err(dev, "%s: snd_event registration failed, ret [%d]\n",
+ 			__func__, ret);
+-		goto err_range;
++		goto err_state;
+ 	}
+ 
+ 	ret = audio_notifier_register("lpi_tlmm", AUDIO_NOTIFIER_ADSP_DOMAIN,
+@@ -892,7 +892,7 @@
+ 	if (ret < 0) {
+ 		pr_err("%s: Audio notifier register failed ret = %d\n",
+ 			__func__, ret);
+-		goto err_range;
++		goto err_snd_evt;
+ 	}
+ 
+ 	/* Register LPASS core hw vote */
+@@ -925,8 +925,11 @@
+ 
+ 	return 0;
+ 
+-//err_snd_evt:
+-//	audio_notifier_deregister("lpi_tlmm");
++err_snd_evt:
++	snd_event_client_deregister(dev);
++err_state:
++	lpi_dev_up = false;
++	lpi_dev = NULL;
+ err_range:
+ 	gpiochip_remove(&state->chip);
+ err_chip:

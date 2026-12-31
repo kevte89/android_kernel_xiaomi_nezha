@@ -34,6 +34,11 @@
 #include <linux/sched/walt.h>
 #endif
 #include <linux/nvmem-consumer.h>
+#include <linux/unaligned.h>
+
+#include <scsi/scsi_cmnd.h>
+#include <scsi/scsi_dbg.h>
+#include "drivers/ufs/core/ufshcd-priv.h"
 
 #include <soc/qcom/ice.h>
 
@@ -6325,6 +6330,176 @@ static struct platform_driver ufs_qcom_pltform = {
 	},
 };
 module_platform_driver(ufs_qcom_pltform);
+
+/*
+ * Xiaomi FFU transport, based on the SCSI queueing library and UFS core:
+ * Copyright (C) 1999 Eric Youngdale
+ * Copyright (C) 2014 Christoph Hellwig
+ * Copyright (C) 2011-2013 Samsung India Software Operations
+ * Copyright (c) 2013-2016, The Linux Foundation. All rights reserved.
+ * Partition I/O is based on Xiaomi's mi_ffu implementation:
+ * Copyright (C) 2019 Xiaomi Ltd.
+ * Authors: Shane Gao <gaoshan3@xiaomi.com>, Venco Du <duwenchao@xiaomi.com>
+ */
+int mi_scsi_execute_cmd(struct scsi_device *sdev, const unsigned char *cmd,
+		       blk_opf_t opf, void *buffer, unsigned int bufflen,
+		       int timeout, int ml_retries,
+		       const struct scsi_exec_args *args)
+{
+	static const struct scsi_exec_args default_args;
+	struct request *req;
+	struct scsi_cmnd *scmd;
+	int ret;
+
+	if (!args)
+		args = &default_args;
+	else if (WARN_ON_ONCE(args->sense &&
+			      args->sense_len != SCSI_SENSE_BUFFERSIZE))
+		return -EINVAL;
+
+	req = scsi_alloc_request(sdev->request_queue, opf, args->req_flags);
+	if (IS_ERR(req))
+		return PTR_ERR(req);
+
+	if (bufflen) {
+		ret = blk_rq_map_kern(sdev->request_queue, req, buffer,
+				      bufflen, GFP_NOIO);
+		if (ret)
+			goto out;
+	}
+	scmd = blk_mq_rq_to_pdu(req);
+	scmd->cmd_len = COMMAND_SIZE(cmd[0]);
+	memcpy(scmd->cmnd, cmd, scmd->cmd_len);
+	scmd->allowed = ml_retries;
+	scmd->flags |= args->scmd_flags;
+	req->timeout = timeout;
+	req->rq_flags |= RQF_QUIET;
+	blk_execute_rq(req, true);
+
+	if (unlikely(scmd->resid_len > 0 && scmd->resid_len <= bufflen))
+		memset(buffer + bufflen - scmd->resid_len, 0, scmd->resid_len);
+	if (args->resid)
+		*args->resid = scmd->resid_len;
+	if (args->sense)
+		memcpy(args->sense, scmd->sense_buffer, SCSI_SENSE_BUFFERSIZE);
+	if (args->sshdr)
+		scsi_normalize_sense(scmd->sense_buffer, scmd->sense_len,
+				     args->sshdr);
+	ret = scmd->result;
+out:
+	blk_mq_free_request(req);
+	return ret;
+}
+EXPORT_SYMBOL(mi_scsi_execute_cmd);
+
+int mi_ufshcd_query_descriptor_retry(struct ufs_hba *hba,
+				   enum query_opcode opcode,
+				   enum desc_idn idn, u8 index, u8 selector,
+				   u8 *desc_buf, int *buf_len)
+{
+	/* The core retries three times, stopping on success or -EINVAL. */
+	return ufshcd_query_descriptor_retry(hba, opcode, idn, index, selector,
+					   desc_buf, buf_len);
+}
+EXPORT_SYMBOL_GPL(mi_ufshcd_query_descriptor_retry);
+
+int mi_ufshcd_read_desc_param(struct ufs_hba *hba, enum desc_idn desc_id,
+			    int desc_index, u8 param_offset,
+			    u8 *param_read_buf, u8 param_size)
+{
+	int ret;
+	int buff_len = QUERY_DESC_MAX_SIZE;
+	u8 *desc_buf;
+	bool allocated = param_offset || param_size < QUERY_DESC_MAX_SIZE;
+
+	/* Nezha's vendor health descriptors extend beyond QUERY_DESC_IDN_MAX. */
+	if ((unsigned int)desc_id > 0xf0 || !param_size)
+		return -EINVAL;
+
+	desc_buf = allocated ? kzalloc(buff_len, GFP_KERNEL) : param_read_buf;
+	if (!desc_buf)
+		return -ENOMEM;
+	ret = mi_ufshcd_query_descriptor_retry(hba, UPIU_QUERY_OPCODE_READ_DESC,
+					       desc_id, desc_index, 0,
+					       desc_buf, &buff_len);
+	if (ret) {
+		dev_err(hba->dev, "%s: descriptor %d index %d offset %d failed: %d\n",
+			__func__, desc_id, desc_index, param_offset, ret);
+		goto out;
+	}
+	buff_len = desc_buf[QUERY_DESC_LENGTH_OFFSET];
+	if (param_offset >= buff_len ||
+	    desc_buf[QUERY_DESC_DESC_TYPE_OFFSET] != desc_id) {
+		dev_err(hba->dev, "%s: invalid descriptor %d offset %d length %d\n",
+			__func__, desc_id, param_offset, buff_len);
+		ret = -EINVAL;
+		goto out;
+	}
+	if (allocated)
+		memcpy(param_read_buf, desc_buf + param_offset,
+		       min_t(u32, param_size, buff_len - param_offset));
+out:
+	if (allocated)
+		kfree(desc_buf);
+	return ret;
+}
+EXPORT_SYMBOL_GPL(mi_ufshcd_read_desc_param);
+
+static int ufs_xiaomi_partition_io(struct scsi_device *sdev, void *buf,
+				 u32 lba, u32 blocks, bool write)
+{
+	struct Scsi_Host *shost = sdev->host;
+	struct scsi_sense_hdr sshdr = {};
+	struct scsi_exec_args args = { .sshdr = &sshdr };
+	u8 cdb[10] = {};
+	unsigned long flags;
+	int ret;
+
+	/* READ(10) has a 16-bit count; Nezha caps WRITE(10) at 128 blocks. */
+	if (blocks > (write ? 128 : U16_MAX))
+		return -EINVAL;
+
+	spin_lock_irqsave(shost->host_lock, flags);
+	ret = scsi_device_get(sdev);
+	if (!ret && !scsi_device_online(sdev)) {
+		scsi_device_put(sdev);
+		ret = -ENODEV;
+	}
+	spin_unlock_irqrestore(shost->host_lock, flags);
+	if (ret)
+		return ret;
+
+	shost->eh_noresume = 1;
+	cdb[0] = write ? WRITE_10 : READ_10;
+	put_unaligned_be32(lba, &cdb[2]);
+	put_unaligned_be16(blocks, &cdb[7]);
+	/* The FFU partition ABI uses 4-KiB blocks, independent of PAGE_SIZE. */
+	ret = mi_scsi_execute_cmd(sdev, cdb,
+				 write ? REQ_OP_DRV_OUT : REQ_OP_DRV_IN,
+				 buf, blocks << 12, msecs_to_jiffies(15000),
+				 3, &args);
+	if (ret)
+		sdev_printk(KERN_ERR, sdev, "FFU %s failed: %d, sense %x/%x/%x\n",
+			    write ? "write" : "read", ret, sshdr.sense_key,
+			    sshdr.asc, sshdr.ascq);
+	shost->eh_noresume = 0;
+	scsi_device_put(sdev);
+	return ret;
+}
+
+int ufs_scsi_read_partition(struct scsi_device *sdev, void *buf,
+			    u32 lba, u32 blocks)
+{
+	return ufs_xiaomi_partition_io(sdev, buf, lba, blocks, false);
+}
+EXPORT_SYMBOL(ufs_scsi_read_partition);
+
+int ufs_scsi_write_partition(struct scsi_device *sdev, void *buf,
+			     u32 lba, u32 blocks)
+{
+	return ufs_xiaomi_partition_io(sdev, buf, lba, blocks, true);
+}
+EXPORT_SYMBOL(ufs_scsi_write_partition);
 
 MODULE_DESCRIPTION("Qualcomm UFS host controller driver");
 MODULE_LICENSE("GPL v2");

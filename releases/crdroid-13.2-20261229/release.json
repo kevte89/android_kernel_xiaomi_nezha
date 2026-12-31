@@ -1,0 +1,19 @@
+{
+  "boot_img_sha256": "27af04a7cc559853b0fd59ca9b47fb5da0072db91acaae3617f7b0fa24104127",
+  "configuration_source_commit": "cd4db67e18841b489b623477298a7ba0090468c1",
+  "distribution": "XDA release",
+  "kernel_config_sha256": "5de9e2bec819f7faaa0df68e2035ccd887b4bf11128da810e52d1c1c2af2c2fa",
+  "kernel_release": "6.12.122-android16-6-g145223e478af-kevte89-nezha-4k",
+  "kernel_sha256": "9d6311d3d4194c91943da20b2f4fce6de07a77bcc360e86f7357221f3d35fd2d",
+  "kernel_source_commit": "145223e478afb7ca5ea1dbcaf9d0dbbcaa061b23",
+  "kleaf_source_tree": "936ba1808d95795e6a6aa64eb8985cc3b201b5fc",
+  "original_module_names": 76,
+  "reproduction_build": "not run during publication preparation",
+  "rom_filename": "crDroidAndroid-17.0-20261229-nezha-v13.2-kevte89-fastboot.zip",
+  "rom_sha256": "ff0012e82e392fdb8310cd36465ac3bfa3038771923daeb72632e2116a19b8bb",
+  "schema": 1,
+  "soc_source_commit": "4693dbcc8cd0be17d7e1eb8c8c1a4e6d093097c7",
+  "source_built_module_names": 589,
+  "source_closure": "Incomplete: see source-gaps.json and SOURCES.md",
+  "total_unique_module_names": 665
+}

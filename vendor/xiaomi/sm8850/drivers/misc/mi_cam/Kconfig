@@ -1,0 +1,7 @@
+# SPDX-License-Identifier: GPL-2.0-only
+config MI_CAM_WALT
+	bool "Camera scheduler hooks"
+	depends on SCHED_WALT
+	help
+	  Lets the camera scheduler module adjust the next CPU frequency and
+	  the measured CPU cycles.

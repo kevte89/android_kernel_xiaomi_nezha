@@ -1,0 +1,94 @@
+{
+  "base_repository": "https://github.com/lolipuru/android_kernel_xiaomi_sm8850-modules",
+  "base_revision": "da005d08671a43fd21593cdc44bdfba7f8a5063e",
+  "camera_repository": "https://github.com/MiCode/vendor_qcom_opensource_camera-kernel",
+  "camera_revision": "4422f9b31c69ca633cb4ea48ba22f0203487ea74",
+  "notes": "Source patches apply to copied files inside the Bazel repository only. Tracked upstream checkouts remain untouched. Camera-private legacy numeric project IDs are preserved under distinct names; no power or calibration values changed.",
+  "patches": [
+    {
+      "files": [
+        "qcom/opensource/audio-kernel/asoc/codecs/sia91xx/sipa.c",
+        "qcom/opensource/securemsm-kernel/smcinvoke/si_core_xts/trace_smci.h",
+        "xiaomi/opensource/bootinfo/Kconfig",
+        "xiaomi/opensource/bootinfo/Makefile",
+        "xiaomi/opensource/bootinfo/bootinfo.c",
+        "xiaomi/opensource/bootinfo/bootinfo.config",
+        "xiaomi/opensource/bootinfo/bootinfo.h",
+        "xiaomi/opensource/dynamic-readahead/Kconfig",
+        "xiaomi/opensource/dynamic-readahead/Makefile",
+        "xiaomi/opensource/dynamic-readahead/dynamic_readahead.c",
+        "xiaomi/opensource/dynamic-readahead/dynamic_readahead.config",
+        "xiaomi/opensource/hardwareinfo/Kconfig",
+        "xiaomi/opensource/hardwareinfo/Makefile",
+        "xiaomi/opensource/hardwareinfo/hardwareinfo.c",
+        "xiaomi/opensource/hardwareinfo/hardwareinfo.config",
+        "xiaomi/opensource/mi-mempool/Kconfig",
+        "xiaomi/opensource/mi-mempool/Makefile",
+        "xiaomi/opensource/mi-mempool/mi_mempool.c",
+        "xiaomi/opensource/mi-mempool/mi_mempool.config",
+        "xiaomi/opensource/mi-mempool/mi_mempool.h",
+        "xiaomi/opensource/mi-wq-dynamic-priority/Kconfig",
+        "xiaomi/opensource/mi-wq-dynamic-priority/Makefile",
+        "xiaomi/opensource/mi-wq-dynamic-priority/generate_layout.py",
+        "xiaomi/opensource/mi-wq-dynamic-priority/mi_wq.config",
+        "xiaomi/opensource/mi-wq-dynamic-priority/mi_wq_dynamic_priority.c",
+        "xiaomi/opensource/mi-wq-dynamic-priority/mi_wq_dynamic_priority.h"
+      ],
+      "path": "techpack-patches/0001-nezha-source-ports.patch"
+    },
+    {
+      "files": [
+        "qcom/opensource/camera-kernel/drivers/cam_sensor_module/cam_sensor_utils/cam_sensor_util.c"
+      ],
+      "path": "techpack-patches/0002-camera-project-namespace.patch"
+    },
+    {
+      "files": [
+        "xiaomi/opensource/dump-binder/Kconfig",
+        "xiaomi/opensource/dump-binder/Makefile",
+        "xiaomi/opensource/dump-binder/dump_binder.c",
+        "xiaomi/opensource/dump-binder/dump_binder.config",
+        "xiaomi/opensource/mi-wmark/Kconfig",
+        "xiaomi/opensource/mi-wmark/Makefile",
+        "xiaomi/opensource/mi-wmark/mi_wmark.c",
+        "xiaomi/opensource/mi-wmark/mi_wmark.config",
+        "xiaomi/opensource/mi-wmark/mi_wmark.h",
+        "xiaomi/opensource/rss-monitor/Kconfig",
+        "xiaomi/opensource/rss-monitor/Makefile",
+        "xiaomi/opensource/rss-monitor/rss_monitor.c",
+        "xiaomi/opensource/rss-monitor/rss_monitor.config",
+        "xiaomi/opensource/sla/Kconfig",
+        "xiaomi/opensource/sla/Makefile",
+        "xiaomi/opensource/sla/sla.config",
+        "xiaomi/opensource/sla/sla_stats.h",
+        "xiaomi/opensource/sla/stats.c"
+      ],
+      "path": "techpack-patches/0003-xiaomi-monitor-source-ports.patch"
+    },
+    {
+      "files": [
+        "xiaomi/opensource/miscore/Kconfig",
+        "xiaomi/opensource/miscore/Makefile",
+        "xiaomi/opensource/miscore/miscore.config",
+        "xiaomi/opensource/miscore/miscore.h",
+        "xiaomi/opensource/miscore/miscore_core.c",
+        "xiaomi/opensource/miscore/miscore_nl.c"
+      ],
+      "path": "techpack-patches/0004-xiaomi-network-score-port.patch"
+    },
+    {
+      "files": [
+        "qcom/opensource/audio-kernel/soc/pinctrl-lpi.c"
+      ],
+      "path": "techpack-patches/0005-lpi-notifier-probe-cleanup.patch"
+    },
+    {
+      "description": "Restore the Nezha DMIC regulator export with its actual original operation and typed private state.",
+      "files": [
+        "qcom/opensource/audio-kernel/asoc/codecs/msm-cdc-pinctrl.c",
+        "qcom/opensource/audio-kernel/include/asoc/msm-cdc-pinctrl.h"
+      ],
+      "path": "techpack-patches/0006-nezha-dmic-regulator.patch"
+    }
+  ]
+}
