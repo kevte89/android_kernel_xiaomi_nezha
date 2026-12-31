@@ -21,7 +21,7 @@ struct strategy_fg_class_ops {
 	int (*strategy_fg_get_comp_rm)(void *data, int *);
 	int (*strategy_fg_get_voltage_mean)(void *data, int *);
 	int (*strategy_fg_get_soc_decimal_info)(void *data, int *, int *);
-	bool (*strategy_fg_get_charging_done)(void *data);
+	int (*strategy_fg_get_charging_done)(void *data, bool *charging_done);
 	int (*strategy_fg_set_charging_done)(void *data, bool);
 	int (*strategy_fg_get_model_name)(void *data, const char **);
 	int (*strategy_fg_set_fastcharge)(void *data, bool);
@@ -54,7 +54,7 @@ int strategy_class_fg_ops_get_voltage(int *volt);
 int strategy_class_fg_ops_get_cyclecount(int *cycle);
 int strategy_class_fg_get_voltage_mean(int *vol_mean);
 int strategy_class_fg_ops_get_soc_decimal(int *soc_decimal, int *rate);
-bool strategy_class_fg_ops_get_charging_done(void);
+int strategy_class_fg_ops_get_charging_done(bool *charging_done);
 int strategy_class_fg_ops_set_charging_done(bool charging_done);
 int strategy_class_fg_get_model_name(const char **model_name);
 int strategy_class_fg_set_fastcharge(bool en);

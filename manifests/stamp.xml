@@ -1,6 +1,6 @@
 <?xml version='1.0' encoding='utf-8'?>
 <manifest>
   <project path="common" name="common" revision="145223e478afb7ca5ea1dbcaf9d0dbbcaa061b23" />
-  <project path="vendor/xiaomi/sm8850" name="vendor/xiaomi/sm8850" revision="4693dbcc8cd0be17d7e1eb8c8c1a4e6d093097c7" />
+  <project path="vendor/xiaomi/sm8850" name="vendor/xiaomi/sm8850" revision="d9c4ecc91ac82a3b4eae51d1ff39f2753b55ea34" />
   <project path="build/kernel" name="build/kernel" revision="49c23544dbfb75daa8adef329cb0d01b84d2a6ab" />
 </manifest>

@@ -29,6 +29,8 @@
 #include <linux/platform_device.h>
 #include <linux/gpio.h>
 #include <linux/of_gpio.h>
+#include <linux/timekeeping.h>
+#include <mca/common/mca_hwid.h>
 #include <mca/common/mca_event.h>
 #include <mca/common/mca_log.h>
 #include <mca/common/mca_parse_dts.h>
@@ -47,10 +49,17 @@
 #define BTB_OPEN_MAX_VOL 1900
 #define BTB_OPEN_MIN_VOL 1700
 
-#define MONITOR_HEARTBEAT_TIMER_MS 500
-#define DELAY_REPORT_BMD_STS_MS 2500
-#define REQUEST_HW_RESOURCE_RETRY_MS 25
+/* OS4.0.5.0 uses 500/25 jiffies with CONFIG_HZ=250. */
+#define MONITOR_HEARTBEAT_TIMER_MS 2000
+#define REQUEST_HW_RESOURCE_RETRY_MS 100
 #define REQUEST_HW_RESOURCE_RETRY_MAX 3
+#define BMD_REPORT_DELAY_SECONDS 300
+
+/* Nezha event/DFX indices differ from the shared XRING definitions. */
+#define BMD_EVENT_BTB_CHANGE 0x26
+#define BMD_EVENT_FAKE_POWER 0x14
+#define BMD_DFX_BATTERY_MISSING 24
+#define BMD_DFX_DUAL_BATTERY_MISSING 29
 
 #define MCA_BMD_DUAL_FG 1
 
@@ -66,11 +75,16 @@ struct mca_bmd_dev {
 	struct bmd_scheme_data bmd_scheme[MAX_BTB];
 	struct delayed_work monitor_bmd_work;
 	struct delayed_work request_hw_resource_work;
-	struct delayed_work delay_report_bmd_sts_work;
 	bool btb_online[MAX_BTB];
 	bool batt_missing;
 	int fake_batt;
 	int fg_type;
+	bool usb_online;
+	bool wireless_online;
+	bool charger_online;
+	bool report_ready;
+	bool force_notify;
+	bool stopping;
 };
 
 enum bmd_scheme {
@@ -86,6 +100,7 @@ static struct mca_bmd_dev *g_bmd_dev;
 
 static bool mca_bmd_get_btb_status(struct mca_bmd_dev *info, int index)
 {
+	const struct mca_hwid *hwid = mca_get_hwid_info();
 	int ret;
 	int data = 0;
 	bool bmd_online = false;
@@ -115,6 +130,8 @@ static bool mca_bmd_get_btb_status(struct mca_bmd_dev *info, int index)
 		}
 		break;
 	case GPIO_SCHEME:
+		if (hwid && hwid->platform_version == 3 && !hwid->build_version)
+			return true;
 		data = gpio_get_value(info->bmd_scheme[index].gpio);
 		bmd_online = !data;
 		break;
@@ -133,25 +150,25 @@ static bool mca_bmd_get_btb_status(struct mca_bmd_dev *info, int index)
 	return bmd_online;
 }
 
-static int mca_bmd_get_status(int type, void *value, void *data)
-{
-	struct mca_bmd_dev *info = data;
-	u32 *status = value;
-
-	if (type != STRATEGY_STATUS_TYPE_BMD_BATT_MISSING || !status || !info)
-		return -1;
-
-	*status = info->batt_missing;
-	return 0;
-}
-
 static void mca_bmd_monitor_workfunc(struct work_struct *work)
 {
 	struct mca_bmd_dev *info =
 		container_of(work, struct mca_bmd_dev, monitor_bmd_work.work);
 	bool batt_missing = true;
+	const struct mca_hwid *hwid = mca_get_hwid_info();
+	bool report_delay_elapsed = false;
+	bool changed;
+	int event_type;
 	int fake_batt;
 	int report;
+
+	if (READ_ONCE(info->stopping))
+		return;
+	if (!info->report_ready && ktime_get_coarse_boottime_ns() >=
+			(u64)BMD_REPORT_DELAY_SECONDS * NSEC_PER_SEC) {
+		info->report_ready = true;
+		report_delay_elapsed = true;
+	}
 
 	info->btb_online[MASTER_BTB] = mca_bmd_get_btb_status(info, MASTER_BTB);
 	info->btb_online[SLAVE_BTB] = mca_bmd_get_btb_status(info, SLAVE_BTB);
@@ -161,28 +178,26 @@ static void mca_bmd_monitor_workfunc(struct work_struct *work)
 	if (info->btb_online[MASTER_BTB])
 		batt_missing = !info->btb_online[SLAVE_BTB];
 
-	if (info->batt_missing != batt_missing) {
+	changed = info->batt_missing != batt_missing;
+	event_type = info->fg_type == MCA_BMD_DUAL_FG ?
+		BMD_DFX_DUAL_BATTERY_MISSING : BMD_DFX_BATTERY_MISSING;
+	if (changed) {
 		info->batt_missing = batt_missing;
+	}
+	if ((changed && batt_missing && info->report_ready) ||
+	    (report_delay_elapsed && batt_missing)) {
+		report = info->btb_online[MASTER_BTB];
+		mca_charge_mievent_report(event_type,
+			info->fg_type == MCA_BMD_DUAL_FG ? &report : NULL,
+			info->fg_type == MCA_BMD_DUAL_FG ? 1 : 0);
+	} else if (changed) {
+		mca_charge_mievent_set_state(MIEVENT_STATE_END, event_type);
+	}
+	if (changed || (report_delay_elapsed && batt_missing) ||
+	    READ_ONCE(info->force_notify)) {
+		WRITE_ONCE(info->force_notify, false);
 		mca_event_block_notify(MCA_EVENT_TYPE_HW_INFO,
-				       MCA_EVENT_BATT_BTB_CHANGE,
-				       &info->batt_missing);
-		if (!batt_missing) {
-			if (info->fg_type != MCA_BMD_DUAL_FG)
-				mca_charge_mievent_set_state(
-					MIEVENT_STATE_END,
-					CHARGE_DFX_BATTERY_MISSING);
-			else
-				mca_charge_mievent_set_state(
-					MIEVENT_STATE_END,
-					CHARGE_DFX_DUAL_BATTERY_MISSING);
-		} else if (info->fg_type != MCA_BMD_DUAL_FG) {
-			mca_charge_mievent_report(CHARGE_DFX_BATTERY_MISSING,
-						  NULL, 0);
-		} else {
-			report = info->btb_online[MASTER_BTB];
-			mca_charge_mievent_report(
-				CHARGE_DFX_DUAL_BATTERY_MISSING, &report, 1);
-		}
+				       BMD_EVENT_BTB_CHANGE, &info->batt_missing);
 	}
 
 	/* detect fake battery */
@@ -191,6 +206,9 @@ static void mca_bmd_monitor_workfunc(struct work_struct *work)
 			fake_batt = 0;
 		else
 			fake_batt = 1;
+	} else if (hwid && hwid->platform_version == 3 &&
+		   !hwid->build_version && !info->btb_online[MASTER_BTB]) {
+		fake_batt = 1;
 	} else {
 		if (!info->btb_online[MASTER_BTB] &&
 		    !info->btb_online[SLAVE_BTB])
@@ -203,41 +221,13 @@ static void mca_bmd_monitor_workfunc(struct work_struct *work)
 		info->fake_batt = fake_batt;
 		mca_log_err("fake_batt = %d\n", fake_batt);
 		mca_event_block_notify(MCA_EVENT_TYPE_BATTERY_INFO,
-				       MCA_EVENT_BATTERY_FAKE_POWER,
+				       BMD_EVENT_FAKE_POWER,
 				       &info->fake_batt);
 	}
 
-	schedule_delayed_work(&info->monitor_bmd_work,
-			      msecs_to_jiffies(MONITOR_HEARTBEAT_TIMER_MS));
-}
-
-static void mca_bmd_delay_report_bmd_sts_work(struct work_struct *work)
-{
-	struct mca_bmd_dev *info = container_of(work, struct mca_bmd_dev,
-						delay_report_bmd_sts_work.work);
-	bool batt_missing = true;
-	int fake_batt;
-
-	info->btb_online[MASTER_BTB] = mca_bmd_get_btb_status(info, MASTER_BTB);
-	info->btb_online[SLAVE_BTB] = mca_bmd_get_btb_status(info, SLAVE_BTB);
-	mca_log_err("init notify:btb_online[0]: %d, btb_online[1]: %d\n",
-		    info->btb_online[MASTER_BTB], info->btb_online[SLAVE_BTB]);
-
-	if (info->btb_online[MASTER_BTB])
-		batt_missing = !info->btb_online[SLAVE_BTB];
-	mca_event_block_notify(MCA_EVENT_TYPE_HW_INFO,
-			       MCA_EVENT_BATT_BTB_CHANGE, &batt_missing);
-
-	if (info->fg_type == MCA_BMD_DUAL_FG) {
-		if (!info->btb_online[MASTER_BTB] ||
-		    !info->btb_online[SLAVE_BTB])
-			fake_batt = 1;
-		else
-			fake_batt = 0;
-		mca_event_block_notify(MCA_EVENT_TYPE_BATTERY_INFO,
-				       MCA_EVENT_BATTERY_FAKE_POWER,
-				       &fake_batt);
-	}
+	if (READ_ONCE(info->charger_online) && !READ_ONCE(info->stopping))
+		schedule_delayed_work(&info->monitor_bmd_work,
+			msecs_to_jiffies(MONITOR_HEARTBEAT_TIMER_MS));
 }
 
 static void mca_bmd_request_hw_resource_work(struct work_struct *work)
@@ -248,6 +238,9 @@ static void mca_bmd_request_hw_resource_work(struct work_struct *work)
 	bool need_retry = false;
 	int ret;
 	int i;
+
+	if (READ_ONCE(info->stopping))
+		return;
 
 	for (i = 0; i < MAX_BTB; i++) {
 		if (!info->bmd_scheme[i].cfg_failed ||
@@ -280,7 +273,7 @@ static void mca_bmd_request_hw_resource_work(struct work_struct *work)
 				    info->bmd_scheme[i].gpio);
 	}
 
-	if (need_retry &&
+	if (need_retry && !READ_ONCE(info->stopping) &&
 	    g_request_hw_resource_retry_count < REQUEST_HW_RESOURCE_RETRY_MAX) {
 		g_request_hw_resource_retry_count++;
 		schedule_delayed_work(
@@ -294,24 +287,37 @@ static void mca_bmd_request_hw_resource_work(struct work_struct *work)
 static int mca_bmd_process_event(int event, int value, void *data)
 {
 	struct mca_bmd_dev *info = data;
+	bool online;
 
 	if (!info) {
 		mca_log_err("%s: info is null", __func__);
 		return -1;
 	}
+	if (READ_ONCE(info->stopping))
+		return -ESHUTDOWN;
 
 	switch (event) {
 	case MCA_EVENT_USB_CONNECT:
+		WRITE_ONCE(info->usb_online, true);
+		break;
 	case MCA_EVENT_WIRELESS_CONNECT:
-		cancel_delayed_work_sync(&info->monitor_bmd_work);
+		WRITE_ONCE(info->wireless_online, true);
 		break;
 	case MCA_EVENT_USB_DISCONNECT:
+		WRITE_ONCE(info->usb_online, false);
+		break;
 	case MCA_EVENT_WIRELESS_DISCONNECT:
-		cancel_delayed_work_sync(&info->monitor_bmd_work);
-		schedule_delayed_work(&info->monitor_bmd_work, 0);
+		WRITE_ONCE(info->wireless_online, false);
 		break;
 	default:
 		break;
+	}
+	online = READ_ONCE(info->usb_online) || READ_ONCE(info->wireless_online);
+	if (online != READ_ONCE(info->charger_online)) {
+		WRITE_ONCE(info->charger_online, online);
+		cancel_delayed_work_sync(&info->monitor_bmd_work);
+		if (online && !READ_ONCE(info->stopping))
+			schedule_delayed_work(&info->monitor_bmd_work, 0);
 	}
 
 	return 0;
@@ -341,6 +347,8 @@ static int mca_bmd_parse_dt(struct mca_bmd_dev *info)
 		case ADC_SCHEME:
 			info->bmd_scheme[i].channel =
 				devm_iio_channel_get(info->dev, "btb_adc");
+			if (IS_ERR(info->bmd_scheme[i].channel))
+				return PTR_ERR(info->bmd_scheme[i].channel);
 			info->bmd_scheme[i].cfg_failed = false;
 			break;
 		case GPIO_SCHEME:
@@ -465,8 +473,7 @@ static int mca_bmd_probe(struct platform_device *pdev)
 
 	INIT_DELAYED_WORK(&info->request_hw_resource_work,
 			  mca_bmd_request_hw_resource_work);
-	INIT_DELAYED_WORK(&info->delay_report_bmd_sts_work,
-			  mca_bmd_delay_report_bmd_sts_work);
+	INIT_DELAYED_WORK(&info->monitor_bmd_work, mca_bmd_monitor_workfunc);
 
 	ret = mca_bmd_parse_dt(info);
 	if (ret) {
@@ -483,16 +490,12 @@ static int mca_bmd_probe(struct platform_device *pdev)
 			msecs_to_jiffies(REQUEST_HW_RESOURCE_RETRY_MS));
 
 	(void)mca_strategy_ops_register(STRATEGY_FUNC_TYPE_BMD,
-					mca_bmd_process_event, mca_bmd_get_status,
+					mca_bmd_process_event, NULL,
 					NULL, info);
 
 	info->batt_missing = 0;
-	INIT_DELAYED_WORK(&info->monitor_bmd_work, mca_bmd_monitor_workfunc);
 
 	btb_sysfs_create_group(info->dev);
-
-	schedule_delayed_work(&info->delay_report_bmd_sts_work,
-			      msecs_to_jiffies(DELAY_REPORT_BMD_STS_MS));
 
 	platform_class_buckchg_ops_get_online(MAIN_BUCK_CHARGER, &online);
 	platform_class_wireless_is_present(WIRELESS_ROLE_MASTER, &present);
@@ -520,6 +523,7 @@ void mca_bmd_force_detection(void)
 	if (!g_bmd_dev)
 		return;
 
+	WRITE_ONCE(g_bmd_dev->force_notify, true);
 	cancel_delayed_work_sync(&g_bmd_dev->monitor_bmd_work);
 	schedule_delayed_work(&g_bmd_dev->monitor_bmd_work, 0);
 }
@@ -527,7 +531,12 @@ EXPORT_SYMBOL(mca_bmd_force_detection);
 
 static void mca_bmd_remove(struct platform_device *pdev)
 {
+	struct mca_bmd_dev *info = platform_get_drvdata(pdev);
+
+	WRITE_ONCE(info->stopping, true);
 	g_bmd_dev = NULL;
+	cancel_delayed_work_sync(&info->request_hw_resource_work);
+	cancel_delayed_work_sync(&info->monitor_bmd_work);
 }
 
 static void mca_bmd_shutdown(struct platform_device *pdev)

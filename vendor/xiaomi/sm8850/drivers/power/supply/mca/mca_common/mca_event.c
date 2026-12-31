@@ -26,6 +26,9 @@
 #include <mca/common/mca_sysfs.h>
 #include <mca/common/mca_event.h>
 
+#undef MCA_EVENT_NOTIFY_SIZE
+#define MCA_EVENT_NOTIFY_SIZE 500
+
 struct mca_event_dev {
 	struct device *dev;
 	struct kobject *sysfs_ne;
@@ -103,7 +106,7 @@ void mca_event_report_uevent(const struct mca_event_notify_data *n_data)
 		return;
 	}
 
-	if (n_data->event_len >= MCA_EVENT_NOTIFY_SIZE) {
+	if (n_data->event_len < 0 || n_data->event_len >= MCA_EVENT_NOTIFY_SIZE) {
 		pr_err("event_len is invalid\n");
 		return;
 	}
@@ -118,11 +121,12 @@ void mca_event_report_uevent(const struct mca_event_notify_data *n_data)
 EXPORT_SYMBOL(mca_event_report_uevent);
 
 void mca_event_report_multiple_uevent(const struct mca_event_notify_data *n_data,
-				      unsigned int num)
+				      int num)
 {
 	char *uevent_buf = NULL;
 	char **envp = NULL;
-	int ret, i;
+	size_t i;
+	int ret;
 	struct mca_event_dev *l_dev = g_mca_event_dev;
 
 	if (!l_dev || !l_dev->sysfs_ne) {
@@ -130,35 +134,36 @@ void mca_event_report_multiple_uevent(const struct mca_event_notify_data *n_data
 		return;
 	}
 
-	if (!n_data || (int)num < 1) {
+	if (!n_data || num < 1) {
 		pr_err("n_data or num is invalid\n");
 		return;
 	}
 
-	uevent_buf = kmalloc((size_t)num * MCA_EVENT_NOTIFY_SIZE, GFP_KERNEL);
+	uevent_buf = kcalloc(num, MCA_EVENT_NOTIFY_SIZE, GFP_KERNEL);
 	if (!uevent_buf)
 		return;
 
-	envp = kmalloc((size_t)(num + 1) * sizeof(char *), GFP_KERNEL);
+	envp = kcalloc((size_t)num + 1, sizeof(*envp), GFP_KERNEL);
 	if (!envp) {
 		kfree(uevent_buf);
 		return;
 	}
 
-	for (i = 0; i < (int)num; i++) {
+	for (i = 0; i < num; i++) {
 		if (!n_data[i].event) {
 			pr_err("event is null\n");
 			goto out;
 		}
 
-		if (n_data[i].event_len >= MCA_EVENT_NOTIFY_SIZE) {
+		if (n_data[i].event_len < 0 ||
+		    n_data[i].event_len >= MCA_EVENT_NOTIFY_SIZE) {
 			pr_err("event_len is invalid\n");
 			goto out;
 		}
 
 		memcpy(uevent_buf + i * MCA_EVENT_NOTIFY_SIZE, n_data[i].event,
 		       n_data[i].event_len);
-		pr_info("receive uevent_buf %d,%d,%s\n", i, n_data[i].event_len,
+		pr_info("receive uevent_buf %d,%d,%s\n", (int)i, n_data[i].event_len,
 			uevent_buf + i * MCA_EVENT_NOTIFY_SIZE);
 		envp[i] = uevent_buf + i * MCA_EVENT_NOTIFY_SIZE;
 	}

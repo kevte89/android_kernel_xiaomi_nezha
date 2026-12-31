@@ -26,6 +26,7 @@
 #include <linux/jiffies.h>
 #include <linux/err.h>
 #include <linux/platform_device.h>
+#include <linux/pm.h>
 #include <mca/common/mca_parse_dts.h>
 #include "inc/mca_vbat_ovp_monitor.h"
 #include <mca/common/mca_sysfs.h>
@@ -35,6 +36,7 @@
 #include <mca/platform/platform_wireless_class.h>
 #include <mca/common/mca_log.h>
 #include <mca/common/mca_event.h>
+#include <mca/common/mca_nezha_event.h>
 #include <mca/common/mca_hwid.h>
 #include "hwid.h"
 
@@ -123,24 +125,14 @@ static void mca_vbat_ovp_monitor_workfunc(struct work_struct *work)
 	int interval = NORMAL_HEARTBEAT_TIMER_MS;
 	int fake_vbat_ovp = 0;
 
-	mca_log_info("fake_vbat_for_debug = %d\n", info->fake_vbat_for_debug);
-	if (info->fg_type == MCA_FG_TYPE_SINGLE_SERIES) {
-		if (info->fake_vbat_for_debug > 9200)
-			fake_vbat_ovp = 1;
-		else
-			fake_vbat_ovp = 0;
-	} else {
-		if (info->fake_vbat_for_debug > 4600)
-			fake_vbat_ovp = 1;
-		else
-			fake_vbat_ovp = 0;
-	}
+	if (info->fake_vbat_for_debug > 4600)
+		fake_vbat_ovp = 1;
 
 	if (info->fake_vbat_ovp_status != fake_vbat_ovp) {
 		info->fake_vbat_ovp_status = fake_vbat_ovp;
 		mca_log_err("fake_vbat_ovp = %d\n", fake_vbat_ovp);
 		mca_event_block_notify(MCA_EVENT_TYPE_HW_INFO,
-				       MCA_EVENT_VBAT_OVP_CHANGE,
+				       MCA_NEZHA_VBAT_OVP_CHANGE,
 				       &info->fake_vbat_ovp_status);
 		goto next;
 	}
@@ -150,7 +142,7 @@ static void mca_vbat_ovp_monitor_workfunc(struct work_struct *work)
 	if (info->batt_ovp_status != vbat_ovp_confirmed) {
 		info->batt_ovp_status = vbat_ovp_confirmed;
 		mca_event_block_notify(MCA_EVENT_TYPE_HW_INFO,
-				       MCA_EVENT_VBAT_OVP_CHANGE,
+				       MCA_NEZHA_VBAT_OVP_CHANGE,
 				       &info->batt_ovp_status);
 	}
 
@@ -350,11 +342,44 @@ static int mca_vbat_ovp_mon_probe(struct platform_device *pdev)
 
 static void mca_vbat_ovp_mon_remove(struct platform_device *pdev)
 {
+	struct mca_vbat_ovp_mon_dev *info = platform_get_drvdata(pdev);
+
+	mca_sysfs_remove_link_group(SYSFS_DEV_5, "vbat_ovp", info->dev,
+				   &vbat_ovp_sysfs_attr_group);
+	cancel_delayed_work_sync(&info->monitor_vbat_ovp_work);
 }
 
 static void mca_vbat_ovp_mon_shutdown(struct platform_device *pdev)
 {
+	struct mca_vbat_ovp_mon_dev *info = platform_get_drvdata(pdev);
+
+	cancel_delayed_work_sync(&info->monitor_vbat_ovp_work);
 }
+
+static int mca_vbat_ovp_mon_suspend(struct device *dev)
+{
+	struct mca_vbat_ovp_mon_dev *info = dev_get_drvdata(dev);
+
+	if (!info)
+		return -ENODEV;
+	cancel_delayed_work_sync(&info->monitor_vbat_ovp_work);
+	return 0;
+}
+
+static int mca_vbat_ovp_mon_resume(struct device *dev)
+{
+	struct mca_vbat_ovp_mon_dev *info = dev_get_drvdata(dev);
+
+	if (!info)
+		return -ENODEV;
+	schedule_delayed_work(&info->monitor_vbat_ovp_work,
+			      msecs_to_jiffies(NORMAL_HEARTBEAT_TIMER_MS));
+	return 0;
+}
+
+static DEFINE_SIMPLE_DEV_PM_OPS(mca_vbat_ovp_pm_ops,
+			      mca_vbat_ovp_mon_suspend,
+			      mca_vbat_ovp_mon_resume);
 
 static const struct of_device_id match_table[] = {
 	{ .compatible = "mca,vbat_ovp_monitor" },
@@ -365,6 +390,7 @@ static struct platform_driver mca_vbat_ovp_mon_driver = {
 	.driver = {
 		.owner = THIS_MODULE,
 		.name = "mca_vbat_ovp_monitor",
+		.pm = pm_sleep_ptr(&mca_vbat_ovp_pm_ops),
 		.of_match_table = match_table,
 	},
 	.probe = mca_vbat_ovp_mon_probe,

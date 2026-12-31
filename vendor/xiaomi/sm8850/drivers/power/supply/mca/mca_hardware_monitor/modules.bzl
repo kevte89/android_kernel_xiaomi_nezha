@@ -131,6 +131,7 @@ def register_modules(registry):
             "drivers/power/supply/mca/mca_common/mca_sysfs",
             "drivers/power/supply/mca/mca_common/mca_event",
             "drivers/power/supply/mca/mca_common/mca_log",
+            "drivers/power/supply/mca/mca_common/mca_hwid",
             "drivers/power/supply/mca/mca_common/mca_workqueue",
             "drivers/power/supply/mca/mca_platform/mca_platform_buckchg_class",
             "drivers/misc/hwid",

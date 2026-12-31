@@ -10,6 +10,12 @@
 #include <linux/kernel.h>
 #include <soc/qcom/dcvs.h>
 
+int mi_dflt_get_bwmon_enable(void);
+bool mi_dflt_get_bwmon_sample_start(int hw_type);
+void mi_dflt_set_bwmon_sample_start(int hw_type, bool sample_start);
+void mi_dflt_bwmon_update_cur_freq_hook(u32 ib, int hw_type);
+void register_mi_dflt_bw_update_cb(void (*callback)(void));
+
 #define NUM_MBPS_ZONES		10
 #define UP_WAKE			1
 #define DOWN_WAKE		2
@@ -116,6 +122,8 @@ struct hwmon_node {
 	u32			hw_max_freq;
 	u32			min_freq;
 	u32			max_freq;
+	u32			max_freq_max_mbps;
+	bool			force_max_freq;
 	struct dcvs_freq	cur_freqs[2];
 	u32			window_ms;
 	unsigned int		guard_band_mbps;

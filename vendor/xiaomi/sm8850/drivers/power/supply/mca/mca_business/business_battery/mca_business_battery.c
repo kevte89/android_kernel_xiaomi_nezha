@@ -34,7 +34,7 @@
 #include <mca/strategy/strategy_class.h>
 #include <mca/common/mca_log.h>
 #include <mca/common/mca_event.h>
-#include <mca/common/mca_parse_dts.h>
+#include <mca/common/mca_nezha_event.h>
 #include <mca/common/mca_sysfs.h>
 #include "inc/mca_business_battery.h"
 #include "inc/mca_battery_psy.h"
@@ -61,13 +61,15 @@ static int business_battery_event_process(struct notifier_block *nb,
 		container_of(nb, struct business_battery, batt_info_nb);
 
 	switch (event) {
-	case MCA_EVENT_BATTERY_STS_CHANGE:
+	case MCA_NEZHA_BATTERY_STS_CHANGE:
 		if (!battery || !battery->batt_psy_info ||
 		    !battery->batt_psy_info->batt_psy)
 			return 0;
 		power_supply_changed(battery->batt_psy_info->batt_psy);
 		break;
-	case MCA_EVENT_BATTERY_FAKE_POWER:
+	case MCA_NEZHA_BATTERY_FAKE_POWER:
+		if (!data || !battery->batt_psy_info)
+			return 0;
 		battery->batt_psy_info->fake_power = *(int *)data;
 		mca_log_err("reviced fake_power event %d ",
 			    battery->batt_psy_info->fake_power);
@@ -75,17 +77,6 @@ static int business_battery_event_process(struct notifier_block *nb,
 	default:
 		break;
 	}
-
-	return 0;
-}
-
-static int business_battery_parse_dt(struct business_battery *battery)
-{
-	struct device_node *node = battery->dev->of_node;
-
-	(void)mca_parse_dts_u32(node, "battery-core-test", &battery->dt.test,
-				0);
-	// mca_parse_dts_u32(node, "battery-resistance-id", &battery->dt.resistance_id, 0);
 
 	return 0;
 }
@@ -104,12 +95,6 @@ static int business_battery_probe(struct platform_device *pdev)
 
 	battery->dev = &pdev->dev;
 	platform_set_drvdata(pdev, battery);
-
-	rc = business_battery_parse_dt(battery);
-	if (rc < 0) {
-		mca_log_err("Couldn't parse device tree rc=%d\n", rc);
-		return rc;
-	}
 
 	battery->batt_psy_info = business_battery_psy_init(battery->dev);
 	if (!battery->batt_psy_info) {
@@ -141,10 +126,12 @@ error:
 
 static void business_battery_remove(struct platform_device *pdev)
 {
-	//struct business_battery *battery = platform_get_drvdata(pdev);
+	struct business_battery *battery = platform_get_drvdata(pdev);
 
-	//cancel_work_sync(&battery->event_process_work);
-
+	mca_event_block_notify_unregister(MCA_EVENT_TYPE_BATTERY_INFO,
+					 &battery->batt_info_nb);
+	g_mca_business_battery = NULL;
+	business_battery_psy_deinit(battery->batt_psy_info);
 }
 
 static void business_battery_shutdown(struct platform_device *pdev)

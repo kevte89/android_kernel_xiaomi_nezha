@@ -1368,20 +1368,14 @@ static int strategy_wireless_get_chgr_stage(struct strategy_wireless_dev *info,
 					    enum XM_WLS_CHGR_STAGE *chg_stage)
 {
 	bool charging_done;
-#ifdef CONFIG_MCA_NEZHA_FG_SOURCE
 	int ret;
-#endif
 
 	if ((chg_stage == NULL) || (!info))
 		return -EINVAL;
 
-#ifdef CONFIG_MCA_NEZHA_FG_SOURCE
 	ret = strategy_class_fg_ops_get_charging_done(&charging_done);
 	if (ret)
 		return ret;
-#else
-	charging_done = strategy_class_fg_ops_get_charging_done();
-#endif
 
 	switch (*chg_stage) {
 	case WLS_NORMAL_MODE:

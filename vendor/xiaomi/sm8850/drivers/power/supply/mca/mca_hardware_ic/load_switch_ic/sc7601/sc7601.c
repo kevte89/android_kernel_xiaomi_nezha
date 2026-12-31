@@ -175,7 +175,6 @@ static ssize_t ls_debugfs_show(void *priv_data, char *buf)
 	struct mca_debugfs_attr_data *attr_data = priv_data;
 	struct mca_debugfs_attr_info *attr_info = attr_data->attr_info;
 	struct sc7601_device *sc = attr_data->private;
-	char read_buf[MAX_LENGTH_BYTE] = { '\0' };
 	ssize_t count = 0;
 	u8 val = 0;
 	int i;
@@ -195,10 +194,11 @@ static ssize_t ls_debugfs_show(void *priv_data, char *buf)
 	case LS_DEBUG_PROP_DATA:
 		for (i = 0; i < reg_info.count; i++) {
 			ls_read_byte(sc, reg_info.address + i, &val);
-			count += scnprintf(read_buf, MAX_LENGTH_BYTE,
+			count += scnprintf(buf + count, PAGE_SIZE - count,
 					   "%02x: %02x\n", reg_info.address + i,
 					   val);
-			strcat(buf, read_buf);
+			if (count >= PAGE_SIZE - 1)
+				break;
 		}
 		break;
 	default:
@@ -229,7 +229,7 @@ static ssize_t ls_debugfs_store(void *priv_data, const char *buf, size_t count)
 	case LS_DEBUG_PROP_COUNT:
 		if (val > SC7601_REG_MAX)
 			reg_info.count = SC7601_REG_MAX;
-		else if (reg_info.count < 1)
+		else if (val < 1)
 			reg_info.count = 1;
 		else
 			reg_info.count = val;

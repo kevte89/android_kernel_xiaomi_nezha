@@ -1,0 +1,16 @@
+{
+  "repository": "kevte89/android_device_xiaomi_nezha-kernel",
+  "revision": "054c2814bc2aec0a69de9d5eccf51a51587a4ee8",
+  "source_path": "vendor_ramdisk/lib/modules/mca_parse_dts.ko",
+  "firmware": "OS4.0.5.0.XPACNXM",
+  "status": "Unchanged original remains the selected runtime provider; this is a build dependency, not a source replacement.",
+  "metadata": "Exports, classes and namespaces extracted directly from that original ELF. No ELF, CRC, vermagic or signature modification.",
+  "validated_client_calls": [
+    "mca_parse_dts_u32",
+    "mca_parse_dts_u32_array",
+    "mca_parse_dts_count_strings",
+    "mca_parse_dts_string_index"
+  ],
+  "contract": "Opaque device-node pointers are passed unchanged; native instructions confirm scalar widths, output buffers, argument order, defaults and return semantics. Other experimental clients remain unqualified.",
+  "source_counted": false
+}

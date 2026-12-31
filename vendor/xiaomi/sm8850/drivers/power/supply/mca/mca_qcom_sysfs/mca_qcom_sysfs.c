@@ -12,11 +12,18 @@
 #include <mca/strategy/strategy_wireless_class.h>
 #include <mca/platform/platform_buckchg_class.h>
 #include <mca/platform/platform_cp_class.h>
-#include <mca/platform/platform_wireless_class.h>
+#include <mca/platform/platform_wireless_nezha.h>
 
 #ifndef MCA_LOG_TAG
 #define MCA_LOG_TAG "mca_qcom_sysfs"
 #endif
+
+/* Strategy IDs used by the retained Nezha provider, not the XRING registry. */
+enum mca_nezha_status_strategy {
+	MCA_NEZHA_STATUS_BUCK = 0,
+	MCA_NEZHA_STATUS_QUICK = 1,
+	MCA_NEZHA_STATUS_WIRELESS = 2,
+};
 
 struct mca_qcom_sysfs_dev {
 	struct device *dev;
@@ -159,16 +166,16 @@ static ssize_t quick_charge_type_show(const struct class *class,
 
 	/* wired quick-charge type, falling back to buck; overridden by the
 	 * wireless quick-charge type when wireless is online. */
-	mca_strategy_func_get_status(STRATEGY_FUNC_TYPE_QUICK_CHARGE,
+	mca_strategy_func_get_status(MCA_NEZHA_STATUS_QUICK,
 				     STRATEGY_STATUS_TYPE_QC_TYPE, &qc_type);
 	if (qc_type == 0)
-		mca_strategy_func_get_status(STRATEGY_FUNC_TYPE_BUCK_CHARGE,
+		mca_strategy_func_get_status(MCA_NEZHA_STATUS_BUCK,
 					     STRATEGY_STATUS_TYPE_QC_TYPE,
 					     &qc_type);
-	mca_strategy_func_get_status(STRATEGY_FUNC_TYPE_QUICK_WIRELESS,
+	mca_strategy_func_get_status(MCA_NEZHA_STATUS_WIRELESS,
 				     STRATEGY_STATUS_TYPE_ONLINE, &wls_online);
 	if (wls_online != 0)
-		mca_strategy_func_get_status(STRATEGY_FUNC_TYPE_QUICK_WIRELESS,
+		mca_strategy_func_get_status(MCA_NEZHA_STATUS_WIRELESS,
 					     STRATEGY_STATUS_TYPE_QC_TYPE,
 					     &qc_type);
 	return snprintf(buf, PAGE_SIZE, "%d\n", qc_type);
@@ -181,10 +188,10 @@ static ssize_t power_max_show(const struct class *class,
 	int wls_online = 0;
 	int power = 0;
 
-	mca_strategy_func_get_status(STRATEGY_FUNC_TYPE_QUICK_WIRELESS,
+	mca_strategy_func_get_status(MCA_NEZHA_STATUS_WIRELESS,
 				     STRATEGY_STATUS_TYPE_ONLINE, &wls_online);
 	if (wls_online != 0)
-		mca_strategy_func_get_status(STRATEGY_FUNC_TYPE_QUICK_WIRELESS,
+		mca_strategy_func_get_status(MCA_NEZHA_STATUS_WIRELESS,
 					     STRATEGY_STATUS_TYPE_POWER_MAX,
 					     &power);
 	return snprintf(buf, PAGE_SIZE, "%d\n", power);
@@ -326,10 +333,10 @@ static ssize_t wireless_chip_fw_show(const struct class *class,
 	char fw[16] = { 0 };
 	int ret;
 
-	ret = platform_class_wireless_get_fw_version(WIRELESS_ROLE_MASTER, fw);
+	ret = platform_class_wireless_get_saved_fw_version(MCA_NEZHA_WIRELESS_MASTER, fw);
 	if (ret < 0)
 		return ret;
-	return snprintf(buf, PAGE_SIZE, "%s\n", fw);
+	return sysfs_emit(buf, "%.*s\n", (int)sizeof(fw), fw);
 }
 static ssize_t wireless_chip_fw_store(const struct class *class,
 				      const struct class_attribute *attr,
@@ -391,20 +398,35 @@ static ssize_t reverse_chg_state_show(const struct class *class,
 }
 static CLASS_ATTR_RO(reverse_chg_state);
 
-static ssize_t magnetic_case_flag_show(const struct class *class,
-				       const struct class_attribute *attr,
-				       char *buf)
+static ssize_t magnetic_case_flag_n_show(const struct class *class,
+					const struct class_attribute *attr,
+					char *buf)
 {
 	bool status = false;
 	int ret;
 
-	ret = platform_class_wireless_get_hall_gpio_status(WIRELESS_ROLE_MASTER,
-							   &status);
+	ret = platform_class_wireless_get_hall_n_gpio_status(MCA_NEZHA_WIRELESS_MASTER,
+							     &status);
 	if (ret < 0)
 		return ret;
-	return snprintf(buf, PAGE_SIZE, "%d\n", status);
+	return sysfs_emit(buf, "%d\n", status);
 }
-static CLASS_ATTR_RO(magnetic_case_flag);
+static CLASS_ATTR_RO(magnetic_case_flag_n);
+
+static ssize_t magnetic_case_flag_s_show(const struct class *class,
+					const struct class_attribute *attr,
+					char *buf)
+{
+	bool status = false;
+	int ret;
+
+	ret = platform_class_wireless_get_hall_s_gpio_status(MCA_NEZHA_WIRELESS_MASTER,
+							     &status);
+	if (ret < 0)
+		return ret;
+	return sysfs_emit(buf, "%d\n", status);
+}
+static CLASS_ATTR_RO(magnetic_case_flag_s);
 
 static ssize_t tx_adapter_show(const struct class *class,
 			       const struct class_attribute *attr, char *buf)
@@ -412,7 +434,7 @@ static ssize_t tx_adapter_show(const struct class *class,
 	int val = 0;
 	int ret;
 
-	ret = platform_class_wireless_get_tx_adapter(WIRELESS_ROLE_MASTER,
+	ret = platform_class_wireless_get_tx_adapter(MCA_NEZHA_WIRELESS_MASTER,
 						     &val);
 	if (ret < 0)
 		return ret;
@@ -426,7 +448,7 @@ static ssize_t rx_vout_show(const struct class *class,
 	int val = 0;
 	int ret;
 
-	ret = platform_class_wireless_get_vout(WIRELESS_ROLE_MASTER, &val);
+	ret = platform_class_wireless_get_vout(MCA_NEZHA_WIRELESS_MASTER, &val);
 	if (ret < 0)
 		return ret;
 	return snprintf(buf, PAGE_SIZE, "%d\n", val);
@@ -439,7 +461,7 @@ static ssize_t rx_vrect_show(const struct class *class,
 	int val = 0;
 	int ret;
 
-	ret = platform_class_wireless_get_vrect(WIRELESS_ROLE_MASTER, &val);
+	ret = platform_class_wireless_get_vrect(MCA_NEZHA_WIRELESS_MASTER, &val);
 	if (ret < 0)
 		return ret;
 	return snprintf(buf, PAGE_SIZE, "%d\n", val);
@@ -452,7 +474,7 @@ static ssize_t rx_iout_show(const struct class *class,
 	int val = 0;
 	int ret;
 
-	ret = platform_class_wireless_get_iout(WIRELESS_ROLE_MASTER, &val);
+	ret = platform_class_wireless_get_iout(MCA_NEZHA_WIRELESS_MASTER, &val);
 	if (ret < 0)
 		return ret;
 	return snprintf(buf, PAGE_SIZE, "%d\n", val);
@@ -465,7 +487,7 @@ static ssize_t rx_ss_show(const struct class *class,
 	int val = 0;
 	int ret;
 
-	ret = platform_class_wireless_get_ss_voltage(WIRELESS_ROLE_MASTER,
+	ret = platform_class_wireless_get_ss_voltage(MCA_NEZHA_WIRELESS_MASTER,
 						     &val);
 	if (ret < 0)
 		return ret;
@@ -538,7 +560,7 @@ static ssize_t hall_phone_case_show(const struct class *class,
 {
 	int val = 0;
 
-	platform_class_wireless_get_phone_case_category(WIRELESS_ROLE_MASTER,
+	platform_class_wireless_get_phone_case_category(MCA_NEZHA_WIRELESS_MASTER,
 							&val);
 	return snprintf(buf, PAGE_SIZE, "%d\n", val);
 }
@@ -552,7 +574,7 @@ static ssize_t hall_phone_case_store(const struct class *class,
 	if (kstrtoint(buf, 10, &val))
 		return -EINVAL;
 	ret = platform_class_wireless_set_phone_case_category(
-		WIRELESS_ROLE_MASTER, val);
+		MCA_NEZHA_WIRELESS_MASTER, val);
 	if (ret < 0)
 		return ret;
 	mca_log_err("store hall_phone_case = %d\n", val);
@@ -590,7 +612,8 @@ static struct attribute *mca_qcom_sysfs_attrs[] = {
 	&class_attr_wireless_chip_fw.attr,
 	&class_attr_reverse_chg_mode.attr,
 	&class_attr_reverse_chg_state.attr,
-	&class_attr_magnetic_case_flag.attr,
+	&class_attr_magnetic_case_flag_n.attr,
+	&class_attr_magnetic_case_flag_s.attr,
 	&class_attr_tx_adapter.attr,
 	&class_attr_rx_vout.attr,
 	&class_attr_rx_vrect.attr,

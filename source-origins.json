@@ -1,10 +1,56 @@
 [
   {
+    "location": "vendor/xiaomi/sm8850/drivers/power/supply/mca/mca_common/mca-adsp-interface-source-port.json/reference",
+    "path": "stubs/stubs_a17A/include/mca/qcom/mca_adsp_glink.h",
+    "repository": "https://github.com/klarnet2009/dada-closed-modules",
+    "revision": "3c6328d3485aa7a630fe39af99f5a7d3e6e4f58e"
+  },
+  {
+    "location": "vendor/xiaomi/sm8850/drivers/power/supply/mca/mca_common/mca-charge-interface-source-port.json/reference",
+    "path": "stubs/stubs_a17A/include/mca/common/mca_charge_interface.h",
+    "repository": "https://github.com/klarnet2009/dada-closed-modules",
+    "revision": "3c6328d3485aa7a630fe39af99f5a7d3e6e4f58e"
+  },
+  {
+    "location": "vendor/xiaomi/sm8850/drivers/power/supply/mca/mca_common/mca-event-source-port.json/reference",
+    "path": "ported/mca_event/mca_event.c",
+    "repository": "https://github.com/klarnet2009/dada-closed-modules",
+    "revision": "3c6328d3485aa7a630fe39af99f5a7d3e6e4f58e"
+  },
+  {
+    "location": "vendor/xiaomi/sm8850/drivers/power/supply/mca/mca_common/mca-hwid-source-port.json/reference",
+    "path": "stubs/stubs_mcaB/include/mca/common/mca_hwid.h",
+    "repository": "https://github.com/klarnet2009/dada-closed-modules",
+    "revision": "3c6328d3485aa7a630fe39af99f5a7d3e6e4f58e"
+  },
+  {
+    "location": "vendor/xiaomi/sm8850/drivers/power/supply/mca/mca_common/mca-sysfs-source-port.json/reference",
+    "path": "stubs/stubs_mcaB/include/mca/common/mca_sysfs.h",
+    "repository": "https://github.com/klarnet2009/dada-closed-modules",
+    "revision": "3c6328d3485aa7a630fe39af99f5a7d3e6e4f58e"
+  },
+  {
     "license": "GPL v2, Xiaomi attribution retained",
     "location": "vendor/xiaomi/sm8850/drivers/power/supply/mca/mca_common/nezha-battery-smem-port.json",
     "reference_commit": "d347804ff3e54288003c7d5c9481801b2abd2386",
     "reference_path": "drivers/power/supply/mca/mca_common/mca_qcom_smem.c",
     "reference_repository": "https://github.com/lolipuru/android_kernel_xiaomi_sm8850"
+  },
+  {
+    "location": "vendor/xiaomi/sm8850/drivers/power/supply/mca/mca_smart_charge/mca-smart-interface-source-port.json/reference",
+    "path": "stubs/stubs_a17A/include/mca/smartchg/smart_chg_class.h",
+    "repository": "https://github.com/klarnet2009/dada-closed-modules",
+    "revision": "3c6328d3485aa7a630fe39af99f5a7d3e6e4f58e"
+  },
+  {
+    "location": "vendor/xiaomi/sm8850/drivers/power/supply/mca/mca_strategy/strategy_fg/nezha-charging-done-port.json/source_base",
+    "repository": "https://github.com/lolipuru/android_kernel_xiaomi_sm8850"
+  },
+  {
+    "location": "vendor/xiaomi/sm8850/drivers/usb/dwc3/nezha-source-port.json/reference",
+    "path": "drivers/usb/dwc3/dwc3-msm-core.c",
+    "repository": "https://github.com/LineageOS/android_kernel_oneplus_sm8750",
+    "revision": "2d6daf0b052473a3967e57b2ac3de170656fefe9"
   },
   {
     "commit": "83c8adb150d326ad9dbb1ec47327e44909215813",
@@ -32,6 +78,13 @@
     "original_module_credit": "wangshuai12@xiaomi.com"
   },
   {
+    "commit": "3c6328d3485aa7a630fe39af99f5a7d3e6e4f58e",
+    "license": "GPL-2.0",
+    "location": "vendor/xiaomi/sm8850/drivers/xiaomi/source-candidates/debug-ext-nezha/PROVENANCE.json",
+    "path": "reconstructed/debug_ext/debug_ext.c",
+    "repository": "https://github.com/klarnet2009/dada-closed-modules"
+  },
+  {
     "commit": "403b9da3dbb03e216b1cc8f4f4127e634e15bf04",
     "license": "GPL-2.0",
     "location": "vendor/xiaomi/sm8850/drivers/xiaomi/source-candidates/io-monitor-nezha/provenance.json/sources/0",
@@ -43,6 +96,12 @@
     "location": "vendor/xiaomi/sm8850/drivers/xiaomi/source-candidates/io-monitor-nezha/provenance.json/sources/1",
     "path": "include/trace/events/block.h; include/trace/events/f2fs.h; include/trace/hooks/mm.h; include/trace/hooks/ufshcd.h; mm/filemap.c",
     "repository": "common/ (canonical revision in configs/source-revisions.json)"
+  },
+  {
+    "license": "Per-file GPL-2.0; truthful source-reconstruction notices retained.",
+    "location": "vendor/xiaomi/sm8850/drivers/xiaomi/source-candidates/iorap2-nezha/PROVENANCE.json",
+    "repository": "https://github.com/klarnet2009/dada-closed-modules",
+    "revision": "3c6328d3485aa7a630fe39af99f5a7d3e6e4f58e"
   },
   {
     "commit": "eabe8ab7f271830b4731476787ea86f594f84efe",

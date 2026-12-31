@@ -60,12 +60,15 @@ struct mca_sysfs_attr_info {
 
 struct mca_debugfs_attr_data;
 
+typedef ssize_t (*mca_debugfs_show)(void *priv_data, char *buf);
+typedef ssize_t (*mca_debugfs_store)(void *priv_data, const char *buf, size_t count);
+
 struct mca_debugfs_attr_info {
 	const char *file;
-	umode_t mode;
+	unsigned short mode;
 	int debugfs_attr_name;
-	ssize_t (*show)(void *priv_data, char *buf);
-	ssize_t (*store)(void *priv_data, const char *buf, size_t count);
+	mca_debugfs_show show;
+	mca_debugfs_store store;
 };
 
 struct mca_debugfs_attr_data {

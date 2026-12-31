@@ -38,13 +38,14 @@
 #include <mca/common/mca_charge_mievent.h>
 #include <mca/common/mca_log.h>
 #include <mca/common/mca_event.h>
+#include <mca/common/mca_nezha_event.h>
 
 #ifndef MCA_LOG_TAG
 #define MCA_LOG_TAG "mca_ibat_ocp_mon"
 #endif
 
-#define FAST_HEARTBEAT_TIMER_MS 10000
-#define NORMAL_HEARTBEAT_TIMER_MS 60000
+#define FAST_HEARTBEAT_TIMER_MS 2000
+#define NORMAL_HEARTBEAT_TIMER_MS 5000
 
 static int mca_ibat_mon_get_ibat_ocp_flag(struct mca_ibat_ocp_mon_dev *info)
 {
@@ -61,10 +62,10 @@ static int mca_ibat_mon_get_ibat_ocp_flag(struct mca_ibat_ocp_mon_dev *info)
 	if (info->fake_slave_ibat_override_ma > 0)
 		slave_curr = info->fake_slave_ibat_override_ma;
 
-	if (abs(master_curr) > info->ocp_threshold[FG_IC_MASTER]) {
+	if (abs(master_curr) > OCP_THRESHOLD_MAINT) {
 		master_ocp = 1;
 	}
-	if (abs(slave_curr) > info->ocp_threshold[FG_IC_SLAVE]) {
+	if (abs(slave_curr) > OCP_THRESHOLD_FLIP) {
 		slave_ocp = 1;
 	}
 
@@ -150,7 +151,7 @@ static void mca_ibat_ocp_monitor_workfunc(struct work_struct *work)
 		info->fake_ibat_ocp_status = fake_ibat_ocp;
 		mca_log_err("fake_ibat_ocp = %d\n", fake_ibat_ocp);
 		mca_event_block_notify(MCA_EVENT_TYPE_HW_INFO,
-				       MCA_EVENT_IBAT_OCP_CHANGE,
+				       MCA_NEZHA_IBAT_OCP_CHANGE,
 				       &info->fake_ibat_ocp_status);
 		goto next;
 	}
@@ -160,7 +161,7 @@ static void mca_ibat_ocp_monitor_workfunc(struct work_struct *work)
 	if (info->batt_ocp_status != ibat_ocp_confirmed) {
 		info->batt_ocp_status = ibat_ocp_confirmed;
 		mca_event_block_notify(MCA_EVENT_TYPE_HW_INFO,
-				       MCA_EVENT_IBAT_OCP_CHANGE,
+				       MCA_NEZHA_IBAT_OCP_CHANGE,
 				       &info->batt_ocp_status);
 	}
 
@@ -176,33 +177,12 @@ next:
 static int mca_ibat_ocp_mon_parse_dt(struct mca_ibat_ocp_mon_dev *info)
 {
 	struct device_node *np = info->dev->of_node;
-	int ret = 0, ret2 = 0;
 
-	if (!np) {
-		mca_log_err("device tree info missing\n");
-		return -1;
-	}
+	if (!np)
+		return -EINVAL;
 
-	ret = mca_parse_dts_u32(np, "fg_type", &info->fg_type,
-				MCA_FG_TYPE_SINGLE);
-	if (ret)
-		mca_log_err("parse fg_type failed\n");
-
-	ret2 = mca_parse_dts_u32_array(np, "ocp_threshold", info->ocp_threshold,
-				       2);
-	if (ret2 || ret) {
-		info->ocp_threshold[FG_IC_MASTER] = OCP_THRESHOLD_MAINT;
-		info->ocp_threshold[FG_IC_SLAVE] = OCP_THRESHOLD_FLIP;
-		mca_log_err("parse ocp_threshold failed, use default value\n");
-		mca_log_info("ocp_threshold : %d %d\n", info->ocp_threshold[0],
-			     info->ocp_threshold[1]);
-		return -1;
-	}
-
-	mca_log_info("ocp_threshold : %d %d\n", info->ocp_threshold[0],
-		     info->ocp_threshold[1]);
-
-	return 0;
+	return mca_parse_dts_u32(np, "fg_type", &info->fg_type,
+				 MCA_FG_TYPE_SINGLE);
 }
 
 static ssize_t ibat_ocp_sysfs_show(struct device *dev,
@@ -360,10 +340,18 @@ static int mca_ibat_ocp_mon_probe(struct platform_device *pdev)
 
 static void mca_ibat_ocp_mon_remove(struct platform_device *pdev)
 {
+	struct mca_ibat_ocp_mon_dev *info = platform_get_drvdata(pdev);
+
+	mca_sysfs_remove_link_group(SYSFS_DEV_5, "ibat_ocp", info->dev,
+				   &ibat_ocp_sysfs_attr_group);
+	cancel_delayed_work_sync(&info->monitor_ibat_ocp_work);
 }
 
 static void mca_ibat_ocp_mon_shutdown(struct platform_device *pdev)
 {
+	struct mca_ibat_ocp_mon_dev *info = platform_get_drvdata(pdev);
+
+	cancel_delayed_work_sync(&info->monitor_ibat_ocp_work);
 }
 
 static const struct of_device_id match_table[] = {

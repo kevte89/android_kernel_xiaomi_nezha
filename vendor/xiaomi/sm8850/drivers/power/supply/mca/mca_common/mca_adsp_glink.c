@@ -66,20 +66,20 @@ struct mca_adsp_glink_dev {
 struct mca_adsp_ops_node {
 	struct list_head node;
 	void *priv;
-	struct mca_adsp_glink_ops *ops;
+	struct mca_adsp_call_back *ops;
 };
 
 static struct mca_adsp_glink_dev *g_mca_adsp_glink;
 static LIST_HEAD(g_mca_adsp_glink_ops_head);
 static LIST_HEAD(g_mca_adsp_glink_qbg_ops_head);
 
-int mca_adsp_glink_write_prop(int prop_id, void *value, size_t size)
+int mca_adsp_glink_write_prop(unsigned int prop_id, void *value, int size)
 {
 	struct mca_adsp_glink_dev *mca = g_mca_adsp_glink;
 	struct mca_adsp_glink_req_msg msg = { 0 };
 	int ret = -1;
 
-	if (!value || size >= MCA_ADSP_PROP_DATA_LEN || !mca)
+	if (!value || size < 0 || size >= MCA_ADSP_PROP_DATA_LEN || !mca)
 		return -1;
 
 	mutex_lock(&mca->rw_lock);
@@ -119,13 +119,13 @@ out:
 }
 EXPORT_SYMBOL(mca_adsp_glink_write_prop);
 
-int mca_adsp_glink_read_prop(int prop_id, void *value, size_t size)
+int mca_adsp_glink_read_prop(unsigned int prop_id, void *value, int size)
 {
 	struct mca_adsp_glink_dev *mca = g_mca_adsp_glink;
 	struct mca_adsp_glink_req_msg msg = { 0 };
 	int ret = -1;
 
-	if (!value || size >= MCA_ADSP_PROP_DATA_LEN || !mca)
+	if (!value || size < 0 || size >= MCA_ADSP_PROP_DATA_LEN || !mca)
 		return -1;
 
 	mutex_lock(&mca->rw_lock);
@@ -169,7 +169,7 @@ out:
 }
 EXPORT_SYMBOL(mca_adsp_glink_read_prop);
 
-int mca_adsp_glink_resister_ops(struct mca_adsp_glink_ops *ops, void *priv)
+int mca_adsp_glink_resister_ops(struct mca_adsp_call_back *ops, void *priv)
 {
 	struct mca_adsp_ops_node *n;
 
@@ -184,13 +184,13 @@ int mca_adsp_glink_resister_ops(struct mca_adsp_glink_ops *ops, void *priv)
 }
 EXPORT_SYMBOL(mca_adsp_glink_resister_ops);
 
-int mca_adsp_glink_qbg_write_prop(int prop_id, void *value, size_t size)
+int mca_adsp_glink_qbg_write_prop(unsigned int prop_id, void *value, int size)
 {
 	struct mca_adsp_glink_dev *mca = g_mca_adsp_glink;
 	struct mca_adsp_glink_req_msg msg = { 0 };
 	int ret = -1;
 
-	if (!value || size >= MCA_ADSP_PROP_DATA_LEN || !mca)
+	if (!value || size < 0 || size >= MCA_ADSP_PROP_DATA_LEN || !mca)
 		return -1;
 
 	mutex_lock(&mca->rw_lock);
@@ -230,13 +230,13 @@ out:
 }
 EXPORT_SYMBOL(mca_adsp_glink_qbg_write_prop);
 
-int mca_adsp_glink_qbg_read_prop(int prop_id, void *value, size_t size)
+int mca_adsp_glink_qbg_read_prop(unsigned int prop_id, void *value, int size)
 {
 	struct mca_adsp_glink_dev *mca = g_mca_adsp_glink;
 	struct mca_adsp_glink_req_msg msg = { 0 };
 	int ret = -1;
 
-	if (!value || size >= MCA_ADSP_PROP_DATA_LEN || !mca)
+	if (!value || size < 0 || size >= MCA_ADSP_PROP_DATA_LEN || !mca)
 		return -1;
 
 	mutex_lock(&mca->rw_lock);
@@ -280,7 +280,7 @@ out:
 }
 EXPORT_SYMBOL(mca_adsp_glink_qbg_read_prop);
 
-int mca_adsp_glink_qbg_resister_ops(struct mca_adsp_glink_ops *ops, void *priv)
+int mca_adsp_glink_qbg_resister_ops(struct mca_adsp_call_back *ops, void *priv)
 {
 	struct mca_adsp_ops_node *n;
 
@@ -309,8 +309,8 @@ mca_adsp_glink_handle_notification(struct mca_adsp_glink_dev *mca,
 	mca_log_info("mca_adsp receive notification %d, owner %d\n",
 		     msg->property_id, msg->hdr.owner);
 	list_for_each_entry(n, head, node) {
-		if (n->ops && n->ops->notification)
-			n->ops->notification(msg->property_id, msg->data,
+		if (n->ops && n->ops->notify_cb)
+			n->ops->notify_cb(msg->property_id, msg->data,
 					     MCA_ADSP_PROP_DATA_LEN, n->priv);
 	}
 	return 0;
@@ -355,12 +355,12 @@ static void mca_adsp_glink_sync_work(struct work_struct *work)
 	struct mca_adsp_ops_node *n;
 
 	list_for_each_entry(n, &g_mca_adsp_glink_ops_head, node) {
-		if (n->ops && n->ops->glink_state_up)
-			n->ops->glink_state_up(n->priv);
+		if (n->ops && n->ops->sync_data_cb)
+			n->ops->sync_data_cb(n->priv);
 	}
 	list_for_each_entry(n, &g_mca_adsp_glink_qbg_ops_head, node) {
-		if (n->ops && n->ops->glink_state_up)
-			n->ops->glink_state_up(n->priv);
+		if (n->ops && n->ops->sync_data_cb)
+			n->ops->sync_data_cb(n->priv);
 	}
 }
 
@@ -374,12 +374,12 @@ static void mca_adsp_glink_state_cb(void *priv, enum pmic_glink_state state)
 		queue_work(system_wq, &mca->sync_work);
 	} else {
 		list_for_each_entry(n, &g_mca_adsp_glink_ops_head, node) {
-			if (n->ops && n->ops->glink_state_down)
-				n->ops->glink_state_down(n->priv);
+			if (n->ops && n->ops->glink_down_cb)
+				n->ops->glink_down_cb(n->priv);
 		}
 		list_for_each_entry(n, &g_mca_adsp_glink_qbg_ops_head, node) {
-			if (n->ops && n->ops->glink_state_down)
-				n->ops->glink_state_down(n->priv);
+			if (n->ops && n->ops->glink_down_cb)
+				n->ops->glink_down_cb(n->priv);
 		}
 	}
 }

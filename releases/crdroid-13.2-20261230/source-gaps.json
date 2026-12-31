@@ -1,0 +1,297 @@
+[
+  {
+    "corresponding_source": "not established for this release",
+    "license": "GPL v2",
+    "module": "bq27z561.ko"
+  },
+  {
+    "corresponding_source": "not established for this release",
+    "license": "GPL v2",
+    "module": "camera.ko"
+  },
+  {
+    "corresponding_source": "not established for this release",
+    "license": "GPL v2",
+    "module": "charger_partition.ko"
+  },
+  {
+    "corresponding_source": "not established for this release",
+    "license": "GPL",
+    "module": "hangdetect.ko"
+  },
+  {
+    "corresponding_source": "not established for this release",
+    "license": "GPL v2",
+    "module": "matt.ko"
+  },
+  {
+    "corresponding_source": "not established for this release",
+    "license": "GPL v2",
+    "module": "mca_adsp_glink.ko"
+  },
+  {
+    "corresponding_source": "not established for this release",
+    "license": "GPL v2",
+    "module": "mca_basic_wireless.ko"
+  },
+  {
+    "corresponding_source": "not established for this release",
+    "license": "GPL v2",
+    "module": "mca_bmd.ko"
+  },
+  {
+    "corresponding_source": "not established for this release",
+    "license": "GPL v2",
+    "module": "mca_buckchg_jeita.ko"
+  },
+  {
+    "corresponding_source": "not established for this release",
+    "license": "GPL v2",
+    "module": "mca_business_charger_comp.ko"
+  },
+  {
+    "corresponding_source": "not established for this release",
+    "license": "GPL v2",
+    "module": "mca_charger_thermal.ko"
+  },
+  {
+    "corresponding_source": "not established for this release",
+    "license": "GPL v2",
+    "module": "mca_connector_antiburn.ko"
+  },
+  {
+    "corresponding_source": "not established for this release",
+    "license": "GPL v2",
+    "module": "mca_event.ko"
+  },
+  {
+    "corresponding_source": "not established for this release",
+    "license": "GPL v2",
+    "module": "mca_parse_dts.ko"
+  },
+  {
+    "corresponding_source": "not established for this release",
+    "license": "GPL v2",
+    "module": "mca_path_control.ko"
+  },
+  {
+    "corresponding_source": "not established for this release",
+    "license": "GPL v2",
+    "module": "mca_pd_auth.ko"
+  },
+  {
+    "corresponding_source": "not established for this release",
+    "license": "GPL v2",
+    "module": "mca_platform_bc12_class.ko"
+  },
+  {
+    "corresponding_source": "not established for this release",
+    "license": "GPL v2",
+    "module": "mca_platform_buckchg_class.ko"
+  },
+  {
+    "corresponding_source": "not established for this release",
+    "license": "GPL v2",
+    "module": "mca_platform_cp_class.ko"
+  },
+  {
+    "corresponding_source": "not established for this release",
+    "license": "GPL v2",
+    "module": "mca_platform_fg_ic_ops.ko"
+  },
+  {
+    "corresponding_source": "not established for this release",
+    "license": "GPL v2",
+    "module": "mca_platform_wireless_class.ko"
+  },
+  {
+    "corresponding_source": "not established for this release",
+    "license": "GPL v2",
+    "module": "mca_protocol_class.ko"
+  },
+  {
+    "corresponding_source": "not established for this release",
+    "license": "GPL v2",
+    "module": "mca_protocol_pd_class.ko"
+  },
+  {
+    "corresponding_source": "not established for this release",
+    "license": "GPL v2",
+    "module": "mca_protocol_qc_class.ko"
+  },
+  {
+    "corresponding_source": "not established for this release",
+    "license": "GPL v2",
+    "module": "mca_qcom_subpmic_proxy.ko"
+  },
+  {
+    "corresponding_source": "not established for this release",
+    "license": "GPL v2",
+    "module": "mca_quick_wireless.ko"
+  },
+  {
+    "corresponding_source": "not established for this release",
+    "license": "GPL v2",
+    "module": "mca_smart_charge.ko"
+  },
+  {
+    "corresponding_source": "not established for this release",
+    "license": "GPL v2",
+    "module": "mca_strategy_buckchg.ko"
+  },
+  {
+    "corresponding_source": "not established for this release",
+    "license": "GPL v2",
+    "module": "mca_strategy_class.ko"
+  },
+  {
+    "corresponding_source": "not established for this release",
+    "license": "GPL v2",
+    "module": "mca_strategy_fg_class.ko"
+  },
+  {
+    "corresponding_source": "not established for this release",
+    "license": "GPL v2",
+    "module": "mca_strategy_fg_comp.ko"
+  },
+  {
+    "corresponding_source": "not established for this release",
+    "license": "GPL v2",
+    "module": "mca_strategy_quickchg.ko"
+  },
+  {
+    "corresponding_source": "not established for this release",
+    "license": "GPL v2",
+    "module": "mca_wireless_revchg.ko"
+  },
+  {
+    "corresponding_source": "not established for this release",
+    "license": "GPL v2",
+    "module": "mem_fault_events.ko"
+  },
+  {
+    "corresponding_source": "not established for this release",
+    "license": "GPL",
+    "module": "mi-power.ko"
+  },
+  {
+    "corresponding_source": "not established for this release",
+    "license": "GPL",
+    "module": "mi_extent_pool.ko"
+  },
+  {
+    "corresponding_source": "not established for this release",
+    "license": "GPL",
+    "module": "mi_game.ko"
+  },
+  {
+    "corresponding_source": "not established for this release",
+    "license": "GPL",
+    "module": "mi_low_lat_mem.ko"
+  },
+  {
+    "corresponding_source": "not established for this release",
+    "license": "GPL",
+    "module": "mi_memory.ko"
+  },
+  {
+    "corresponding_source": "not established for this release",
+    "license": "GPL",
+    "module": "mi_reclaim.ko"
+  },
+  {
+    "corresponding_source": "not established for this release",
+    "license": "GPL",
+    "module": "msm_drm.ko"
+  },
+  {
+    "corresponding_source": "not established for this release",
+    "license": "GPL v2",
+    "module": "nuvolta_1671.ko"
+  },
+  {
+    "corresponding_source": "not established for this release",
+    "license": "GPL v2",
+    "module": "os_cpu_qi.ko"
+  },
+  {
+    "corresponding_source": "not established for this release",
+    "license": "GPL v2",
+    "module": "os_cpu_qs.ko"
+  },
+  {
+    "corresponding_source": "not established for this release",
+    "license": "GPL",
+    "module": "perf_helper.ko"
+  },
+  {
+    "corresponding_source": "not established for this release",
+    "license": "GPL v2",
+    "module": "plat_common.ko"
+  },
+  {
+    "corresponding_source": "not established for this release",
+    "license": "GPL",
+    "module": "powerinsight_interface.ko"
+  },
+  {
+    "corresponding_source": "not established for this release",
+    "license": "GPL v2",
+    "module": "qcom_adsp_pd_protocol.ko"
+  },
+  {
+    "corresponding_source": "not established for this release",
+    "license": "GPL",
+    "module": "qcom_dma_heaps.ko"
+  },
+  {
+    "corresponding_source": "not established for this release",
+    "license": "GPL v2",
+    "module": "rtg.ko"
+  },
+  {
+    "corresponding_source": "not established for this release",
+    "license": "GPL v2",
+    "module": "sc8531.ko"
+  },
+  {
+    "corresponding_source": "not established for this release",
+    "license": "GPL v2",
+    "module": "sc8581.ko"
+  },
+  {
+    "corresponding_source": "not established for this release",
+    "license": "GPL v2",
+    "module": "sc96281_charger.ko"
+  },
+  {
+    "corresponding_source": "not established for this release",
+    "license": "GPL v2",
+    "module": "sched-walt.ko"
+  },
+  {
+    "corresponding_source": "not established for this release",
+    "license": "GPL",
+    "module": "ufs-qcom.ko"
+  },
+  {
+    "corresponding_source": "not established for this release",
+    "license": "GPL",
+    "module": "ufshcd-crypto-qti.ko"
+  },
+  {
+    "corresponding_source": "not established for this release",
+    "license": "GPL v2",
+    "module": "vip_sched.ko"
+  },
+  {
+    "corresponding_source": "not established for this release",
+    "license": "Dual BSD/GPL",
+    "module": "zram.ko"
+  },
+  {
+    "corresponding_source": "not established for this release",
+    "license": "Dual BSD/GPL",
+    "module": "zsmalloc.ko"
+  }
+]

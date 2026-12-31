@@ -32,21 +32,21 @@ struct mca_charge_if_ops {
 	const char *type_name;
 	void *data;
 	int (*set_input_suspend)(const char *user, char *value, void *data);
+	int (*get_input_suspend)(char *value, void *data);
 	int (*set_charge_enable)(const char *user, unsigned int value,
 				 void *data);
+	int (*get_charge_enable)(char *value, void *data);
 	int (*set_input_current_limit)(const char *user, char *value,
 				       void *data);
+	int (*get_input_current_limit)(char *value, void *data);
 	int (*set_charge_current_limit)(const char *user, char *value,
 					void *data);
+	int (*get_charge_current_limit)(char *value, void *data);
 	int (*set_charge_power_limit)(const char *user, unsigned int value,
 				      void *data);
+	int (*get_charge_power_limit)(char *value, void *data);
 	int (*set_ship_mode_en)(const char *user, unsigned int value,
 				void *data);
-	int (*get_input_suspend)(char *value, void *data);
-	int (*get_charge_enable)(char *value, void *data);
-	int (*get_input_current_limit)(char *value, void *data);
-	int (*get_charge_current_limit)(char *value, void *data);
-	int (*get_charge_power_limit)(char *value, void *data);
 	int (*get_ship_mode_status)(bool *pdata, void *data);
 };
 

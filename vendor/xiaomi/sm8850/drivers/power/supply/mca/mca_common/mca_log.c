@@ -99,6 +99,7 @@ static DEFINE_SPINLOCK(g_mca_log_lock);
 
 static struct mca_charge_log_ops_data
 	g_mca_charge_log_data[MCA_CHARGE_LOG_ID_MAX];
+static DEFINE_MUTEX(mca_charge_log_lock);
 
 static void mca_log_get_cur_time(struct mca_cur_time *tm)
 {
@@ -278,10 +279,29 @@ void mca_log_charge_log_register(enum mca_charge_log_id_ele type,
 	if (type < 0 || type >= MCA_CHARGE_LOG_ID_MAX)
 		return;
 
+	mutex_lock(&mca_charge_log_lock);
 	g_mca_charge_log_data[type].ops = ops;
 	g_mca_charge_log_data[type].data = data;
+	mutex_unlock(&mca_charge_log_lock);
 }
 EXPORT_SYMBOL(mca_log_charge_log_register);
+
+void mca_log_charge_log_unregister(enum mca_charge_log_id_ele type,
+				  const struct mca_log_charge_log_ops *ops,
+				  void *data)
+{
+	if (type < 0 || type >= MCA_CHARGE_LOG_ID_MAX)
+		return;
+
+	mutex_lock(&mca_charge_log_lock);
+	if (g_mca_charge_log_data[type].ops == ops &&
+	    g_mca_charge_log_data[type].data == data) {
+		g_mca_charge_log_data[type].ops = NULL;
+		g_mca_charge_log_data[type].data = NULL;
+	}
+	mutex_unlock(&mca_charge_log_lock);
+}
+EXPORT_SYMBOL_GPL(mca_log_charge_log_unregister);
 
 #ifdef CONFIG_SYSFS
 static ssize_t mca_log_sysfs_show(struct device *dev,
@@ -335,6 +355,7 @@ static int mca_log_charge_log_dump(char *buf, bool header)
 	int (*dump)(void *data, char *buf, int size);
 	int i, ret, len = 0;
 
+	mutex_lock(&mca_charge_log_lock);
 	for (i = 0; i < MCA_CHARGE_LOG_ID_MAX && len < PAGE_SIZE - 1; i++) {
 		ops_data = mca_log_get_charge_log_ops(i);
 		if (!ops_data->ops)
@@ -344,10 +365,13 @@ static int mca_log_charge_log_dump(char *buf, bool header)
 		if (!dump)
 			continue;
 		ret = dump(ops_data->data, buf + len, PAGE_SIZE - len);
-		if (ret < 0)
+		if (ret < 0) {
+			mutex_unlock(&mca_charge_log_lock);
 			return ret;
+		}
 		len += min(ret, (int)PAGE_SIZE - 1 - len);
 	}
+	mutex_unlock(&mca_charge_log_lock);
 	if (len == PAGE_SIZE - 1)
 		buf[len - 1] = '\n';
 	else

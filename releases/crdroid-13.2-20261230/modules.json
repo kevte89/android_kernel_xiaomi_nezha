@@ -1,0 +1,4657 @@
+[
+  {
+    "license": "GPL",
+    "module": "6lowpan.ko",
+    "sha256": "f18edf5d4e3d1a7501bb132277c1bd692d004529c00fe12ccb89a951978c5618",
+    "size": 42554,
+    "vermagic": "6.12.122-android16-6-g145223e478af-kevte89-nezha-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL",
+    "module": "8021q.ko",
+    "sha256": "389269c4535afbccc41e3ac68796e4eb3be008434f2d69171b38ee4a7aa0829b",
+    "size": 81954,
+    "vermagic": "6.12.122-android16-6-g145223e478af-kevte89-nezha-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL",
+    "module": "9pnet.ko",
+    "sha256": "bc81b622851ae27b9296d0e740dd86958a1fd12611439f07c2a8b39ec976b1e1",
+    "size": 182178,
+    "vermagic": "6.12.122-android16-6-g145223e478af-kevte89-nezha-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL",
+    "module": "9pnet_fd.ko",
+    "sha256": "791b583d6bb65f4a40bec1109a0281d7738f1aadf646abdcf41b9ba49dc8aa6e",
+    "size": 43018,
+    "vermagic": "6.12.122-android16-6-g145223e478af-kevte89-nezha-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL v2",
+    "module": "adsp_loader_dlkm.ko",
+    "sha256": "bff261ddd3c2b3e458b20b627fadfd1d0fcff43bbd94f9180a3e34ccf29238e4",
+    "size": 28736,
+    "vermagic": "6.12.122-android16-6-g145223e478af-kevte89-nezha-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL",
+    "module": "adsp_sleepmon.ko",
+    "sha256": "c302f6416b4690bd2dc49c822bf648ad3f09d4db8f06211540615dd631f2c254",
+    "size": 74968,
+    "vermagic": "6.12.122-android16-6-g145223e478af-kevte89-nezha-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL v2",
+    "module": "aes-neon-blk.ko",
+    "sha256": "1115d1a4ecb0585da2f1c4302bf7a32aa48719c4635a3e501710eca8be092722",
+    "size": 46778,
+    "vermagic": "6.12.122-android16-6-g145223e478af-kevte89-nezha-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL",
+    "module": "altmode-glink.ko",
+    "sha256": "06b9a16e9e0f94ca104e1190eaf84f2bff6e61464cfa60a7b810cdfb7204402c",
+    "size": 33328,
+    "vermagic": "6.12.122-android16-6-g145223e478af-kevte89-nezha-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL",
+    "module": "aqc111.ko",
+    "sha256": "944b553d721a65b0950cdaa8038aa427ac9ec791b4a567142ced4b19e2971b0f",
+    "size": 52186,
+    "vermagic": "6.12.122-android16-6-g145223e478af-kevte89-nezha-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL v2",
+    "module": "arm_smmu.ko",
+    "sha256": "436b29a4877a4cc6a9ef4018e59f4bc00b823a6a94a44c3f35ccbd27a093405b",
+    "size": 226504,
+    "vermagic": "6.12.122-android16-6-g145223e478af-kevte89-nezha-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL",
+    "module": "arm_smmu_pmu.ko",
+    "sha256": "cabbf31410153e2251b5c46962367ee52f2fe1068887355e0e764b037c1b318f",
+    "size": 37400,
+    "vermagic": "6.12.122-android16-6-g145223e478af-kevte89-nezha-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL",
+    "module": "asix.ko",
+    "sha256": "8c249f7dc3b6dfca9b66a4a1a54517e50f3386e08d4f68696abf8ed5b4edea19",
+    "size": 101346,
+    "vermagic": "6.12.122-android16-6-g145223e478af-kevte89-nezha-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL v2",
+    "module": "audio_pkt_dlkm.ko",
+    "sha256": "76566d0b358ae6df9ddd20fc0824fc7abc73f22b563b1d9f4598faaa3ce47be2",
+    "size": 49712,
+    "vermagic": "6.12.122-android16-6-g145223e478af-kevte89-nezha-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL v2",
+    "module": "audio_prm_dlkm.ko",
+    "sha256": "2c59f112cb904af437028eff8d3f7d2cfb5c3b9f4db72e4e19fcca6a54b88243",
+    "size": 31856,
+    "vermagic": "6.12.122-android16-6-g145223e478af-kevte89-nezha-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL v2",
+    "module": "audpkt_ion_dlkm.ko",
+    "sha256": "f157ca065299279855c92dd88a086912629da196cb72aba23c5e2c7db71981ac",
+    "size": 41168,
+    "vermagic": "6.12.122-android16-6-g145223e478af-kevte89-nezha-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL v2",
+    "module": "aw882xx_dlkm.ko",
+    "sha256": "843a17dcb48bfdef4e3cbf4135ea426120d1162f21719376f16699f5db43e540",
+    "size": 363512,
+    "vermagic": "6.12.122-android16-6-g145223e478af-kevte89-nezha-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL",
+    "module": "ax88179_178a.ko",
+    "sha256": "3062df2da928e35d09e9d71a8512443149a63c55a5eb609a8029037da2ca28bf",
+    "size": 81050,
+    "vermagic": "6.12.122-android16-6-g145223e478af-kevte89-nezha-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL v2",
+    "module": "bam_dma.ko",
+    "sha256": "c0f5d94eb1396a68587e53d2f414931d145914a4e1703c396d2a1346d7345307",
+    "size": 58656,
+    "vermagic": "6.12.122-android16-6-g145223e478af-kevte89-nezha-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL",
+    "module": "bcl_pmic5.ko",
+    "sha256": "f631433098b4a0d167adc2ad90e5e997c3a386e6ffae196c3699a5bb5eedf4c2",
+    "size": 39416,
+    "vermagic": "6.12.122-android16-6-g145223e478af-kevte89-nezha-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL",
+    "module": "bcl_soc.ko",
+    "sha256": "0381fc71c9e5e99d212f571eed5c8d777e63252251eb88abcd78df1ac8fd6bb5",
+    "size": 18224,
+    "vermagic": "6.12.122-android16-6-g145223e478af-kevte89-nezha-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL",
+    "module": "binder_gki.ko",
+    "sha256": "2185eba3c21270148a1cd5e4361d370f13aeb40cb823d6377fd0820235b096d5",
+    "size": 26208,
+    "vermagic": "6.12.122-android16-6-g145223e478af-kevte89-nezha-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL",
+    "module": "bluetooth.ko",
+    "sha256": "c688e39034336b0f0ab17a1030fc7d3f70ebd8a4b7cc5c23985864813bb17834",
+    "size": 1433554,
+    "vermagic": "6.12.122-android16-6-g145223e478af-kevte89-nezha-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL",
+    "module": "boot_stats.ko",
+    "sha256": "d64db1b21a1b0484ed8e612bdc238682a6b933d5b121c15fbcf5a90d28b86c68",
+    "size": 14712,
+    "vermagic": "6.12.122-android16-6-g145223e478af-kevte89-nezha-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL",
+    "module": "bootinfo.ko",
+    "sha256": "aa6b669b040bc1e536cd42abb323035acd7cfac3e8b1b7753e5fec5b8059ff27",
+    "size": 20408,
+    "vermagic": "6.12.122-android16-6-g145223e478af-kevte89-nezha-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL v2",
+    "module": "bootmonitor.ko",
+    "sha256": "cfe3a5a6aab2e97ad0d6e49b1ce5aa6ed038c9b64fa8080a0e976da59c38f45d",
+    "size": 69592,
+    "vermagic": "6.12.122-android16-6-g145223e478af-kevte89-nezha-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL v2",
+    "module": "boottime.ko",
+    "sha256": "c7370c8879dd4786ce6ea07793b8fe6b1c25c3f89107d8e2fb6d806cccc12817",
+    "size": 38944,
+    "vermagic": "6.12.122-android16-6-g145223e478af-kevte89-nezha-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL v2",
+    "module": "bq27z561.ko",
+    "sha256": "15ac782aec66b9d3dafc22c090850d8524981f45a5a1ff4fc5b4be607099c52c",
+    "size": 241024,
+    "vermagic": "6.12.69-android16-6-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "Dual BSD/GPL",
+    "module": "bsd_comp.ko",
+    "sha256": "f196e3b6c5b50d55569fe54e48e84a788bc546b154e6637cfc239223c166afe4",
+    "size": 25434,
+    "vermagic": "6.12.122-android16-6-g145223e478af-kevte89-nezha-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL v2",
+    "module": "bt_fm_swr.ko",
+    "sha256": "000fe2c66d941423526e1e62298f868d9575a74b6deb787dc2bf6d0ced246779",
+    "size": 39776,
+    "vermagic": "6.12.122-android16-6-g145223e478af-kevte89-nezha-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL",
+    "module": "btbcm.ko",
+    "sha256": "4d25e3a9b2be4b766a59c91e1f58103d924c53d8a3bd1e2693cbe87ded91a180",
+    "size": 49514,
+    "vermagic": "6.12.122-android16-6-g145223e478af-kevte89-nezha-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL v2",
+    "module": "btfm_slim_codec.ko",
+    "sha256": "453e3e6cda48a1c95a94ace17c52c8af57533f31f659ac8b8eda8d0f396e93a5",
+    "size": 66344,
+    "vermagic": "6.12.122-android16-6-g145223e478af-kevte89-nezha-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL v2",
+    "module": "btfmcodec.ko",
+    "sha256": "c7d3aec7ca561f9909a099feb0dfa8bcbdc00857f979462664c9a83d479b4030",
+    "size": 99768,
+    "vermagic": "6.12.122-android16-6-g145223e478af-kevte89-nezha-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL v2",
+    "module": "btpower.ko",
+    "sha256": "3c0e880f6112c7527c488d3d2076bfcb3b28a733dec5fdf6525f7599dd2da906",
+    "size": 148872,
+    "vermagic": "6.12.122-android16-6-g145223e478af-kevte89-nezha-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL",
+    "module": "btqca.ko",
+    "sha256": "9381945e4143e7488f5ad1ce7a23628acca8f04375f1ca8c7b6b2b843d615fc2",
+    "size": 49010,
+    "vermagic": "6.12.122-android16-6-g145223e478af-kevte89-nezha-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL",
+    "module": "btsdio.ko",
+    "sha256": "0d986366ca2db0b12df09d2ae5cb80bbe759e791d2da6622d0a90d0e9934aa35",
+    "size": 31826,
+    "vermagic": "6.12.122-android16-6-g145223e478af-kevte89-nezha-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL",
+    "module": "bwmon.ko",
+    "sha256": "0d73159b8e35885af766e34560a90b4474f05fe740009edfe9ac0fa041fe35be",
+    "size": 81800,
+    "vermagic": "6.12.122-android16-6-g145223e478af-kevte89-nezha-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL",
+    "module": "cambistmclkcc-canoe.ko",
+    "sha256": "fe07d35a0773075bd4d68bc92720938bbf315568f152a9052fece34d5e3e935d",
+    "size": 32296,
+    "vermagic": "6.12.122-android16-6-g145223e478af-kevte89-nezha-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL",
+    "module": "camcc-alor.ko",
+    "sha256": "7d63420beec727a381a203df30deff9b9d71736dd62878ac7c12c5d1cfba2766",
+    "size": 106688,
+    "vermagic": "6.12.122-android16-6-g145223e478af-kevte89-nezha-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL",
+    "module": "camcc-canoe.ko",
+    "sha256": "911f35dd5868d99fd5c158634e77b709659608a11aa7fb0937fb6c7c03fe61c3",
+    "size": 109016,
+    "vermagic": "6.12.122-android16-6-g145223e478af-kevte89-nezha-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL",
+    "module": "camcc-chora.ko",
+    "sha256": "c93faa39111359003ded0cb5c8de161df1fa2793b380c305e8f8fc7939269c8a",
+    "size": 70656,
+    "vermagic": "6.12.122-android16-6-g145223e478af-kevte89-nezha-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL",
+    "module": "camcc-sm4450.ko",
+    "sha256": "e0b0e22dad3ef6c3349ad2b5c7aec79ef1973fac29218cf430542ba2fe1ffdbb",
+    "size": 70072,
+    "vermagic": "6.12.122-android16-6-g145223e478af-kevte89-nezha-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL v2",
+    "module": "camera.ko",
+    "sha256": "52b2d75f881765e4ec79e1f7bbdddf4e743532ed92bb43fe96ae2dad52b0a523",
+    "size": 7476480,
+    "vermagic": "6.12.69-android16-6-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL v2",
+    "module": "cameralog.ko",
+    "sha256": "448722ef29e829e955bdd71d5a4b1364a1aa1db11dbd227e086ca97e826926a6",
+    "size": 30096,
+    "vermagic": "6.12.122-android16-6-g145223e478af-kevte89-nezha-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL v2",
+    "module": "cameramsger.ko",
+    "sha256": "868664146c73aebb5fe575cc0ceff7fc1fdb1dd1465ddadd70fd10968d6f5581",
+    "size": 135080,
+    "vermagic": "6.12.122-android16-6-g145223e478af-kevte89-nezha-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "Dual BSD/GPL",
+    "module": "can-bcm.ko",
+    "sha256": "55d528eb80f4c3901930dfa97bfc4a53d38572628b207ccd3eda3566332fc336",
+    "size": 67226,
+    "vermagic": "6.12.122-android16-6-g145223e478af-kevte89-nezha-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL v2",
+    "module": "can-dev.ko",
+    "sha256": "d54110a42243fa83cebb6278923afe1aa1dd40b65daadf407e9cf603805ad30c",
+    "size": 96482,
+    "vermagic": "6.12.122-android16-6-g145223e478af-kevte89-nezha-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "Dual BSD/GPL",
+    "module": "can-gw.ko",
+    "sha256": "bbfc10a4c7a4961d4bab6db1b036f13abeb0893de8600e3dccc1f69021bad3e8",
+    "size": 46714,
+    "vermagic": "6.12.122-android16-6-g145223e478af-kevte89-nezha-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "Dual BSD/GPL",
+    "module": "can-raw.ko",
+    "sha256": "e7c4f65149778b48a6fe7feabe8b6a57e294be1d6bd3602cc5de8a47acbddf87",
+    "size": 62330,
+    "vermagic": "6.12.122-android16-6-g145223e478af-kevte89-nezha-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "Dual BSD/GPL",
+    "module": "can.ko",
+    "sha256": "74fd3c4bed066e4bafb0e497dca879c42daf17ce5af079de30277fa7c29f5564",
+    "size": 60178,
+    "vermagic": "6.12.122-android16-6-g145223e478af-kevte89-nezha-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL v2",
+    "module": "cctrng.ko",
+    "sha256": "1ea54901026793e9ccca9aaead6e9b4ebe3ddaf4f1f34e98022889038b9eaa9b",
+    "size": 29362,
+    "vermagic": "6.12.122-android16-6-g145223e478af-kevte89-nezha-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL",
+    "module": "cdc-acm.ko",
+    "sha256": "c629e7fbe4208acb65eb96c390dc09842ab95bc4056fb6937282641c973cce07",
+    "size": 85130,
+    "vermagic": "6.12.122-android16-6-g145223e478af-kevte89-nezha-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL",
+    "module": "cdc_eem.ko",
+    "sha256": "c777c974c2b4a5bf0e8db9786d097faa218b9cc74c777930b30103747548cfcf",
+    "size": 20226,
+    "vermagic": "6.12.122-android16-6-g145223e478af-kevte89-nezha-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL",
+    "module": "cdc_ether.ko",
+    "sha256": "248d078ec24a4e85527a794439509f6da44ff0937a1450c38b13ddec4ed288eb",
+    "size": 37698,
+    "vermagic": "6.12.122-android16-6-g145223e478af-kevte89-nezha-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "Dual BSD/GPL",
+    "module": "cdc_ncm.ko",
+    "sha256": "7c6446f77c56868a7f02c4aed2f7a93fbcae893e1f1f3063c140e555e19ff4ef",
+    "size": 71298,
+    "vermagic": "6.12.122-android16-6-g145223e478af-kevte89-nezha-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL",
+    "module": "cdsprm.ko",
+    "sha256": "481da1a4da1cc1ca5fc3ae375fec50f4b510ac79d2ccb5e2269e4a993a821eda",
+    "size": 85864,
+    "vermagic": "6.12.122-android16-6-g145223e478af-kevte89-nezha-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL",
+    "module": "cfg80211.ko",
+    "sha256": "fcd4492dd23b0f1a287dd4eb5e2b4d09aa62571cadb492188d1f8697964ccd1f",
+    "size": 1828880,
+    "vermagic": "6.12.122-android16-6-g145223e478af-kevte89-nezha-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL",
+    "module": "charger-ulog-glink.ko",
+    "sha256": "4d1e18bbaf43916299fc45f766e6817dd1af746789eb75d0444e44c29bde6f83",
+    "size": 30992,
+    "vermagic": "6.12.122-android16-6-g145223e478af-kevte89-nezha-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL v2",
+    "module": "charger_partition.ko",
+    "sha256": "73899788c7f52c6b643305fc8e71a780da4fc4ebbca29ccd63f847253200d925",
+    "size": 74424,
+    "vermagic": "6.12.69-android16-6-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL",
+    "module": "cl_dsp-core.ko",
+    "sha256": "1895ad9e3e867289b650e7787eeed32fd481f3aaf0f31394e30c4ecd0bf67e4e",
+    "size": 57904,
+    "vermagic": "6.12.122-android16-6-g145223e478af-kevte89-nezha-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL",
+    "module": "clk-dummy.ko",
+    "sha256": "72b82b40f295d087fbb0002378492b8186a1adf9d12ddaa3f31b361a2d8c371c",
+    "size": 17008,
+    "vermagic": "6.12.122-android16-6-g145223e478af-kevte89-nezha-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL v2",
+    "module": "clk-qcom.ko",
+    "sha256": "270bb970d1730c1bf482d2a8783c2e9fa53d1d644b80d0a43c31185d5e872ccd",
+    "size": 424888,
+    "vermagic": "6.12.122-android16-6-g145223e478af-kevte89-nezha-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL",
+    "module": "clk-rpmh.ko",
+    "sha256": "c024f282cf6850b8298165af9a29659410ed221b168d2a9c6e05337322e5d466",
+    "size": 94184,
+    "vermagic": "6.12.122-android16-6-g145223e478af-kevte89-nezha-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL v2",
+    "module": "clk-scmi.ko",
+    "sha256": "26aae86b91b82a03801de6e47821353ca52de8d0acb6da2e3ad2c4ca3c91d146",
+    "size": 21720,
+    "vermagic": "6.12.122-android16-6-g145223e478af-kevte89-nezha-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL v2",
+    "module": "cmd-db.ko",
+    "sha256": "90baac146ca72157078fb8dd6ac437ab37b544155af1084c16e6e45a0ca97235",
+    "size": 19512,
+    "vermagic": "6.12.122-android16-6-g145223e478af-kevte89-nezha-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL v2",
+    "module": "cnss2.ko",
+    "sha256": "4cd261408ac5eb5cfc4dd354d0463002a7ff143154dfb1c03f67677c5ca3b891",
+    "size": 1093984,
+    "vermagic": "6.12.122-android16-6-g145223e478af-kevte89-nezha-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL v2",
+    "module": "cnss_nl.ko",
+    "sha256": "c90e364015d1fba551ded79371749409c58be5b6e0ce84823cc6b38ed0c938b3",
+    "size": 16200,
+    "vermagic": "6.12.122-android16-6-g145223e478af-kevte89-nezha-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL v2",
+    "module": "cnss_plat_ipc_qmi_svc.ko",
+    "sha256": "23c946ce25ba739aa28078290bf1a0e0d317c27728b6a37018e29fa38403c34f",
+    "size": 59744,
+    "vermagic": "6.12.122-android16-6-g145223e478af-kevte89-nezha-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL v2",
+    "module": "cnss_prealloc.ko",
+    "sha256": "ed79f10bc981dfa2861d973d155f67d94cd15e2ecdd7fe988b4c6350207d1eb0",
+    "size": 54432,
+    "vermagic": "6.12.122-android16-6-g145223e478af-kevte89-nezha-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL v2",
+    "module": "cnss_utils.ko",
+    "sha256": "e964b8fad29338cb416c18e955c64df9f4c5edfe1691dd9c557c48d3e12f86b7",
+    "size": 37024,
+    "vermagic": "6.12.122-android16-6-g145223e478af-kevte89-nezha-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL",
+    "module": "common.ko",
+    "sha256": "d924a605264749084612dfcafa5f66fc4c8145338a0a0e1883fa44967ef2c82e",
+    "size": 78888,
+    "vermagic": "6.12.122-android16-6-g145223e478af-kevte89-nezha-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL",
+    "module": "core_hang_detect.ko",
+    "sha256": "1c2c39b4970348200962cf8125e58a296948addc00e867dd01c7b715236170dd",
+    "size": 24864,
+    "vermagic": "6.12.122-android16-6-g145223e478af-kevte89-nezha-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL",
+    "module": "coresight-csr.ko",
+    "sha256": "f38e95a7aac0b0c06179ef947781d489db4d8336cdf1a8b190b004d729722bf2",
+    "size": 47968,
+    "vermagic": "6.12.122-android16-6-g145223e478af-kevte89-nezha-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL v2",
+    "module": "coresight-cti.ko",
+    "sha256": "20a06802d1dff9bf28206122a3f665c1ab50d618049fa36505ff1b68385be78b",
+    "size": 89496,
+    "vermagic": "6.12.122-android16-6-g145223e478af-kevte89-nezha-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL",
+    "module": "coresight-dummy.ko",
+    "sha256": "6ecadf5f868f0677acde18a8348ef1d0651b81c279e4534f5d2c5446635ab4c9",
+    "size": 20152,
+    "vermagic": "6.12.122-android16-6-g145223e478af-kevte89-nezha-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL v2",
+    "module": "coresight-funnel.ko",
+    "sha256": "54c79d58e2eefef4600ce182663c8e8533e8e6d880bc78edcc4c7bdd33bbe8fe",
+    "size": 34616,
+    "vermagic": "6.12.122-android16-6-g145223e478af-kevte89-nezha-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL",
+    "module": "coresight-qmi.ko",
+    "sha256": "7e10f4b416b700cd05809473d951510ad7849b108ac73e6cd86f5897ae24829f",
+    "size": 26416,
+    "vermagic": "6.12.122-android16-6-g145223e478af-kevte89-nezha-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL",
+    "module": "coresight-remote-etm.ko",
+    "sha256": "e849d98b700ffcdd1b52ac3695abf79d6bdb0878d070dfc0add311010587d08c",
+    "size": 25216,
+    "vermagic": "6.12.122-android16-6-g145223e478af-kevte89-nezha-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL v2",
+    "module": "coresight-replicator.ko",
+    "sha256": "3ab5cc13e9066f359daf0c3c1ea5ddbaf5f55b22a0f3e11d66da98baf6f82e39",
+    "size": 39032,
+    "vermagic": "6.12.122-android16-6-g145223e478af-kevte89-nezha-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL v2",
+    "module": "coresight-stm.ko",
+    "sha256": "014ff7f069d141e7b240d2386437ce1111b8ace11d8fde9b8b8e532f0d6835c1",
+    "size": 40336,
+    "vermagic": "6.12.122-android16-6-g145223e478af-kevte89-nezha-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL",
+    "module": "coresight-tgu.ko",
+    "sha256": "51b9aeb5e5405949488024441fded0e3e10aa5d940624d12ca859ff010e7c51f",
+    "size": 22152,
+    "vermagic": "6.12.122-android16-6-g145223e478af-kevte89-nezha-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL",
+    "module": "coresight-tmc-sec.ko",
+    "sha256": "090ad3d4301bbb852ab546f5e3146aa5abb9857f42b88434cf35a73257864a61",
+    "size": 32016,
+    "vermagic": "6.12.122-android16-6-g145223e478af-kevte89-nezha-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL v2",
+    "module": "coresight-tmc.ko",
+    "sha256": "266d24e7c3877a0571f2f33c59d274ead45c16b7bc8a535a598c35e88d83d1f1",
+    "size": 134296,
+    "vermagic": "6.12.122-android16-6-g145223e478af-kevte89-nezha-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL",
+    "module": "coresight-tpda.ko",
+    "sha256": "5923d1a7c3db750fe67e038cdfd9cdefb08a5f54ee7c0fbb93e081c67ce2215e",
+    "size": 29832,
+    "vermagic": "6.12.122-android16-6-g145223e478af-kevte89-nezha-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL",
+    "module": "coresight-tpdm.ko",
+    "sha256": "c116f2ff07d429eecf816c0abdfb38e53c4c02d8ccef427c6e77eed93235655c",
+    "size": 72312,
+    "vermagic": "6.12.122-android16-6-g145223e478af-kevte89-nezha-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL",
+    "module": "coresight-trace-noc.ko",
+    "sha256": "ee133af5fc3030a9e997ad2e26406d8090bc651e766c9995655e8e6ee7717353",
+    "size": 25808,
+    "vermagic": "6.12.122-android16-6-g145223e478af-kevte89-nezha-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL",
+    "module": "coresight-uetm.ko",
+    "sha256": "47ed05d719557721104e87d971f133a35b7ff04778df177caeaa44cbc89aff38",
+    "size": 36664,
+    "vermagic": "6.12.122-android16-6-g145223e478af-kevte89-nezha-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL v2",
+    "module": "coresight.ko",
+    "sha256": "1be62c4ac795d23d7e2005c1cf1c77c75f34b3b1e1fa22e5cd2583de3bcb5ea3",
+    "size": 165152,
+    "vermagic": "6.12.122-android16-6-g145223e478af-kevte89-nezha-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL",
+    "module": "cpq.ko",
+    "sha256": "e833499ad854617c16b8c75d1635d62303f3260f41627cfe2bde5b4b08709006",
+    "size": 48432,
+    "vermagic": "6.12.122-android16-6-g145223e478af-kevte89-nezha-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL",
+    "module": "cpu_hotplug.ko",
+    "sha256": "91338958ba84c697da38586a7e2e2a9af9ff4a4176af8211865170ede041ff80",
+    "size": 19416,
+    "vermagic": "6.12.122-android16-6-g145223e478af-kevte89-nezha-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL",
+    "module": "cpu_mpam.ko",
+    "sha256": "e45374e69e206b5fbc4d7b51f255f5905cb6d0b634fc22a7e59455ae41790910",
+    "size": 41704,
+    "vermagic": "6.12.122-android16-6-g145223e478af-kevte89-nezha-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL",
+    "module": "cpu_phys_log_map.ko",
+    "sha256": "464ce128067083b56d54636f688f4921735949bd16468475ad9ee265d2def7b2",
+    "size": 14232,
+    "vermagic": "6.12.122-android16-6-g145223e478af-kevte89-nezha-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL",
+    "module": "cpucp_fast.ko",
+    "sha256": "889ff8673ff657569db781b68114335fa99f5a2ebbab992d87c2aca8690b6a49",
+    "size": 15768,
+    "vermagic": "6.12.122-android16-6-g145223e478af-kevte89-nezha-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL",
+    "module": "cpucp_log.ko",
+    "sha256": "8eb568f464a52dd3fd234daeef8b699fcf2555c8f73eef8a4b9b117fa02b2b8a",
+    "size": 51800,
+    "vermagic": "6.12.122-android16-6-g145223e478af-kevte89-nezha-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL",
+    "module": "cpuss_telemetry.ko",
+    "sha256": "58c3c9a3d525d88481701af7a556018bffb01d67acb15dede205f0ddf1d1c45d",
+    "size": 32120,
+    "vermagic": "6.12.122-android16-6-g145223e478af-kevte89-nezha-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL v2",
+    "module": "cqhci.ko",
+    "sha256": "8dd5af5094ab1c5af28ad4b170ca53f31444e38e4eebd1fc06448293dd74bd70",
+    "size": 45312,
+    "vermagic": "6.12.122-android16-6-g145223e478af-kevte89-nezha-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL",
+    "module": "crm-v2.ko",
+    "sha256": "56a48f7d3fa743b7a89071d4932e8ffdaa91999ec27c2aabc07cd679606dfdc5",
+    "size": 74736,
+    "vermagic": "6.12.122-android16-6-g145223e478af-kevte89-nezha-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL",
+    "module": "cs40l26-core.ko",
+    "sha256": "ff74c0579c385e4abc9b0b38a99061869703475ad7e29cd642153357325028d6",
+    "size": 306864,
+    "vermagic": "6.12.122-android16-6-g145223e478af-kevte89-nezha-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL",
+    "module": "cs40l26-i2c.ko",
+    "sha256": "87797975fa63540512cf407379b3cdc05267dfea45396d8d3fa99f4bb4acd321",
+    "size": 15392,
+    "vermagic": "6.12.122-android16-6-g145223e478af-kevte89-nezha-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL",
+    "module": "dcc_v2.ko",
+    "sha256": "318b87ecfb3a5c8bf268f091eb87dd53c7bc20dfa75d15578109d77b37c4282f",
+    "size": 64864,
+    "vermagic": "6.12.122-android16-6-g145223e478af-kevte89-nezha-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL",
+    "module": "dcvs_fp.ko",
+    "sha256": "b38a4af89d9ca979f181cb87bf9b80fa082d3e6f4303c02c43775fc4154b4d8e",
+    "size": 16648,
+    "vermagic": "6.12.122-android16-6-g145223e478af-kevte89-nezha-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL",
+    "module": "ddr_cdev.ko",
+    "sha256": "17b45ebd3127aa755fd934429990acae196392408cb76100cdfc0d969914abfc",
+    "size": 15096,
+    "vermagic": "6.12.122-android16-6-g145223e478af-kevte89-nezha-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL",
+    "module": "debug-regulator.ko",
+    "sha256": "169302bda1873aa35130043bc7c8182f24821ec4c88c963604030188208da8af",
+    "size": 52584,
+    "vermagic": "6.12.122-android16-6-g145223e478af-kevte89-nezha-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL",
+    "module": "debug_ext.ko",
+    "sha256": "21f6adf098fa659cb94fe2694080bad0a639904f3b7925363615a04afd30229d",
+    "size": 43736,
+    "vermagic": "6.12.122-android16-6-g145223e478af-kevte89-nezha-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL",
+    "module": "debug_symbol.ko",
+    "sha256": "5eb86164a7349bd686425680f9b140dede8272346164c08659a89e7333c03c1f",
+    "size": 16936,
+    "vermagic": "6.12.122-android16-6-g145223e478af-kevte89-nezha-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL",
+    "module": "debugcc-alor.ko",
+    "sha256": "3c46d159d694d33013e0ec3cb91bc5905aed29ac1b036cec3f64d73226c2d1f5",
+    "size": 61712,
+    "vermagic": "6.12.122-android16-6-g145223e478af-kevte89-nezha-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL",
+    "module": "debugcc-canoe.ko",
+    "sha256": "69f85b434a5a3c17ee58b20d0293a9e3ce1a1dbd3a9e4675dee193c05b376bbd",
+    "size": 62072,
+    "vermagic": "6.12.122-android16-6-g145223e478af-kevte89-nezha-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL",
+    "module": "debugcc-chora.ko",
+    "sha256": "1122a818af1c466046a493b81bc4dbdded06708ba8bc9eb6698f5dc726b75e95",
+    "size": 48176,
+    "vermagic": "6.12.122-android16-6-g145223e478af-kevte89-nezha-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL",
+    "module": "debugcc-sm4450.ko",
+    "sha256": "4d96a71a84a71808db4bf44a42f39879b26250958f7712729c2a0a119da5e2ae",
+    "size": 61792,
+    "vermagic": "6.12.122-android16-6-g145223e478af-kevte89-nezha-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL",
+    "module": "deferred-free-helper.ko",
+    "sha256": "1e8f636f6042d3d723c4c05f5bffe443e758e906cd79da3089358a58f91c8e9b",
+    "size": 16784,
+    "vermagic": "6.12.122-android16-6-g145223e478af-kevte89-nezha-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL",
+    "module": "dio_dma_mapper.ko",
+    "sha256": "02ae19c36c57ae4d091dcc8abe46554adabeebf0a8fc9c818cf8a7852d9f907b",
+    "size": 20272,
+    "vermagic": "6.12.122-android16-6-g145223e478af-kevte89-nezha-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL",
+    "module": "dispcc-canoe.ko",
+    "sha256": "8d33862aec90bafb856d1ba763479029dde3c31f5cdf3b3fa06829e48cb2eef3",
+    "size": 90104,
+    "vermagic": "6.12.122-android16-6-g145223e478af-kevte89-nezha-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL",
+    "module": "dispcc-chora.ko",
+    "sha256": "a8a266bef65382be0f723baecf1a7d21ef742df9b23ed022a163b7fadf7e7135",
+    "size": 38112,
+    "vermagic": "6.12.122-android16-6-g145223e478af-kevte89-nezha-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL",
+    "module": "dispcc-sm4450.ko",
+    "sha256": "d4f332557320fd4de67947f82e8a8aac490294929a5fd4c1dd4cfe1bf45b902c",
+    "size": 39376,
+    "vermagic": "6.12.122-android16-6-g145223e478af-kevte89-nezha-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL",
+    "module": "dmesg_dumper.ko",
+    "sha256": "bf51404544fdfd835b8768a11e0d82f99268c6df0f3a6ed749ac1e69b466d341",
+    "size": 41568,
+    "vermagic": "6.12.122-android16-6-g145223e478af-kevte89-nezha-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL and additional rights",
+    "module": "drm_display_helper.ko",
+    "sha256": "9b247c57e653b30d4eb83dfd3061c831b7225e5f70360b964d59fa39ac7032fa",
+    "size": 300784,
+    "vermagic": "6.12.122-android16-6-g145223e478af-kevte89-nezha-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL v2",
+    "module": "dump_binder.ko",
+    "sha256": "f8877d56d51321b3cdecd9abc1ba175c02bfc526212f1ff70b16930ee53ff996",
+    "size": 30592,
+    "vermagic": "6.12.122-android16-6-g145223e478af-kevte89-nezha-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL v2",
+    "module": "dump_display.ko",
+    "sha256": "759064474109e1d4a80718ee3a79301c23428e0983d9d5e7132b49e514b6f115",
+    "size": 17240,
+    "vermagic": "6.12.122-android16-6-g145223e478af-kevte89-nezha-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL",
+    "module": "dwc3-msm.ko",
+    "sha256": "4a86f8944c8dfcf87f9723a4c4e25a223b9ee895801b3ac1a4af97ae4421cac4",
+    "size": 214192,
+    "vermagic": "6.12.122-android16-6-g145223e478af-kevte89-nezha-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL v2",
+    "module": "dynamic_readahead.ko",
+    "sha256": "c7b13ac0ce6b34432083e776a3417ae31db135ec45cf6009601fdb172491f58b",
+    "size": 21216,
+    "vermagic": "6.12.122-android16-6-g145223e478af-kevte89-nezha-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL",
+    "module": "efivarfs.ko",
+    "sha256": "bc773d5807c212c456f63006b8df9402c1e0d547b37b36009f8bec03c2c193c1",
+    "size": 58642,
+    "vermagic": "6.12.122-android16-6-g145223e478af-kevte89-nezha-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL",
+    "module": "eom_driver.ko",
+    "sha256": "34285ed96cb87fba32790c60e4aace9bbe9713b11a09a8a03c62e60e292e29e5",
+    "size": 43376,
+    "vermagic": "6.12.122-android16-6-g145223e478af-kevte89-nezha-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL v2",
+    "module": "et5907mv-regulator.ko",
+    "sha256": "a09bb20ca2fe0deb7de4dc25941579f9a27cdf0f0a56c36cd0a29170fb939ea7",
+    "size": 38344,
+    "vermagic": "6.12.122-android16-6-g145223e478af-kevte89-nezha-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL",
+    "module": "eud.ko",
+    "sha256": "efe5e61e112291abf9ef6786c2893f7825370c9176b8e72a8bf9335a54033be9",
+    "size": 34760,
+    "vermagic": "6.12.122-android16-6-g145223e478af-kevte89-nezha-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL",
+    "module": "evacc-canoe.ko",
+    "sha256": "84a347abf13430eaec43f46559b4f5693258ea983cde001c8b7d1f66de4649e3",
+    "size": 31272,
+    "vermagic": "6.12.122-android16-6-g145223e478af-kevte89-nezha-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL",
+    "module": "exynos-hvm.ko",
+    "sha256": "6b7b4c7542c3fa51b91dfbd12659a1f01628b2f4877aad5fbe317586d2027a08",
+    "size": 100634,
+    "vermagic": "6.12.122-android16-6-g145223e478af-kevte89-nezha-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL",
+    "module": "f_fs_ipc_log.ko",
+    "sha256": "5cf70c14a4365e7a9d891a240b1559ee1c1966a4c35e12e5d7cb3df68be5706f",
+    "size": 75744,
+    "vermagic": "6.12.122-android16-6-g145223e478af-kevte89-nezha-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL v2",
+    "module": "fault_report.ko",
+    "sha256": "735feb454e79705c2a7dffad3c8b1070981b82bb6926e4cc13cfb2a74c39f956",
+    "size": 16944,
+    "vermagic": "6.12.122-android16-6-g145223e478af-kevte89-nezha-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL",
+    "module": "focus_ring_bridge.ko",
+    "sha256": "b101e0f4101a7487d64ac6a9e07093ff208ca372a33c9aa0da066dd64f46ddc8",
+    "size": 15576,
+    "vermagic": "6.12.122-android16-6-g145223e478af-kevte89-nezha-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL v2",
+    "module": "frpc-adsprpc.ko",
+    "sha256": "150b5fdfea772611e185792d72fd3f409eb4566ff72041f591cc614a2b59b2e9",
+    "size": 346440,
+    "vermagic": "6.12.122-android16-6-g145223e478af-kevte89-nezha-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL",
+    "module": "fsa4480_i2c.ko",
+    "sha256": "a5799e871e036fc99b593207eb1845f8b13eb17828e3c73021149da1267b0d19",
+    "size": 20464,
+    "vermagic": "6.12.122-android16-6-g145223e478af-kevte89-nezha-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL",
+    "module": "ftdi_sio.ko",
+    "sha256": "f8b1bdb3cc7242b7f6c70addeae590bbb75d81dbdb5addd00ef0b58f2f3914ba",
+    "size": 167290,
+    "vermagic": "6.12.122-android16-6-g145223e478af-kevte89-nezha-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "Dual BSD/GPL",
+    "module": "ftun.ko",
+    "sha256": "f1bfbd2aaf1d5057ff73be6bd8ec5998dd1657e0df5a22c08c4690f1b459c9b8",
+    "size": 110656,
+    "vermagic": "6.12.122-android16-6-g145223e478af-kevte89-nezha-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL",
+    "module": "gcc-alor.ko",
+    "sha256": "ba7712f279003e35bd87071fda276cf29afdcd034ce548576551d6bd3ab95684",
+    "size": 132928,
+    "vermagic": "6.12.122-android16-6-g145223e478af-kevte89-nezha-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL",
+    "module": "gcc-canoe.ko",
+    "sha256": "0a65c821834913ae4819452303925865b92e8a6410229337b7127f98b53268cf",
+    "size": 134792,
+    "vermagic": "6.12.122-android16-6-g145223e478af-kevte89-nezha-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL",
+    "module": "gcc-chora.ko",
+    "sha256": "53b82ab2ffebfde0d012965d437ef499e9ce457ee52079da63f3c7fc7e76dc99",
+    "size": 116960,
+    "vermagic": "6.12.122-android16-6-g145223e478af-kevte89-nezha-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL",
+    "module": "gcc-sm4450.ko",
+    "sha256": "88895a434c1316ab3abf10685d00329aaed379119e1811f7b5702c5f8b606435",
+    "size": 111800,
+    "vermagic": "6.12.122-android16-6-g145223e478af-kevte89-nezha-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL",
+    "module": "gdsc-regulator.ko",
+    "sha256": "3eeb79a29089f4f53897f8db9eac49c1b58440a1b29c26d07e01956cab70d660",
+    "size": 49264,
+    "vermagic": "6.12.122-android16-6-g145223e478af-kevte89-nezha-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL",
+    "module": "gh_arm_drv.ko",
+    "sha256": "176657126240c01016bd18673879467aa857e206cd5694b4399ce740a3fa30fe",
+    "size": 16616,
+    "vermagic": "6.12.122-android16-6-g145223e478af-kevte89-nezha-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL",
+    "module": "gh_ctrl.ko",
+    "sha256": "356063924d43a9b88f9a915a17bcc2939f62e0e79e0114e3ff4e019fb4ff95cd",
+    "size": 26032,
+    "vermagic": "6.12.122-android16-6-g145223e478af-kevte89-nezha-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL",
+    "module": "gh_dbl.ko",
+    "sha256": "3a76a00393e5e1b13ba8a410d8e3d23e0eabc53e3f4e950cf508fab17a1067df",
+    "size": 28976,
+    "vermagic": "6.12.122-android16-6-g145223e478af-kevte89-nezha-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL",
+    "module": "gh_irq_lend.ko",
+    "sha256": "c8343cec9d60750d751f35da680bda3aaf1736f7ee18a96e3335c02b91d79753",
+    "size": 28440,
+    "vermagic": "6.12.122-android16-6-g145223e478af-kevte89-nezha-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL",
+    "module": "gh_mem_notifier.ko",
+    "sha256": "584be728b7224fd03d7856e085022d4c9f3ec42ec1d4055caf1bf4de6bab8e51",
+    "size": 14816,
+    "vermagic": "6.12.122-android16-6-g145223e478af-kevte89-nezha-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL",
+    "module": "gh_msgq.ko",
+    "sha256": "e25b6f2057c366a11dff30e4f4416fd12e037152fde3d3ebcb15614873f6549d",
+    "size": 30760,
+    "vermagic": "6.12.122-android16-6-g145223e478af-kevte89-nezha-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL",
+    "module": "gh_panic_notifier.ko",
+    "sha256": "4dbdd5deb57a2d891190e8bc44d0ebf055b50b8add018e53f2ff9aba0de7b60a",
+    "size": 35688,
+    "vermagic": "6.12.122-android16-6-g145223e478af-kevte89-nezha-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL",
+    "module": "gh_rm_booster.ko",
+    "sha256": "747de992094c672dc3e013d95928c16b1271843334e35cad13f12f9dc1e06056",
+    "size": 22360,
+    "vermagic": "6.12.122-android16-6-g145223e478af-kevte89-nezha-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL",
+    "module": "gh_rm_drv.ko",
+    "sha256": "e2dffd584542588b53e72140a41e0bc8e46172247c938e9aa8bd74e1d94404be",
+    "size": 187984,
+    "vermagic": "6.12.122-android16-6-g145223e478af-kevte89-nezha-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL",
+    "module": "gh_rm_heap_manager.ko",
+    "sha256": "19e8a451b42cc85ec6008ca3c70cf742be7edf9db1461c837a9114b56dd1833f",
+    "size": 29360,
+    "vermagic": "6.12.122-android16-6-g145223e478af-kevte89-nezha-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL",
+    "module": "gh_tlmm_vm_mem_access.ko",
+    "sha256": "60bd6a782f3d6f80285d83ecd5d29aeaa3c1832b4d90a2765a09566ce766fd09",
+    "size": 29096,
+    "vermagic": "6.12.122-android16-6-g145223e478af-kevte89-nezha-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL",
+    "module": "gh_vcpu_mgr.ko",
+    "sha256": "c63f44e5d1a60f78701006e14d92c3df678d50f2fa9997c2cb81257ecbea9be4",
+    "size": 43368,
+    "vermagic": "6.12.122-android16-6-g145223e478af-kevte89-nezha-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL",
+    "module": "gic_intr_routing.ko",
+    "sha256": "4c4b9316cf553b626512d32ec36825055733e857aa351f9d3f80d6920bb6cb23",
+    "size": 44328,
+    "vermagic": "6.12.122-android16-6-g145223e478af-kevte89-nezha-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL",
+    "module": "glink_pkt.ko",
+    "sha256": "1cd1be2dec003392a253a9bd7f1a966b8126ac98b32b2eda5bb21770d2ae4e4b",
+    "size": 78144,
+    "vermagic": "6.12.122-android16-6-g145223e478af-kevte89-nezha-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL",
+    "module": "glink_probe.ko",
+    "sha256": "e497af9f228d908b107f2207f9c0e9d9a2a3786b0f510a2339e014c5b251faf1",
+    "size": 20528,
+    "vermagic": "6.12.122-android16-6-g145223e478af-kevte89-nezha-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL v2",
+    "module": "gnss.ko",
+    "sha256": "8526b267ee11b845b7ead89dcee3df31026fa1a984181d925bc289db75ec42ca",
+    "size": 33874,
+    "vermagic": "6.12.122-android16-6-g145223e478af-kevte89-nezha-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL",
+    "module": "governor_gpubw_mon.ko",
+    "sha256": "669eca02fbc2961917d6bbcbacf8e342993e61ae7d0e18b562d6eedebaff49b5",
+    "size": 17168,
+    "vermagic": "6.12.122-android16-6-g145223e478af-kevte89-nezha-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL",
+    "module": "governor_msm_adreno_ro.ko",
+    "sha256": "d8a30f40ea7cb8fe1200addb79c5fbb77844ec29c03b8ccb80aafd28dd42df18",
+    "size": 12088,
+    "vermagic": "6.12.122-android16-6-g145223e478af-kevte89-nezha-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL",
+    "module": "governor_msm_adreno_tz.ko",
+    "sha256": "a614c9a0cdf26b08439af83befa6bfdd16338e247b037a4dd98cc9c7c7664d3d",
+    "size": 27848,
+    "vermagic": "6.12.122-android16-6-g145223e478af-kevte89-nezha-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL v2",
+    "module": "gpi.ko",
+    "sha256": "dd0479408aa03a5cda805c61339f911b8225a13395228ca525e2beeda6ba0321",
+    "size": 50736,
+    "vermagic": "6.12.122-android16-6-g145223e478af-kevte89-nezha-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL v2",
+    "module": "gpio-mi-t1.ko",
+    "sha256": "c0e97a922bfd17692fc311b190302844102954ec284f30cecd39f6243b210b95",
+    "size": 67984,
+    "vermagic": "6.12.122-android16-6-g145223e478af-kevte89-nezha-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL",
+    "module": "gpio-tiantong-dxs702.ko",
+    "sha256": "236d98d2bfe4008c7e861ca3c55deef849dc28f157c7bbac5f2814d25b2c29b2",
+    "size": 85032,
+    "vermagic": "6.12.122-android16-6-g145223e478af-kevte89-nezha-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL v2",
+    "module": "gpr_dlkm.ko",
+    "sha256": "a61578491abf8197e7e92410a7993f182574524565d91f452a48d6d0c2a046f1",
+    "size": 40960,
+    "vermagic": "6.12.122-android16-6-g145223e478af-kevte89-nezha-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL",
+    "module": "gpu_freq_stats.ko",
+    "sha256": "cef659aef490889b2e61e8846b0b9026f31f8787d9ae47274385a26be1556600",
+    "size": 15656,
+    "vermagic": "6.12.122-android16-6-g145223e478af-kevte89-nezha-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL",
+    "module": "gpu_stats.ko",
+    "sha256": "594d221fa0f49d2bf2cc40689d80e4c7cf41e0dec495384913c7848c11d61146",
+    "size": 15264,
+    "vermagic": "6.12.122-android16-6-g145223e478af-kevte89-nezha-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL",
+    "module": "gpucc-canoe.ko",
+    "sha256": "520e9b977063fb2fca4c8979a254c7ff59f2a8d5f8092872873f15493931a772",
+    "size": 41792,
+    "vermagic": "6.12.122-android16-6-g145223e478af-kevte89-nezha-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL",
+    "module": "gpucc-chora.ko",
+    "sha256": "b70428404e58c0e68b4c21e9850af539bba87e0143faba71ebfc53a43cb3bcf7",
+    "size": 36672,
+    "vermagic": "6.12.122-android16-6-g145223e478af-kevte89-nezha-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL",
+    "module": "gpucc-sm4450.ko",
+    "sha256": "02715b1c71ce70b47e418dd8400153e71f7b66eadc2aa8135075adac2045d207",
+    "size": 39728,
+    "vermagic": "6.12.122-android16-6-g145223e478af-kevte89-nezha-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL v2",
+    "module": "gsim.ko",
+    "sha256": "0fbb0d7d934910eaaf701aa9475a1f06dec8faee999f90f78e7ba8aff94fcae8",
+    "size": 532160,
+    "vermagic": "6.12.122-android16-6-g145223e478af-kevte89-nezha-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL",
+    "module": "gunyah_trace.ko",
+    "sha256": "ea8efce2b0a8e650eb047c97392722caba1d5fe7c3d1e23be4330327575eab2f",
+    "size": 38184,
+    "vermagic": "6.12.122-android16-6-g145223e478af-kevte89-nezha-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL",
+    "module": "gzvm.ko",
+    "sha256": "e0f7c6da2e98839663f6cd76f56923f2e5cae28f09c77a94057d11fb096a3e86",
+    "size": 138354,
+    "vermagic": "6.12.122-android16-6-g145223e478af-kevte89-nezha-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL",
+    "module": "hangdetect.ko",
+    "sha256": "ebd9901a5dc763c81d41344b3729515168484c63ac3495c824d51cab861d5d7a",
+    "size": 66616,
+    "vermagic": "6.12.69-android16-6-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL",
+    "module": "hardwareinfo.ko",
+    "sha256": "29adf557a621ebb17cc469081aaf55a0438623de971dd3eb6439979552c26ed2",
+    "size": 18000,
+    "vermagic": "6.12.122-android16-6-g145223e478af-kevte89-nezha-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL",
+    "module": "hci_uart.ko",
+    "sha256": "2b3b5967bb2ba3d3aa4a7aee7add7d04c606023001faf71e2a35ee628a36cc77",
+    "size": 198034,
+    "vermagic": "6.12.122-android16-6-g145223e478af-kevte89-nezha-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL v2",
+    "module": "hdcp_qseecom_dlkm.ko",
+    "sha256": "506f15246481230d057ffdf6698326669bb4cf8b8b3809ec8dfdc562dd07dd6d",
+    "size": 94320,
+    "vermagic": "6.12.122-android16-6-g145223e478af-kevte89-nezha-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL v2",
+    "module": "hdmi_dlkm.ko",
+    "sha256": "9a6c92b745646053720edc949b14b524761574b96703704f4f5bd37470f6b8cb",
+    "size": 45240,
+    "vermagic": "6.12.122-android16-6-g145223e478af-kevte89-nezha-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL",
+    "module": "heap_mem_ext_v01.ko",
+    "sha256": "8b6ecc345a7194a72ae56e90a2217dbbfa53d69d9ba69be24f7179f8d4a69997",
+    "size": 13584,
+    "vermagic": "6.12.122-android16-6-g145223e478af-kevte89-nezha-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL",
+    "module": "hidp.ko",
+    "sha256": "146335605c58216f5e66c230b595030b0f786d4c49f17aabf363f37c1e93b428",
+    "size": 100130,
+    "vermagic": "6.12.122-android16-6-g145223e478af-kevte89-nezha-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL v2",
+    "module": "hl7603-regulator.ko",
+    "sha256": "53cb6910abb09b4686f48fb9c4f87a12f83fa84d989b0570b6eb6c528b31dd51",
+    "size": 37728,
+    "vermagic": "6.12.122-android16-6-g145223e478af-kevte89-nezha-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL v2",
+    "module": "hl7603.ko",
+    "sha256": "b21c6b85c03eb1745d140733348b43491b3199ce6bfd3460eb5e6765442b8de7",
+    "size": 24768,
+    "vermagic": "6.12.122-android16-6-g145223e478af-kevte89-nezha-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL",
+    "module": "hung_task_enh.ko",
+    "sha256": "6827f1db6268b1c53cd973063bdb3b18d7d0a5b6b70f6d71b5e273b83e153d3f",
+    "size": 18528,
+    "vermagic": "6.12.122-android16-6-g145223e478af-kevte89-nezha-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL",
+    "module": "hvc_gunyah.ko",
+    "sha256": "5283913c2108bed2fa586ea56747fc5909d3247fbd3fc99008bbb151251a3419",
+    "size": 21016,
+    "vermagic": "6.12.122-android16-6-g145223e478af-kevte89-nezha-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL v2",
+    "module": "hwid.ko",
+    "sha256": "0d222a176d6c1c9ae491597e6ffd417f6b4ed16c45e49d0f74b64d67953c3520",
+    "size": 23376,
+    "vermagic": "6.12.122-android16-6-g145223e478af-kevte89-nezha-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL",
+    "module": "hwmon.ko",
+    "sha256": "0a86c9100ea8c3c949b6f861aa631634bdb22c6cdf2e29953987dfe843ca45fa",
+    "size": 66304,
+    "vermagic": "6.12.122-android16-6-g145223e478af-kevte89-nezha-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL v2",
+    "module": "hypsys_netlink.ko",
+    "sha256": "db81f9022518fc7866720284c143d9be2d62ff937824567a7ae5f023aae9e780",
+    "size": 25400,
+    "vermagic": "6.12.122-android16-6-g145223e478af-kevte89-nezha-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL",
+    "module": "i2c-msm-geni.ko",
+    "sha256": "c5eeb54b1c44337aaca64431947dd14680a57a8ef676686cf4dc5057d0510b5f",
+    "size": 138504,
+    "vermagic": "6.12.122-android16-6-g145223e478af-kevte89-nezha-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL v2",
+    "module": "i2c-qcom-geni.ko",
+    "sha256": "3e51be21b69a62054c588213d1800da60b778e6b4fc3b7da9c488ac7888e1294",
+    "size": 39144,
+    "vermagic": "6.12.122-android16-6-g145223e478af-kevte89-nezha-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL",
+    "module": "i3c-master-msm-geni.ko",
+    "sha256": "a85fd34cd3da3556bad1cd690b9aa06bce88198785ea2b8479a77fcf442ce90a",
+    "size": 180904,
+    "vermagic": "6.12.122-android16-6-g145223e478af-kevte89-nezha-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL v2",
+    "module": "icc-bcm-voter.ko",
+    "sha256": "8663c1b25447f9207d80d7f291feeae98bedf0fbeb38cff03f2384a9624c8bdb",
+    "size": 31352,
+    "vermagic": "6.12.122-android16-6-g145223e478af-kevte89-nezha-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL",
+    "module": "icc-clk.ko",
+    "sha256": "eb49ebe9290f17dae287c71001aa9190e420bd204b54a809c57a3b6798ea47ee",
+    "size": 15680,
+    "vermagic": "6.12.122-android16-6-g145223e478af-kevte89-nezha-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL",
+    "module": "icc-debug.ko",
+    "sha256": "4208d4c81ea472c23f8c87f8a62d1055dfb1b4348a1afc42e417d5907839d49e",
+    "size": 20320,
+    "vermagic": "6.12.122-android16-6-g145223e478af-kevte89-nezha-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL v2",
+    "module": "icc-rpmh.ko",
+    "sha256": "db273ca96a0933b5e021471728ac49d66985295840eaff1166b086bfc486417c",
+    "size": 28040,
+    "vermagic": "6.12.122-android16-6-g145223e478af-kevte89-nezha-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL v2",
+    "module": "icnss2.ko",
+    "sha256": "235b2a1181f09188568d6ab46e7e14a1478ecd9fb7b40e54dff3bfb3e0cbef58",
+    "size": 561592,
+    "vermagic": "6.12.122-android16-6-g145223e478af-kevte89-nezha-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL v2",
+    "module": "ieee802154.ko",
+    "sha256": "41ecd821a7b3f5b20d7dce0944a5c1b9cb702253587be800d25a7e5adab2d744",
+    "size": 295506,
+    "vermagic": "6.12.122-android16-6-g145223e478af-kevte89-nezha-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL",
+    "module": "ieee802154_6lowpan.ko",
+    "sha256": "5662f553aa9da694aab98d3a15e8eb2a8682f0884f2bd6072629f45d549bb795",
+    "size": 49402,
+    "vermagic": "6.12.122-android16-6-g145223e478af-kevte89-nezha-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL",
+    "module": "ieee802154_socket.ko",
+    "sha256": "bd56df10a48d149ce18931c928a33d71d9a9bdb88497b7b36ba8ce9d6d601af0",
+    "size": 57154,
+    "vermagic": "6.12.122-android16-6-g145223e478af-kevte89-nezha-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL v2",
+    "module": "io_monitor.ko",
+    "sha256": "ac2e401320d5a6e6a3cd8810b87e255144d08e43bf3fa90d719f4b4d6a5b0b04",
+    "size": 120896,
+    "vermagic": "6.12.122-android16-6-g145223e478af-kevte89-nezha-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL",
+    "module": "iommu-logger.ko",
+    "sha256": "43306d11075eeeeff6a78625d5c8d35561d859cc4f9644d42491e59bd76c459c",
+    "size": 14952,
+    "vermagic": "6.12.122-android16-6-g145223e478af-kevte89-nezha-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL v2",
+    "module": "iorap2.ko",
+    "sha256": "06feeeb52b08ea7b97f0b0d0d39e20359887037c4b83326c0d187c6d54485174",
+    "size": 154248,
+    "vermagic": "6.12.122-android16-6-g145223e478af-kevte89-nezha-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL",
+    "module": "ipam.ko",
+    "sha256": "5c3f05afba43961dfbe12845734d39d051c8475144e7afeb57141b763811b2bd",
+    "size": 6388576,
+    "vermagic": "6.12.122-android16-6-g145223e478af-kevte89-nezha-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL v2",
+    "module": "ipanetm.ko",
+    "sha256": "1bac62d5ec54eeb5608e8cc0120b36524c5e7ee934e7bb0a516d8e77b4edbb6d",
+    "size": 15096,
+    "vermagic": "6.12.122-android16-6-g145223e478af-kevte89-nezha-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL v2",
+    "module": "ipclite.ko",
+    "sha256": "ee7f601b95f2857477cc1906dceba35f4820a9fe5b4bc720840182ecd20d3034",
+    "size": 160696,
+    "vermagic": "6.12.122-android16-6-g145223e478af-kevte89-nezha-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL v2",
+    "module": "ipclite_test.ko",
+    "sha256": "36ae356dca1ed13c170f5ac5d37e03f113d718f3f9bb4fc489bdc64cb85b1d3e",
+    "size": 83048,
+    "vermagic": "6.12.122-android16-6-g145223e478af-kevte89-nezha-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL v2",
+    "module": "ir-spi.ko",
+    "sha256": "1b100b4578bcb077f7b758104c5cd09e8811a7113153ab0a264f1e8db8218adf",
+    "size": 26888,
+    "vermagic": "6.12.122-android16-6-g145223e478af-kevte89-nezha-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL v2",
+    "module": "jtag-io.ko",
+    "sha256": "c9bd68da5198cf1e060370fac5c0f14971336bea8d6c0cfcb6d8c494d8aaa826",
+    "size": 29648,
+    "vermagic": "6.12.122-android16-6-g145223e478af-kevte89-nezha-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL v2",
+    "module": "kheaders.ko",
+    "sha256": "4c6aaed7872f9580e66bf4889643f4f0aeccd9e2fcfbebd87bd484d13075d95c",
+    "size": 4364602,
+    "vermagic": "6.12.122-android16-6-g145223e478af-kevte89-nezha-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL",
+    "module": "kryo_arm64_edac.ko",
+    "sha256": "fdb81685fc6c1304839fb4871628407c60a76ba7a090b0393f5b4a2ae704e412",
+    "size": 29168,
+    "vermagic": "6.12.122-android16-6-g145223e478af-kevte89-nezha-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL",
+    "module": "l2tp_core.ko",
+    "sha256": "ce5628c55563a7c7b067ca41b75484a13593d21f6a72373d1120257df0159e30",
+    "size": 120242,
+    "vermagic": "6.12.122-android16-6-g145223e478af-kevte89-nezha-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL",
+    "module": "l2tp_ppp.ko",
+    "sha256": "0167aae03c08a41fc6e5397324c6e8b9fe6ce2e31f6e481c8402e408a5ddb766",
+    "size": 64730,
+    "vermagic": "6.12.122-android16-6-g145223e478af-kevte89-nezha-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL",
+    "module": "leds-qcom-flash.ko",
+    "sha256": "a88e8336b0a207a73aab4a548b0e042a881545e3ecf29b4776af38cafb06b6c6",
+    "size": 30016,
+    "vermagic": "6.12.122-android16-6-g145223e478af-kevte89-nezha-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL v2",
+    "module": "leds-qcom-lpg.ko",
+    "sha256": "b14dde0316e8ab64d818dc694c4f7546f90036e2c478f1579b8288c5851663d3",
+    "size": 46656,
+    "vermagic": "6.12.122-android16-6-g145223e478af-kevte89-nezha-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL",
+    "module": "leds-qpnp-vibrator-ldo.ko",
+    "sha256": "f63e129042a46884c0d975b476caa0f76ba0e7b813d0877ba208a1e335c8d125",
+    "size": 26000,
+    "vermagic": "6.12.122-android16-6-g145223e478af-kevte89-nezha-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL v2",
+    "module": "ledtrig-pattern.ko",
+    "sha256": "a5b1d5a1556e2f278df4dbad38ac3ebf3552f42e555099a624a8ea433cec2ae5",
+    "size": 25408,
+    "vermagic": "6.12.122-android16-6-g145223e478af-kevte89-nezha-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL",
+    "module": "libarc4.ko",
+    "sha256": "7676d48af821fe125729acc04adef7ac8839815b15e2ac2aa57bd4b9b8bdce5d",
+    "size": 13058,
+    "vermagic": "6.12.122-android16-6-g145223e478af-kevte89-nezha-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL v2",
+    "module": "llcc-qcom.ko",
+    "sha256": "275e4f4a46efd6c78c611c95dded91e5e573a59c1537286b71fe4f7fafd8c993",
+    "size": 68448,
+    "vermagic": "6.12.122-android16-6-g145223e478af-kevte89-nezha-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL",
+    "module": "llcc_heuristics.ko",
+    "sha256": "65b949d7f38bb4c91b9286478836a8f4ac5f442b199d59c05e598b8f67cd11f8",
+    "size": 17016,
+    "vermagic": "6.12.122-android16-6-g145223e478af-kevte89-nezha-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL",
+    "module": "lmh_stats.ko",
+    "sha256": "7c427c2b05c30fd086b86bfcd331a386ed701808c3883d308bfe0a27d206616d",
+    "size": 27976,
+    "vermagic": "6.12.122-android16-6-g145223e478af-kevte89-nezha-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL",
+    "module": "lpass_bt_swr_dlkm.ko",
+    "sha256": "c4ee953c5959f5443a019952ebdc183f3432adcc603e382654b1472cc26bf521",
+    "size": 33480,
+    "vermagic": "6.12.122-android16-6-g145223e478af-kevte89-nezha-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL v2",
+    "module": "lpass_cdc_dlkm.ko",
+    "sha256": "32215e49eb9acbdd482103955d5a85e5f155b7285483b54749dddcabd729cf55",
+    "size": 129224,
+    "vermagic": "6.12.122-android16-6-g145223e478af-kevte89-nezha-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL v2",
+    "module": "lpass_cdc_rx_macro_dlkm.ko",
+    "sha256": "232cfe6cc57b96e298ba7942c4c916f8654eb8464a4ba175dc3f9af5a3a1fba8",
+    "size": 219536,
+    "vermagic": "6.12.122-android16-6-g145223e478af-kevte89-nezha-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL v2",
+    "module": "lpass_cdc_tx_macro_dlkm.ko",
+    "sha256": "3f7857dc8a5c621d5cc71fe85f0dc2beeb7db67b9f516c90260dbea53aa04305",
+    "size": 140992,
+    "vermagic": "6.12.122-android16-6-g145223e478af-kevte89-nezha-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL v2",
+    "module": "lpass_cdc_va_macro_dlkm.ko",
+    "sha256": "cceb19c82b9f3bd10d7b4adb23501553e6e9d797ba184b23e55ef1aaf15132f1",
+    "size": 131232,
+    "vermagic": "6.12.122-android16-6-g145223e478af-kevte89-nezha-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL v2",
+    "module": "lpass_cdc_wsa2_macro_dlkm.ko",
+    "sha256": "9f22c1113fbeb46d7c4d0bee110eb608bc3044cee703e316c87eb3074945d62f",
+    "size": 213128,
+    "vermagic": "6.12.122-android16-6-g145223e478af-kevte89-nezha-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL v2",
+    "module": "lpass_cdc_wsa_macro_dlkm.ko",
+    "sha256": "daf4060672479fa58376d080f5aa9b81a2c583a0101f88a1423daefbd4c011e6",
+    "size": 210800,
+    "vermagic": "6.12.122-android16-6-g145223e478af-kevte89-nezha-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL",
+    "module": "lt9611uxc.ko",
+    "sha256": "2147ae11cf4dd594ee057316e7e976c419a1ca186b2c42d497800d5ff0708f07",
+    "size": 80592,
+    "vermagic": "6.12.122-android16-6-g145223e478af-kevte89-nezha-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL",
+    "module": "mac80211.ko",
+    "sha256": "9320936b0f20df074fa3561c71aabfb09a389070418d5be4fdd0fb2bfcce9300",
+    "size": 1713824,
+    "vermagic": "6.12.122-android16-6-g145223e478af-kevte89-nezha-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL v2",
+    "module": "mac802154.ko",
+    "sha256": "79bd182b2daed791bf212cdcd36a1d219622cdf62a92ebafaf3ce682bb33edcf",
+    "size": 285634,
+    "vermagic": "6.12.122-android16-6-g145223e478af-kevte89-nezha-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL v2",
+    "module": "machine_dlkm.ko",
+    "sha256": "420b1c743d43b2551b17ee817ad390dbb0736afda9ba65ae410b4858dca632a4",
+    "size": 189936,
+    "vermagic": "6.12.122-android16-6-g145223e478af-kevte89-nezha-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL v2",
+    "module": "macsec.ko",
+    "sha256": "0d1c75f3a76daff4a624ca88855b74f759cb32cc295f802e4b0ad7daf5aecc20",
+    "size": 128666,
+    "vermagic": "6.12.122-android16-6-g145223e478af-kevte89-nezha-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL v2",
+    "module": "matt.ko",
+    "sha256": "1d6cc3b71a76c3601130556c4357825a28d430f55eeab833e510e021d6ea6596",
+    "size": 282664,
+    "vermagic": "6.12.69-android16-6-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL v2",
+    "module": "mbhc_dlkm.ko",
+    "sha256": "e888d20cae0a4e688a8c9812afab092a887c64b1d8ad8e3b58460cb0850846de",
+    "size": 85288,
+    "vermagic": "6.12.122-android16-6-g145223e478af-kevte89-nezha-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL v2",
+    "module": "mca_adsp_glink.ko",
+    "sha256": "57bf69a85d754a12415886eab363499721311238bd78eb93847712e12b225f06",
+    "size": 25136,
+    "vermagic": "6.12.69-android16-6-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL v2",
+    "module": "mca_basic_wireless.ko",
+    "sha256": "b2e11f3e956716ee5252c0418001e17f3cabf73ca6707e5867d474ff31c7adeb",
+    "size": 176360,
+    "vermagic": "6.12.69-android16-6-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL v2",
+    "module": "mca_bmd.ko",
+    "sha256": "e0be2a60a34548d07374fa1294e7a0edcc9104b2d7159e3ccffdc0f961305245",
+    "size": 31216,
+    "vermagic": "6.12.69-android16-6-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL v2",
+    "module": "mca_buckchg_jeita.ko",
+    "sha256": "25fe746edbc37971b23debacb15eb9691590694d3ee2f92d87956b18372db609",
+    "size": 49048,
+    "vermagic": "6.12.69-android16-6-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL v2",
+    "module": "mca_business_battery_comp.ko",
+    "sha256": "4f575c6d0b0aac49e57056feb3f5ed8dc32e0bbbe95d4fd5a904036de909c444",
+    "size": 30352,
+    "vermagic": "6.12.122-android16-6-g145223e478af-kevte89-nezha-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL v2",
+    "module": "mca_business_charger_comp.ko",
+    "sha256": "69c785f8691fe5258bbf6ca34aefce388c9e8a09af9e4f2f410b5e93c7bb69c0",
+    "size": 97088,
+    "vermagic": "6.12.69-android16-6-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL v2",
+    "module": "mca_business_misc_comp.ko",
+    "sha256": "73426d1c75de90ae3eea08bd17447f9fb3842dfd656eb70dd0ba1203d7b4402b",
+    "size": 16320,
+    "vermagic": "6.12.122-android16-6-g145223e478af-kevte89-nezha-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL v2",
+    "module": "mca_charge_interface.ko",
+    "sha256": "2d36c982b1841641c3910ec71bed28cc8ad42af0ed4e8395d6ec2811d04916ed",
+    "size": 24448,
+    "vermagic": "6.12.122-android16-6-g145223e478af-kevte89-nezha-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL v2",
+    "module": "mca_charge_mievent.ko",
+    "sha256": "8ea8286d21724183e9af636a9bf300e4efed84a7fb6249d8a2e12b9c8f1b9c90",
+    "size": 53128,
+    "vermagic": "6.12.122-android16-6-g145223e478af-kevte89-nezha-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL v2",
+    "module": "mca_charger_thermal.ko",
+    "sha256": "582f3e5cd24f7b579e44ebec14c4d472fd666109d91cace0e228037559dfc460",
+    "size": 60848,
+    "vermagic": "6.12.69-android16-6-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL v2",
+    "module": "mca_connector_antiburn.ko",
+    "sha256": "bdb6a4068ad5a61241f385c308a558b509ec281776838296448ca52d69401f91",
+    "size": 52008,
+    "vermagic": "6.12.69-android16-6-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL v2",
+    "module": "mca_event.ko",
+    "sha256": "62a9a1f509d046c094b1369fb091b6863104787fa061185c89ff3f53d375b723",
+    "size": 23232,
+    "vermagic": "6.12.69-android16-6-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL v2",
+    "module": "mca_hwid.ko",
+    "sha256": "721be8ed378bad8f5f2240b8e6df7c839c57b8b875b886186fd42375b5ff7669",
+    "size": 14640,
+    "vermagic": "6.12.122-android16-6-g145223e478af-kevte89-nezha-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL v2",
+    "module": "mca_ibat_ocp_monitor.ko",
+    "sha256": "18c0dddc301ec8f08d9641969ba2073ebcc5a76dc446165ac620c8c1f91558b8",
+    "size": 20424,
+    "vermagic": "6.12.122-android16-6-g145223e478af-kevte89-nezha-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL v2",
+    "module": "mca_log.ko",
+    "sha256": "e8859988d90ece6c103ae0bf5e07ffab3021b92b32df2da93fd3ef2f0616ca27",
+    "size": 33640,
+    "vermagic": "6.12.122-android16-6-g145223e478af-kevte89-nezha-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL v2",
+    "module": "mca_lpd_detect.ko",
+    "sha256": "cb1ed070fc186b2195577732ffbe4cd14a5517067195d64e4e337380230db894",
+    "size": 20008,
+    "vermagic": "6.12.122-android16-6-g145223e478af-kevte89-nezha-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL v2",
+    "module": "mca_parse_dts.ko",
+    "sha256": "cdc29410f9e40119f652319d6d8bbb44d79082f42d15071fd485484c23662465",
+    "size": 26160,
+    "vermagic": "6.12.69-android16-6-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL v2",
+    "module": "mca_path_control.ko",
+    "sha256": "848a9c41b053239608bef7fe0efe5dc845ef3c843cb128c56576db6567258109",
+    "size": 40224,
+    "vermagic": "6.12.69-android16-6-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL v2",
+    "module": "mca_pd_auth.ko",
+    "sha256": "c1aedcf164250c264c605074540e9e8ba2d90b8616999d5ae4c6a1414b7643f4",
+    "size": 26424,
+    "vermagic": "6.12.69-android16-6-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL v2",
+    "module": "mca_platform_base.ko",
+    "sha256": "aa12a42e7767036b53a3d0d351938aa62e0677d91e5f305a2e134c89da5b716d",
+    "size": 15536,
+    "vermagic": "6.12.122-android16-6-g145223e478af-kevte89-nezha-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL v2",
+    "module": "mca_platform_bc12_class.ko",
+    "sha256": "a5bfcff5455038aa34f542642ea7fdd46066f824f239ee08c879553e76837255",
+    "size": 15568,
+    "vermagic": "6.12.69-android16-6-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL v2",
+    "module": "mca_platform_buckchg_class.ko",
+    "sha256": "e45b46cab4f0b549b4f02c146ccff2ff66af4de614673e806899fefc23ba527d",
+    "size": 95472,
+    "vermagic": "6.12.69-android16-6-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL v2",
+    "module": "mca_platform_cp_class.ko",
+    "sha256": "3fb4c18a04de7733159a86ea8ea7e4116629e3538f7de3461eba1ea0d1258685",
+    "size": 69584,
+    "vermagic": "6.12.69-android16-6-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL v2",
+    "module": "mca_platform_fg_ic_ops.ko",
+    "sha256": "9f75b3ab55efbe11ab177f6e0f9b97d913fca45188fea5d3fbc97879a6d0fb98",
+    "size": 66032,
+    "vermagic": "6.12.69-android16-6-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL v2",
+    "module": "mca_platform_loadsw_class.ko",
+    "sha256": "8c1ccf2b866699b1ad2cc4192f37d9c2a629017ca499b3df7bd370bb74f1e920",
+    "size": 27776,
+    "vermagic": "6.12.122-android16-6-g145223e478af-kevte89-nezha-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL v2",
+    "module": "mca_platform_wireless_class.ko",
+    "sha256": "3c782e175c82474ffd8db857f1168d1ade62eb9c327d1cd2af82512d6352aa82",
+    "size": 96632,
+    "vermagic": "6.12.69-android16-6-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL v2",
+    "module": "mca_protocol_class.ko",
+    "sha256": "23f61d69b058d970afb701a0b49806af1c77a00308c057ac3c297ef3f74aade0",
+    "size": 20496,
+    "vermagic": "6.12.69-android16-6-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL v2",
+    "module": "mca_protocol_pd_class.ko",
+    "sha256": "9ea0e8b30684ffa77aca56bd884a000c92bd2ffd8cf6abe90c000adc39493d27",
+    "size": 78184,
+    "vermagic": "6.12.69-android16-6-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL v2",
+    "module": "mca_protocol_qc_class.ko",
+    "sha256": "7ab3bd40309abfb1ae019976697f4a528632dc65567c5824dcd612ad498642da",
+    "size": 16952,
+    "vermagic": "6.12.69-android16-6-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL v2",
+    "module": "mca_qcom_panel.ko",
+    "sha256": "9c087b5339b3447946525a934e99273a8b46a8a3e4132b8146af3bb15eb58029",
+    "size": 19864,
+    "vermagic": "6.12.122-android16-6-g145223e478af-kevte89-nezha-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL v2",
+    "module": "mca_qcom_smem.ko",
+    "sha256": "6795462eac7c8f72867078032f8677afeae4551978448483f5b3229f3ac21e19",
+    "size": 13864,
+    "vermagic": "6.12.122-android16-6-g145223e478af-kevte89-nezha-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL v2",
+    "module": "mca_qcom_subpmic_proxy.ko",
+    "sha256": "e841347157f247d743fe43b011f3e9cb99290da2120abb8787613ee3fee37a5b",
+    "size": 72640,
+    "vermagic": "6.12.69-android16-6-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL v2",
+    "module": "mca_qcom_sysfs.ko",
+    "sha256": "03b48585b1477a3f464064a0976e54b0fc7936b3f22c17d2700d9927e81f29af",
+    "size": 43912,
+    "vermagic": "6.12.122-android16-6-g145223e478af-kevte89-nezha-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL v2",
+    "module": "mca_quick_wireless.ko",
+    "sha256": "1affaaa1b5ddf48d5aa6afe83f8b737270d6d114d59e39a4b55efecbc85091d7",
+    "size": 118448,
+    "vermagic": "6.12.69-android16-6-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL v2",
+    "module": "mca_smart_charge.ko",
+    "sha256": "1210f64cbfab62837418fe47a2f848ce50896537f65f481293933ec9400c17f2",
+    "size": 83200,
+    "vermagic": "6.12.69-android16-6-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL v2",
+    "module": "mca_strategy_buckchg.ko",
+    "sha256": "40b3e74bd7dde6fe8fa2fdc562f40c606e434089df58258294a3d37f9ea7e056",
+    "size": 111960,
+    "vermagic": "6.12.69-android16-6-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL v2",
+    "module": "mca_strategy_class.ko",
+    "sha256": "ae3b5edf6fd64db05c90f3138728d693f52797b3f8bf920e57c7a12af402a4bd",
+    "size": 15656,
+    "vermagic": "6.12.69-android16-6-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL v2",
+    "module": "mca_strategy_fg_class.ko",
+    "sha256": "fc229a9867071c41529b3bf0f5578647672e786d3ba2f4e3d55f58ecd5ea4786",
+    "size": 37920,
+    "vermagic": "6.12.69-android16-6-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL v2",
+    "module": "mca_strategy_fg_comp.ko",
+    "sha256": "8569259d48ee24a2e54405959dcb993616f12b1db60b1ea91131c49eb51c1b0d",
+    "size": 202840,
+    "vermagic": "6.12.69-android16-6-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL v2",
+    "module": "mca_strategy_quickchg.ko",
+    "sha256": "5f6b412a963a97f6f5877ecb4bece60b116cd3abc2d785286d6a056b3b240946",
+    "size": 186512,
+    "vermagic": "6.12.69-android16-6-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL v2",
+    "module": "mca_sysfs.ko",
+    "sha256": "094b60cb5b5cff1badadf6ee1a1ef0cf1de465275426d8dfa616128dba5c9801",
+    "size": 36872,
+    "vermagic": "6.12.122-android16-6-g145223e478af-kevte89-nezha-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL v2",
+    "module": "mca_vbat_ovp_monitor.ko",
+    "sha256": "4df6d3d004fc910ddf2bdc0a2afaef70e3c755299e947e4b01aa1ab8d918a187",
+    "size": 25488,
+    "vermagic": "6.12.122-android16-6-g145223e478af-kevte89-nezha-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL v2",
+    "module": "mca_voter.ko",
+    "sha256": "bf9f111ed929aa5c5ed85e67f4fad0068902ea10e82c41772d54da28eeb2cd94",
+    "size": 39768,
+    "vermagic": "6.12.122-android16-6-g145223e478af-kevte89-nezha-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL v2",
+    "module": "mca_wireless_revchg.ko",
+    "sha256": "5ce6721f9caf01e0bee8e076d03194cc604ffa56d42bdf6280e13b92b3910383",
+    "size": 111168,
+    "vermagic": "6.12.69-android16-6-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL v2",
+    "module": "mca_workqueue.ko",
+    "sha256": "9b7902003d7487045410b608b8f408c7107cd9a7a6aa22ab04b70aa6ab89c29a",
+    "size": 16136,
+    "vermagic": "6.12.122-android16-6-g145223e478af-kevte89-nezha-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL v2",
+    "module": "mdt_loader.ko",
+    "sha256": "0e668b5912c0efbe5ff3632af464cb24b1181d82dedd41056cfb3d7277ea97a2",
+    "size": 17120,
+    "vermagic": "6.12.122-android16-6-g145223e478af-kevte89-nezha-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL",
+    "module": "mem-hooks.ko",
+    "sha256": "066cd833b9f56c0c2882a0c8f04c81d1eae294a8215352fc12e2faabf3480599",
+    "size": 37976,
+    "vermagic": "6.12.122-android16-6-g145223e478af-kevte89-nezha-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL",
+    "module": "mem-offline.ko",
+    "sha256": "01445280c1d588ccd29016f0871ec7c1601e67f507c3743ad3de58d30888331a",
+    "size": 61984,
+    "vermagic": "6.12.122-android16-6-g145223e478af-kevte89-nezha-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL",
+    "module": "mem-prot.ko",
+    "sha256": "2e37fda1acc03bd93d33d7a43d4154e8558c581f3e6bb6971099243ad48a4947",
+    "size": 26816,
+    "vermagic": "6.12.122-android16-6-g145223e478af-kevte89-nezha-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL",
+    "module": "mem_buf.ko",
+    "sha256": "f5d0859e8a7973e7fa3e58e90e4564a8b8e01e1cbb6671c22f2c6c002aaa2902",
+    "size": 87832,
+    "vermagic": "6.12.122-android16-6-g145223e478af-kevte89-nezha-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL",
+    "module": "mem_buf_dev.ko",
+    "sha256": "c797ab2ee008ea0af327b597bdce43021d35e336ffbfb1f5961995bb1b7d6012",
+    "size": 176400,
+    "vermagic": "6.12.122-android16-6-g145223e478af-kevte89-nezha-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL",
+    "module": "mem_buf_msgq.ko",
+    "sha256": "3be8833048614c91271ac48196152779cc3479c13e3ca80fab076e295cc02c94",
+    "size": 34912,
+    "vermagic": "6.12.122-android16-6-g145223e478af-kevte89-nezha-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL v2",
+    "module": "mem_fault_events.ko",
+    "sha256": "51e3a6507608fe0648d37c1e33094df92232b88d4206a4f910d603c6fa1658fb",
+    "size": 42984,
+    "vermagic": "6.12.69-android16-6-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL",
+    "module": "memlat.ko",
+    "sha256": "3216bba11664c6551e4c60ed8deb182e1f4960117d5a9341ea6b505c1fc80950",
+    "size": 81072,
+    "vermagic": "6.12.122-android16-6-g145223e478af-kevte89-nezha-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL",
+    "module": "memory_dump_v2.ko",
+    "sha256": "65f4aa8515a1e41769f79d5c4a32fe4bc88a1b0cd38a485309403f3d2ed6478e",
+    "size": 45000,
+    "vermagic": "6.12.122-android16-6-g145223e478af-kevte89-nezha-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL v2",
+    "module": "mhi.ko",
+    "sha256": "6e743971502ffc42899eee34d80111bcae17f0313fb36e6218528a496594c699",
+    "size": 315944,
+    "vermagic": "6.12.122-android16-6-g145223e478af-kevte89-nezha-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL",
+    "module": "mhi_dev_satellite.ko",
+    "sha256": "c7f5fe1639360d6cf2b2b33a157ff26f7ebadf6acfba988918d190e9be92e03a",
+    "size": 45288,
+    "vermagic": "6.12.122-android16-6-g145223e478af-kevte89-nezha-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL",
+    "module": "mhi_dev_uci.ko",
+    "sha256": "57fda540e888f03b59334929c66c3d96929f4fb264c51cada0b0995b14daa71e",
+    "size": 44960,
+    "vermagic": "6.12.122-android16-6-g145223e478af-kevte89-nezha-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL",
+    "module": "mi-power.ko",
+    "sha256": "f1dd87fc082c70c64f3c49a741a7c22855e0a067d403da42cf8af24ade6b3a0e",
+    "size": 72440,
+    "vermagic": "6.12.69-android16-6-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL v2",
+    "module": "mi_cam.ko",
+    "sha256": "0af35f55b9017168cea7bfc9fd010d6847297474ffa78e963b345201f49c4395",
+    "size": 54992,
+    "vermagic": "6.12.122-android16-6-g145223e478af-kevte89-nezha-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL",
+    "module": "mi_damon.ko",
+    "sha256": "6c5c20624619cda0af47a219e09b05b12a9d58fb61006bd884d4caa7881fc5f2",
+    "size": 190320,
+    "vermagic": "6.12.122-android16-6-g145223e478af-kevte89-nezha-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL",
+    "module": "mi_dma_dio.ko",
+    "sha256": "84cc92fe5b15913bf9ce0e6a299285508e10747f33b3f18e0a3538bd571f4d6b",
+    "size": 38800,
+    "vermagic": "6.12.122-android16-6-g145223e478af-kevte89-nezha-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL",
+    "module": "mi_extent_pool.ko",
+    "sha256": "f655e1f1cea0bd46d873cb547da3ff84774e3f610650b0ab914c8bb3f3cd4400",
+    "size": 67712,
+    "vermagic": "6.12.69-android16-6-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL",
+    "module": "mi_fp.ko",
+    "sha256": "44b0ed8831646602f75ae6e76a86af2f2201ac5c2830b9040e064d918bd5800c",
+    "size": 107400,
+    "vermagic": "6.12.122-android16-6-g145223e478af-kevte89-nezha-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL",
+    "module": "mi_game.ko",
+    "sha256": "2ebece0a8f1b674cd904938d045fbf68db1ba629c7d7c8fe3dcde9a85fa3b374",
+    "size": 372752,
+    "vermagic": "6.12.69-android16-6-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL",
+    "module": "mi_low_lat_mem.ko",
+    "sha256": "3e7e183f7e41d5afc8fb774694bfd53090525f1ebf06a792d83109974c24dd53",
+    "size": 189616,
+    "vermagic": "6.12.69-android16-6-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL v2",
+    "module": "mi_memcheck.ko",
+    "sha256": "56aa31aa4bdde437889b3a3896357cda71b9939e7b219c8f8eb68d9baff42e45",
+    "size": 108616,
+    "vermagic": "6.12.122-android16-6-g145223e478af-kevte89-nezha-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL",
+    "module": "mi_memory.ko",
+    "sha256": "02d4b000d2f48c7b2d2c5310ad3b8e80ed59b720fd3be7f31c3e5362b91a6f18",
+    "size": 76208,
+    "vermagic": "6.12.69-android16-6-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL",
+    "module": "mi_mempool.ko",
+    "sha256": "421941c7edbd92734a14c510a696be397732401075b0b26c4c2ce4efc77979d8",
+    "size": 58736,
+    "vermagic": "6.12.122-android16-6-g145223e478af-kevte89-nezha-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL",
+    "module": "mi_ntsync.ko",
+    "sha256": "7b9254b5d84b9b1df75d8e3244e7dd17d2e2e9e2253fde1097817ff12a7f878c",
+    "size": 60712,
+    "vermagic": "6.12.122-android16-6-g145223e478af-kevte89-nezha-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL",
+    "module": "mi_proc_exit.ko",
+    "sha256": "45b342320a5aa5b316220fe23c0d661ea5eada751d0a21f0782bf723b977ce43",
+    "size": 14120,
+    "vermagic": "6.12.122-android16-6-g145223e478af-kevte89-nezha-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL v2",
+    "module": "mi_qmi_trace.ko",
+    "sha256": "93dd60a1f3c2d87253821683bc4535e370a93eb41507ecd38b63236838c59cdf",
+    "size": 27376,
+    "vermagic": "6.12.122-android16-6-g145223e478af-kevte89-nezha-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL",
+    "module": "mi_reclaim.ko",
+    "sha256": "8c7a595707cf924781b1e3976bfeb28c6658bc716900ffb5bd79bee31850665c",
+    "size": 152568,
+    "vermagic": "6.12.69-android16-6-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL v2",
+    "module": "mi_stack.ko",
+    "sha256": "1322e5d2dd7372e6e9682cb359c3d428b5ebb5f161ae1371db12d8911e646b66",
+    "size": 19744,
+    "vermagic": "6.12.122-android16-6-g145223e478af-kevte89-nezha-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL v2",
+    "module": "mi_thermal_interface.ko",
+    "sha256": "17cec349a78401b23332fcb18d97988e8c5bc6a98f70e2c3531be8cec850c17f",
+    "size": 72280,
+    "vermagic": "6.12.122-android16-6-g145223e478af-kevte89-nezha-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL v2",
+    "module": "mi_trace.ko",
+    "sha256": "0ec7f032a499257ce169a9c34d57ca7d1e67eef89e34cf24ec6269c3b631a66d",
+    "size": 27744,
+    "vermagic": "6.12.122-android16-6-g145223e478af-kevte89-nezha-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL v2",
+    "module": "mi_ubt.ko",
+    "sha256": "caaf39b7bb7a9a0b156ea96235287f521ce6423df596df4972a715ab98bc8daf",
+    "size": 22744,
+    "vermagic": "6.12.122-android16-6-g145223e478af-kevte89-nezha-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL v2",
+    "module": "mi_ubt_test.ko",
+    "sha256": "5e8301a3bbbdcaed51235804f2b1ed1379bc5d2690e08f7208d9e56733d12cfa",
+    "size": 12584,
+    "vermagic": "6.12.122-android16-6-g145223e478af-kevte89-nezha-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL",
+    "module": "mi_wmark.ko",
+    "sha256": "332cb0ea79d60800022384d6929761027cfec7ac229d4d9cf057d6c48cdbd03f",
+    "size": 16400,
+    "vermagic": "6.12.122-android16-6-g145223e478af-kevte89-nezha-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL",
+    "module": "mi_wq_dynamic_priority.ko",
+    "sha256": "f3b6532e1b5fb2e3ab3e06d228c5bf66b4f2a8df2130fc8697748fb0c9d84c8b",
+    "size": 23352,
+    "vermagic": "6.12.122-android16-6-g145223e478af-kevte89-nezha-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "Dual BSD/GPL",
+    "module": "mibbr.ko",
+    "sha256": "bfc655dfed2b9fc9ed2a876f72936e7439bd900d8d211bcd4c427f95d21c393a",
+    "size": 43888,
+    "vermagic": "6.12.122-android16-6-g145223e478af-kevte89-nezha-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL",
+    "module": "microdump_collector.ko",
+    "sha256": "851924367b0e56c422bacb7b5d642d3004b3bf3b3386651ac7bb0cf401831d9d",
+    "size": 17600,
+    "vermagic": "6.12.122-android16-6-g145223e478af-kevte89-nezha-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL",
+    "module": "miev.ko",
+    "sha256": "654ac2c96eb9f3b495c8c96c8cdd592050a3a15148fed46c0e1ae9b8e99ddc18",
+    "size": 38096,
+    "vermagic": "6.12.122-android16-6-g145223e478af-kevte89-nezha-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL",
+    "module": "mii.ko",
+    "sha256": "f387f4d79d68c00128e1c41e43db47a806ff2777ed3fca05b51972e294587d4a",
+    "size": 22458,
+    "vermagic": "6.12.122-android16-6-g145223e478af-kevte89-nezha-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL v2",
+    "module": "miicmpfilter.ko",
+    "sha256": "6c6d4b7e703f02aa2fa623a2073c9bb6a0d0611d2f0bcfbbae4146041156fd81",
+    "size": 17864,
+    "vermagic": "6.12.122-android16-6-g145223e478af-kevte89-nezha-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL",
+    "module": "millet_binder.ko",
+    "sha256": "3167f20fa5f92162b088199713aed4a87046c1aafedb8bcb4eeec98ce0807898",
+    "size": 24712,
+    "vermagic": "6.12.122-android16-6-g145223e478af-kevte89-nezha-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL",
+    "module": "millet_core.ko",
+    "sha256": "36e7bb365e1ef322112ab99e7a3b5fc15adaa9559945bf3de192e1898a31412f",
+    "size": 60312,
+    "vermagic": "6.12.122-android16-6-g145223e478af-kevte89-nezha-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL",
+    "module": "millet_hs.ko",
+    "sha256": "4cc6317ff48e6a70238df2a6652ea6e3205212aafbd40fb10667ad8fe50f3b93",
+    "size": 12976,
+    "vermagic": "6.12.122-android16-6-g145223e478af-kevte89-nezha-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL",
+    "module": "millet_oem_cgroup.ko",
+    "sha256": "09f347846aac585dc65c6175d9492592f4d568dab65c22b0f5a769f64fb76e8b",
+    "size": 11816,
+    "vermagic": "6.12.122-android16-6-g145223e478af-kevte89-nezha-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL",
+    "module": "millet_pkg.ko",
+    "sha256": "f8be2c34b0a12d8990649e4cd80c31e1eb4893ed30793e7844446c69abd4cb24",
+    "size": 26080,
+    "vermagic": "6.12.122-android16-6-g145223e478af-kevte89-nezha-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL",
+    "module": "millet_sig.ko",
+    "sha256": "f7e101acae64b27cd0d64cd438c39972a090eff6aab780f838aae1beef87386b",
+    "size": 14464,
+    "vermagic": "6.12.122-android16-6-g145223e478af-kevte89-nezha-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL",
+    "module": "mimon.ko",
+    "sha256": "d45dd737a83c803d58e41679fd521ba0f46abfff0972c2113da1742beea6d701",
+    "size": 49080,
+    "vermagic": "6.12.122-android16-6-g145223e478af-kevte89-nezha-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL v2",
+    "module": "minet.ko",
+    "sha256": "92e42f34cc4c2eb9eac611507906aa9e7650334a01dcaa2070aaff67158cc009",
+    "size": 32784,
+    "vermagic": "6.12.122-android16-6-g145223e478af-kevte89-nezha-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL",
+    "module": "minidump.ko",
+    "sha256": "4947a5bbd92f796200aeaa89e8a863396c02c3ee75da892f73decc38e540a0d1",
+    "size": 160200,
+    "vermagic": "6.12.122-android16-6-g145223e478af-kevte89-nezha-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL v2",
+    "module": "miscore.ko",
+    "sha256": "4f835415116b48e9d3255672da53032de327efbe0f2d91418af49c33a809ce13",
+    "size": 50528,
+    "vermagic": "6.12.122-android16-6-g145223e478af-kevte89-nezha-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL",
+    "module": "mist.ko",
+    "sha256": "0f589f270c66418b4019f8d04259656168a1972c2acdc76b928439969ea81094",
+    "size": 119288,
+    "vermagic": "6.12.122-android16-6-g145223e478af-kevte89-nezha-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL v2",
+    "module": "mitee_dlkm.ko",
+    "sha256": "4c4d8f569b66744b8bb60a93086b818c2045b04ed900a8f6559ecdf59e7b4f0e",
+    "size": 311632,
+    "vermagic": "6.12.122-android16-6-g145223e478af-kevte89-nezha-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL",
+    "module": "mpam.ko",
+    "sha256": "c2c6e9cd02166b61afa7a5a06c95bf764d098f1326c10f7b51fae2a8e2c2675f",
+    "size": 28752,
+    "vermagic": "6.12.122-android16-6-g145223e478af-kevte89-nezha-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL",
+    "module": "mpam_msc.ko",
+    "sha256": "394f945baf9049ffb66011e36a246749678989a0c50e05381e6c1e63e9e7d5cc",
+    "size": 28352,
+    "vermagic": "6.12.122-android16-6-g145223e478af-kevte89-nezha-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL",
+    "module": "mpam_msc_slc.ko",
+    "sha256": "18954b70ee8e45d2556ec83af08de1d964bf442c81c09bb95da6a424e1ed35af",
+    "size": 32856,
+    "vermagic": "6.12.122-android16-6-g145223e478af-kevte89-nezha-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL v2",
+    "module": "msm-eva.ko",
+    "sha256": "7a9c9b864bfa316c4a45da768d05e209cfb333eba1fffeccae6aeb02ca999ee8",
+    "size": 1282568,
+    "vermagic": "6.12.122-android16-6-g145223e478af-kevte89-nezha-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL v2",
+    "module": "msm-mmrm.ko",
+    "sha256": "1720c4c2b06ac661fa02dada4a486d1636977dc475a8a8feecbee753b63f8d7b",
+    "size": 106432,
+    "vermagic": "6.12.122-android16-6-g145223e478af-kevte89-nezha-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL",
+    "module": "msm_dma_iommu_mapping.ko",
+    "sha256": "7847771d19971a4da2cebe9796c13be28144b0e36b84e0a003c29d6304bf4054",
+    "size": 27104,
+    "vermagic": "6.12.122-android16-6-g145223e478af-kevte89-nezha-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL",
+    "module": "msm_drm.ko",
+    "sha256": "ae6a4f900348f1dab2442cfb6eb3d026116aaa1d2c15df1614f2dd2cc75f8f43",
+    "size": 6855544,
+    "vermagic": "6.12.69-android16-6-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL v2",
+    "module": "msm_ext_display.ko",
+    "sha256": "08530083cf7015edadae48f2855acd901f9f011942f736aa3917c2de3f3a9a82",
+    "size": 28136,
+    "vermagic": "6.12.122-android16-6-g145223e478af-kevte89-nezha-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL",
+    "module": "msm_geni_serial.ko",
+    "sha256": "1ca1e26a8da1b0a9307edcfd7ce62856af461f091629fb00abb94ac969413e22",
+    "size": 177448,
+    "vermagic": "6.12.122-android16-6-g145223e478af-kevte89-nezha-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL",
+    "module": "msm_gpi.ko",
+    "sha256": "eeca207d9a0c230de8b2b49bd8b4091d532043a545161198f7da299f6ffc3161",
+    "size": 153848,
+    "vermagic": "6.12.122-android16-6-g145223e478af-kevte89-nezha-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL",
+    "module": "msm_hfi_core.ko",
+    "sha256": "2fc7db2eb57a03e0c7d57d2636320051275b0d07718cfa694fd94084e5966670",
+    "size": 344808,
+    "vermagic": "6.12.122-android16-6-g145223e478af-kevte89-nezha-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL v2",
+    "module": "msm_hw_fence.ko",
+    "sha256": "9547f5f4d05ebc3703d7fae72b1cd6f00168087650b956c130c42358624a9b3c",
+    "size": 446648,
+    "vermagic": "6.12.122-android16-6-g145223e478af-kevte89-nezha-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL v2",
+    "module": "msm_kgsl.ko",
+    "sha256": "b336d976aade9d149724da87a348e32752813b27cf222dc099ecc6aef6d5aebf",
+    "size": 3381264,
+    "vermagic": "6.12.122-android16-6-g145223e478af-kevte89-nezha-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL",
+    "module": "msm_memshare.ko",
+    "sha256": "189848720bbefd8670999897dbf91b63d4e64e56c1bb35d37b2ac67183556cf1",
+    "size": 51896,
+    "vermagic": "6.12.122-android16-6-g145223e478af-kevte89-nezha-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL",
+    "module": "msm_performance.ko",
+    "sha256": "4a4e26ad4f213417da28c2ea71f1faf64389d98b79b904276f42289ac4e60af1",
+    "size": 46648,
+    "vermagic": "6.12.122-android16-6-g145223e478af-kevte89-nezha-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL",
+    "module": "msm_qmp.ko",
+    "sha256": "fcb1424d0f55e686653d090a18455bfb5240d97fe7d9828bef378d3834e573c5",
+    "size": 48016,
+    "vermagic": "6.12.122-android16-6-g145223e478af-kevte89-nezha-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL",
+    "module": "msm_sharedmem.ko",
+    "sha256": "1ae8171a5b80ba154940a7fcbba51e5b3c1a474a141c3e907329c318cd984edd",
+    "size": 18272,
+    "vermagic": "6.12.122-android16-6-g145223e478af-kevte89-nezha-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL",
+    "module": "msm_show_epoch.ko",
+    "sha256": "eb91cda05b680d05fbc00f520d30bfe99a441f159834c5b487ea28c4151f84e2",
+    "size": 11976,
+    "vermagic": "6.12.122-android16-6-g145223e478af-kevte89-nezha-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL",
+    "module": "msm_show_resume_irq.ko",
+    "sha256": "fd3b7d0db04b2443d5aebd11e9074e6a3db72f5bf1e76d8adc339ccfc6189a78",
+    "size": 18312,
+    "vermagic": "6.12.122-android16-6-g145223e478af-kevte89-nezha-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL",
+    "module": "msm_sysstats.ko",
+    "sha256": "74398fb09fe482cadf8884a2ddc94999704ee2f63d232c35d8bb8916e8b9c5ea",
+    "size": 34592,
+    "vermagic": "6.12.122-android16-6-g145223e478af-kevte89-nezha-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL v2",
+    "module": "msm_video.ko",
+    "sha256": "7505834f4d3c126fc6346d1770b2f0c3ab29e31fa1c79d7d14880dcc6dc176bb",
+    "size": 1727736,
+    "vermagic": "6.12.122-android16-6-g145223e478af-kevte89-nezha-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL v2",
+    "module": "mtdoops.ko",
+    "sha256": "07ccaf817ba4a4419e4d995ba7000af4ea4f48b18e180fbc33876c3c2425953c",
+    "size": 56984,
+    "vermagic": "6.12.122-android16-6-g145223e478af-kevte89-nezha-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL",
+    "module": "nb7vpq904m.ko",
+    "sha256": "420d085c5b64d82bca31b4dbe174060afb89b71cbacb7e38654a8164c1fae794",
+    "size": 36344,
+    "vermagic": "6.12.122-android16-6-g145223e478af-kevte89-nezha-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL",
+    "module": "netfs.ko",
+    "sha256": "56cf5aec75af31c799cd24ea842bde04a49a029719b8ff8c22e6c83c7dd8a51d",
+    "size": 349114,
+    "vermagic": "6.12.122-android16-6-g145223e478af-kevte89-nezha-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL",
+    "module": "nfc.ko",
+    "sha256": "820ad941c90f34286f504cee7d206f434589b22b7022b0d5103cedb9c6744921",
+    "size": 230210,
+    "vermagic": "6.12.122-android16-6-g145223e478af-kevte89-nezha-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL",
+    "module": "nhc_dest.ko",
+    "sha256": "a926a685d15207f87a6b472fe5ed9edd76ac51445bd9c69e7afc775d2932687b",
+    "size": 13674,
+    "vermagic": "6.12.122-android16-6-g145223e478af-kevte89-nezha-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL",
+    "module": "nhc_fragment.ko",
+    "sha256": "f1aeb6280f9549fe5ca0c11f08ced50debad74ef4010803ecf5c18dee4f021e3",
+    "size": 13682,
+    "vermagic": "6.12.122-android16-6-g145223e478af-kevte89-nezha-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL",
+    "module": "nhc_hop.ko",
+    "sha256": "795e7ddedd1b666d25fd35f00fd61b5f6644e5092c85e84628ac546193095ac3",
+    "size": 13674,
+    "vermagic": "6.12.122-android16-6-g145223e478af-kevte89-nezha-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL",
+    "module": "nhc_ipv6.ko",
+    "sha256": "d1c700f46a61af149b7e733582efe3f0f08bc4467b91a063f705ba4c9534d973",
+    "size": 13674,
+    "vermagic": "6.12.122-android16-6-g145223e478af-kevte89-nezha-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL",
+    "module": "nhc_mobility.ko",
+    "sha256": "fe943b9989e7e40097c8259c9e330f526082a08645c3fed02cfc58f8f6d151bd",
+    "size": 13682,
+    "vermagic": "6.12.122-android16-6-g145223e478af-kevte89-nezha-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL",
+    "module": "nhc_routing.ko",
+    "sha256": "8aa82f6510ea50c49c70b047025f411fe097535fd07e77c7ae86b99fb4417c6a",
+    "size": 13674,
+    "vermagic": "6.12.122-android16-6-g145223e478af-kevte89-nezha-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL",
+    "module": "nhc_udp.ko",
+    "sha256": "558f8a704f4f8fbb908550866ef8b95fbb10d880f77f10b3f09817cd4a0e8bf8",
+    "size": 15570,
+    "vermagic": "6.12.122-android16-6-g145223e478af-kevte89-nezha-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL",
+    "module": "node_cache.ko",
+    "sha256": "a53d195f9f647e9d365ebcc3ac6c6a6a75ee29784d58542a821a32b06bb55c83",
+    "size": 48904,
+    "vermagic": "6.12.122-android16-6-g145223e478af-kevte89-nezha-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL v2",
+    "module": "nuvolta_1671.ko",
+    "sha256": "a118444444ad275daf74cc587dbcb6f51b95d3fc4f7fd4a61c6d540381eb19f6",
+    "size": 271368,
+    "vermagic": "6.12.69-android16-6-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL v2",
+    "module": "nvmem_qcom-spmi-sdam.ko",
+    "sha256": "d882d52c5a173364ed15e783a93729669caec7356add9306e923f737c9817d30",
+    "size": 14880,
+    "vermagic": "6.12.122-android16-6-g145223e478af-kevte89-nezha-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL v2",
+    "module": "nvmem_qfprom.ko",
+    "sha256": "397b57219531c606ec8411870035a3251a2e76ac63458cedc4752e3d31ef10ee",
+    "size": 29176,
+    "vermagic": "6.12.122-android16-6-g145223e478af-kevte89-nezha-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL",
+    "module": "nxp-nci.ko",
+    "sha256": "ef4b8ba0c379c6e3104e630ec44099dd1919c933c4c28161e0fc4f660fbea479",
+    "size": 84352,
+    "vermagic": "6.12.122-android16-6-g145223e478af-kevte89-nezha-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL v2",
+    "module": "open-dice.ko",
+    "sha256": "d1eff8f680320db1d903dd970ebb10546eb92df021f1a6c123db34ea6c8766d0",
+    "size": 19010,
+    "vermagic": "6.12.122-android16-6-g145223e478af-kevte89-nezha-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL v2",
+    "module": "os_cpu_qi.ko",
+    "sha256": "154fbe58b921c9a46c2ed48ed3ccbd86c1135dfc1dbcf9299220cd5f79dad70a",
+    "size": 349000,
+    "vermagic": "6.12.69-android16-6-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL v2",
+    "module": "os_cpu_qs.ko",
+    "sha256": "476e04adf47059f24119127ad33ebaa985d40dcd3d2efd56f01ce39a8fae1c9e",
+    "size": 122608,
+    "vermagic": "6.12.69-android16-6-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL",
+    "module": "panel_event_notifier.ko",
+    "sha256": "8dc32c97f493bf24f935b5e45640cce0975a3a7661ac61bf999d162b014d6f3e",
+    "size": 14728,
+    "vermagic": "6.12.122-android16-6-g145223e478af-kevte89-nezha-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL",
+    "module": "pci-msm-drv.ko",
+    "sha256": "cb2717eca869bfbbcd3b2e59b6c7d5974caebd34795ae263faeec7e1812db877",
+    "size": 447088,
+    "vermagic": "6.12.122-android16-6-g145223e478af-kevte89-nezha-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL",
+    "module": "pci_phy_access.ko",
+    "sha256": "8306a1d48ce595457c59c9f31f63e55b8fcc8818b95c298647e259a3141540ff",
+    "size": 20344,
+    "vermagic": "6.12.122-android16-6-g145223e478af-kevte89-nezha-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL",
+    "module": "pcie-pdc.ko",
+    "sha256": "186e8d23cbfb99f419ada256b1a3e06d3a20d76348b3d803ceaf3d25dc47e107",
+    "size": 16832,
+    "vermagic": "6.12.122-android16-6-g145223e478af-kevte89-nezha-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL v2",
+    "module": "pdr_interface.ko",
+    "sha256": "50a00d9088cfc2a6801ffbaae77adec3e90b45354e3480bcb2b5424a193e53b6",
+    "size": 32264,
+    "vermagic": "6.12.122-android16-6-g145223e478af-kevte89-nezha-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL",
+    "module": "perf_actuator.ko",
+    "sha256": "aac7d3f1b0a5a4985d6a331d927af9b8748c32ec52cd6cde4ee5a2537c25858a",
+    "size": 17768,
+    "vermagic": "6.12.122-android16-6-g145223e478af-kevte89-nezha-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL",
+    "module": "perf_helper.ko",
+    "sha256": "453328850d4cc44d2bdab76d4a97d8fedeef44901eb020fb57fa1659134e047e",
+    "size": 191960,
+    "vermagic": "6.12.69-android16-6-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL",
+    "module": "phy-generic.ko",
+    "sha256": "6e84c0577becc8c956dc1bd6eb34d92364882449da6023195c939716e9ae202c",
+    "size": 22632,
+    "vermagic": "6.12.122-android16-6-g145223e478af-kevte89-nezha-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL",
+    "module": "phy-msm-m31-eusb2.ko",
+    "sha256": "aa0421a19adabdcc40af05e96dd332866158ad03b1eda5182bd714a6664bddc7",
+    "size": 35096,
+    "vermagic": "6.12.122-android16-6-g145223e478af-kevte89-nezha-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL",
+    "module": "phy-msm-snps-eusb2.ko",
+    "sha256": "d3583c061acf07b2b1d3a7f36319f375fca51871a9a686d95629dcf90d6ee835",
+    "size": 49712,
+    "vermagic": "6.12.122-android16-6-g145223e478af-kevte89-nezha-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL",
+    "module": "phy-msm-snps-hs.ko",
+    "sha256": "84ec966eb5100982ef733c2d3b797fbfd57a48c427e873cb92a7584e69472a52",
+    "size": 49328,
+    "vermagic": "6.12.122-android16-6-g145223e478af-kevte89-nezha-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL",
+    "module": "phy-msm-ssusb-qmp.ko",
+    "sha256": "29f3f3b6023f649f148ff8774a22c6baadd407121e88b4a31d1afdb209af2e8f",
+    "size": 39928,
+    "vermagic": "6.12.122-android16-6-g145223e478af-kevte89-nezha-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL",
+    "module": "phy-qcom-emu.ko",
+    "sha256": "7bc3f1f8bf85c97efd420f109c0e22c97c981496d37dd7e4fe7a53ecab5c7f85",
+    "size": 16664,
+    "vermagic": "6.12.122-android16-6-g145223e478af-kevte89-nezha-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL",
+    "module": "phy-qcom-eusb2-repeater.ko",
+    "sha256": "03caad6f22baa18c9c6eebd491603d40c0085f28483c4ec165150a34c8c2b4fc",
+    "size": 17792,
+    "vermagic": "6.12.122-android16-6-g145223e478af-kevte89-nezha-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL",
+    "module": "phy-qcom-m31-eusb2.ko",
+    "sha256": "558d78fb9b90992e4efc486328e1643452dc28d2625962333618bd1ffec9bde7",
+    "size": 25632,
+    "vermagic": "6.12.122-android16-6-g145223e478af-kevte89-nezha-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL v2",
+    "module": "phy-qcom-qmp-combo.ko",
+    "sha256": "de2a1ce70dbc6742329d72be417025ee9abed9724c3d248b5d3c0b09b83db90d",
+    "size": 83872,
+    "vermagic": "6.12.122-android16-6-g145223e478af-kevte89-nezha-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL",
+    "module": "phy-qcom-ufs-qmp-v4-canoe.ko",
+    "sha256": "09421ac5a0aa68e750cc492eecb39f2952f260cdd3ec692a0616838e4b36c083",
+    "size": 25944,
+    "vermagic": "6.12.122-android16-6-g145223e478af-kevte89-nezha-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL",
+    "module": "phy-qcom-ufs-qmp-v4-crow.ko",
+    "sha256": "a8a9b1e19ff0592d5c724fad4e3841e1a8afc6a3826e1da4d7680bfd9bda19f4",
+    "size": 25800,
+    "vermagic": "6.12.122-android16-6-g145223e478af-kevte89-nezha-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL",
+    "module": "phy-qcom-ufs-qrbtc-sdm845.ko",
+    "sha256": "21b0ef5475349e7af8e45efebeaa7615a6d900ad998562626ef843e160775fb8",
+    "size": 18400,
+    "vermagic": "6.12.122-android16-6-g145223e478af-kevte89-nezha-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL",
+    "module": "phy-qcom-ufs.ko",
+    "sha256": "dcbc49e27014dcee0b2dd037243af1094dd6a56ae42802c00ac7e32a23fc2e96",
+    "size": 53432,
+    "vermagic": "6.12.122-android16-6-g145223e478af-kevte89-nezha-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL",
+    "module": "pinctrl-alor.ko",
+    "sha256": "3927721f2c7edeeb5cb214b2b4451819e5dfe9ba993ae166481c8799de438773",
+    "size": 149984,
+    "vermagic": "6.12.122-android16-6-g145223e478af-kevte89-nezha-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL",
+    "module": "pinctrl-canoe.ko",
+    "sha256": "498bf57a351b8755c3984c09fd209eebedf227ed50288d2acc1a8dc571d26405",
+    "size": 159632,
+    "vermagic": "6.12.122-android16-6-g145223e478af-kevte89-nezha-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL",
+    "module": "pinctrl-chora.ko",
+    "sha256": "2ac4b5c45e4e6ad305a9633a0b9fa28888c33a781153e3c830787fb871b685c2",
+    "size": 112104,
+    "vermagic": "6.12.122-android16-6-g145223e478af-kevte89-nezha-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL v2",
+    "module": "pinctrl-msm.ko",
+    "sha256": "ee8b26ee2c1ee146080fdf2b5478411dc7fc8535d7733057702cb3ff887907e1",
+    "size": 71992,
+    "vermagic": "6.12.122-android16-6-g145223e478af-kevte89-nezha-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL",
+    "module": "pinctrl-ravelin.ko",
+    "sha256": "8bcce2b6d03fc386635be481f30f5313a0fac940977f859e4b0c602536c0a0fb",
+    "size": 107984,
+    "vermagic": "6.12.122-android16-6-g145223e478af-kevte89-nezha-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL v2",
+    "module": "pinctrl-spmi-gpio.ko",
+    "sha256": "7e469f0bad13b52ae438ade35c09c3201ea94440bbe234e9e0173e59e96677db",
+    "size": 65008,
+    "vermagic": "6.12.122-android16-6-g145223e478af-kevte89-nezha-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL v2",
+    "module": "pinctrl-spmi-mpp.ko",
+    "sha256": "29a7a5eec53149c8276cda199a2c866b2c43ac1148b9e369c1980444e6483de4",
+    "size": 37128,
+    "vermagic": "6.12.122-android16-6-g145223e478af-kevte89-nezha-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL v2",
+    "module": "pinctrl_lpi_dlkm.ko",
+    "sha256": "87fcc6b8cba4fa66e84547ec95e5ff1bd3ebf34cfc95119b6cdd7e2cb0772a71",
+    "size": 44600,
+    "vermagic": "6.12.122-android16-6-g145223e478af-kevte89-nezha-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL v2",
+    "module": "plat_common.ko",
+    "sha256": "1aa6aa903d0148c48ae818cfe48e0b5fecff03b3b3c475a92ff141e9366f33dc",
+    "size": 43168,
+    "vermagic": "6.12.69-android16-6-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL",
+    "module": "platform_mpam.ko",
+    "sha256": "2f1da1e08629e4e6055c0855dbbe54d09c898b8cc9179478c44fd1f1ae8fa0b5",
+    "size": 28248,
+    "vermagic": "6.12.122-android16-6-g145223e478af-kevte89-nezha-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL v2",
+    "module": "pm8941-pwrkey.ko",
+    "sha256": "a78797c2ba76bd6159841e2e275f6fd9dddaf5b53b26e06f4c45e1e39b2c863e",
+    "size": 29944,
+    "vermagic": "6.12.122-android16-6-g145223e478af-kevte89-nezha-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL",
+    "module": "pmic-glink-debug.ko",
+    "sha256": "e5c6efef0bbfa0923c907b9575178e42fb051017165c2222a5ce4c475fe7f070",
+    "size": 24576,
+    "vermagic": "6.12.122-android16-6-g145223e478af-kevte89-nezha-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL",
+    "module": "pmic-pon-log.ko",
+    "sha256": "ca474e4ee281b05e0fc44e48105960fcaaa7dd64f9a5f4398dace5f73ff63e4b",
+    "size": 34632,
+    "vermagic": "6.12.122-android16-6-g145223e478af-kevte89-nezha-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL",
+    "module": "powerinsight_interface.ko",
+    "sha256": "23499870867722dae501527b08361290d5d20451250c31cc7ef1e02d35587240",
+    "size": 147632,
+    "vermagic": "6.12.69-android16-6-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL",
+    "module": "powersave.ko",
+    "sha256": "bcaa062ca6a50c5f1fc4074daecb8528e5582c594d022e224ee06897b0097d2a",
+    "size": 29888,
+    "vermagic": "6.12.122-android16-6-g145223e478af-kevte89-nezha-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "Dual BSD/GPL",
+    "module": "ppp_deflate.ko",
+    "sha256": "c63b598bc0f853077040eb762323c48fdfc9e6b1aee4c8e9cbb6df7209289023",
+    "size": 28434,
+    "vermagic": "6.12.122-android16-6-g145223e478af-kevte89-nezha-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL",
+    "module": "ppp_generic.ko",
+    "sha256": "18a5fbe85642202181447cccac13bd3a97bab8ef2ef3d4dd20006dea878ef6a9",
+    "size": 130490,
+    "vermagic": "6.12.122-android16-6-g145223e478af-kevte89-nezha-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "Dual BSD/GPL",
+    "module": "ppp_mppe.ko",
+    "sha256": "dcbdac79e955f4671dcf95ae198d3e24879a01b9498d2ed21fc902bc9492088a",
+    "size": 29922,
+    "vermagic": "6.12.122-android16-6-g145223e478af-kevte89-nezha-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL",
+    "module": "pppox.ko",
+    "sha256": "106b0da824d65a7591d497c3bca3895e21b56a18b7a7428c17079b1d8e436068",
+    "size": 22218,
+    "vermagic": "6.12.122-android16-6-g145223e478af-kevte89-nezha-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL",
+    "module": "pps_core.ko",
+    "sha256": "a834d59ff4906ede3a48ce4952b25f07b268cca7f59471078a7b4715154d682d",
+    "size": 49322,
+    "vermagic": "6.12.122-android16-6-g145223e478af-kevte89-nezha-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL",
+    "module": "pptp.ko",
+    "sha256": "1b2de179cc3e9b9760c08864cd2e750019effe156eef94ccbfaeee087a8bf47b",
+    "size": 38882,
+    "vermagic": "6.12.122-android16-6-g145223e478af-kevte89-nezha-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL",
+    "module": "pretimeout_dump.ko",
+    "sha256": "ddd7348a291d98f5363bbf1768c37d925afd74ddc51f88f9e4ac7f7c697d4612",
+    "size": 14418,
+    "vermagic": "6.12.122-android16-6-g145223e478af-kevte89-nezha-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL v2",
+    "module": "printk_enhance.ko",
+    "sha256": "0b98bd718b149ef32850c1c2927f5077c4db040bcc49e5533eeeb0cfdbfaf383",
+    "size": 19448,
+    "vermagic": "6.12.122-android16-6-g145223e478af-kevte89-nezha-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL",
+    "module": "proxy-consumer.ko",
+    "sha256": "9b0ea605480080a8c5f21e4f3d032a27aa62f54ba219a24a10c89f1484589647",
+    "size": 21912,
+    "vermagic": "6.12.122-android16-6-g145223e478af-kevte89-nezha-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL",
+    "module": "pstore_blk.ko",
+    "sha256": "d1ee38c4c80505ce8104cfee15d3e7c09eef01c75c52f9fa06a1bfc728ad52c1",
+    "size": 27810,
+    "vermagic": "6.12.122-android16-6-g145223e478af-kevte89-nezha-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL",
+    "module": "pstore_zone.ko",
+    "sha256": "3299ebe6d3ba6903bbcb12dbda40278e1748ae4521b5612f581050987baef00c",
+    "size": 50050,
+    "vermagic": "6.12.122-android16-6-g145223e478af-kevte89-nezha-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL",
+    "module": "ptp.ko",
+    "sha256": "446112becb0099ab7fcd340b84b871ea1a8fe653c83abb39c5d7a26765107b7f",
+    "size": 93106,
+    "vermagic": "6.12.122-android16-6-g145223e478af-kevte89-nezha-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL",
+    "module": "ptp_kvm.ko",
+    "sha256": "74445a5bff67ae95f9482618603dfc1dcb97f2e78d12ccc579fe898824243488",
+    "size": 19754,
+    "vermagic": "6.12.122-android16-6-g145223e478af-kevte89-nezha-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL",
+    "module": "pwrseq-core.ko",
+    "sha256": "5f1eb5d01a888480ed658a27ee227ccfa8e9502cbe2a87c513b4e2ebf6d37067",
+    "size": 47018,
+    "vermagic": "6.12.122-android16-6-g145223e478af-kevte89-nezha-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL v2",
+    "module": "q6_dlkm.ko",
+    "sha256": "6bee5937c065ca394081fc7f932e2cee295f389db33ef7ae8a999d45646b3d65",
+    "size": 16880,
+    "vermagic": "6.12.122-android16-6-g145223e478af-kevte89-nezha-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL v2",
+    "module": "q6_notifier_dlkm.ko",
+    "sha256": "153e49400976ec2f47d938e71c6c4ef7b3d358f831f16dc363a596454fbb94d6",
+    "size": 38832,
+    "vermagic": "6.12.122-android16-6-g145223e478af-kevte89-nezha-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL v2",
+    "module": "q6_pdr_dlkm.ko",
+    "sha256": "688d0cd4f3d1c566087fa81961a8094525374e4ed68b0eecd2c28d17265e9119",
+    "size": 13592,
+    "vermagic": "6.12.122-android16-6-g145223e478af-kevte89-nezha-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "Dual BSD/GPL",
+    "module": "qca_cld3_kiwi_v2.ko",
+    "sha256": "b75f03f3fa54cfa6a14783d2201a4c0b442a4671161d4ef7ce3f5b7f9c09460c",
+    "size": 21138288,
+    "vermagic": "6.12.122-android16-6-g145223e478af-kevte89-nezha-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "Dual BSD/GPL",
+    "module": "qca_cld3_peach_v2.ko",
+    "sha256": "5386996835c381e5d7b43af774abbe04d3cbff0612fcc178f48daed8791683ab",
+    "size": 21435512,
+    "vermagic": "6.12.122-android16-6-g145223e478af-kevte89-nezha-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "Dual BSD/GPL",
+    "module": "qca_cld3_wcn7750.ko",
+    "sha256": "b18dd4d8067e881c0c08d0401d10ad4fb661888d260917175c7cf5e8e3d09ed0",
+    "size": 21144664,
+    "vermagic": "6.12.122-android16-6-g145223e478af-kevte89-nezha-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL v2",
+    "module": "qce50_dlkm.ko",
+    "sha256": "4f914cd15f91bf36f7b5458ded3b3ac6757496e3978f7d5119ef8238d5f882c2",
+    "size": 143248,
+    "vermagic": "6.12.122-android16-6-g145223e478af-kevte89-nezha-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL v2",
+    "module": "qcedev-mod_dlkm.ko",
+    "sha256": "1a04a62e644bf2c378770498a5bda660dd1c9d048fa56039dc1f31412754a5b7",
+    "size": 251560,
+    "vermagic": "6.12.122-android16-6-g145223e478af-kevte89-nezha-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL",
+    "module": "qcom-amoled-regulator.ko",
+    "sha256": "3e67f0c918327e0bea9816564e571cc364c6b9c65c2d9c142f388007568789dd",
+    "size": 32576,
+    "vermagic": "6.12.122-android16-6-g145223e478af-kevte89-nezha-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL",
+    "module": "qcom-cpufreq-hw-debug.ko",
+    "sha256": "1fb806da3d47416c27fd079da6432e67591da6bdf53827eac1614b50ea2e8d75",
+    "size": 19600,
+    "vermagic": "6.12.122-android16-6-g145223e478af-kevte89-nezha-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL v2",
+    "module": "qcom-cpufreq-hw.ko",
+    "sha256": "45d75ad59e2fb6c52b35d495f5f4cdd9f595b4919f2a56a9800f9b3387a6c629",
+    "size": 57064,
+    "vermagic": "6.12.122-android16-6-g145223e478af-kevte89-nezha-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL",
+    "module": "qcom-dcvs.ko",
+    "sha256": "81b2f285c2a4d3175d01427dd5993cc442b7ba4a933f309b33fcb794a57a3c39",
+    "size": 99528,
+    "vermagic": "6.12.122-android16-6-g145223e478af-kevte89-nezha-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL",
+    "module": "qcom-dload-mode.ko",
+    "sha256": "cb2a39566be7a71d1a148d09318ec38ac7653bf53ba5b309a7012da6c6a6a910",
+    "size": 27560,
+    "vermagic": "6.12.122-android16-6-g145223e478af-kevte89-nezha-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL",
+    "module": "qcom-hv-haptics.ko",
+    "sha256": "ae0d9b659c9272cfb1d07710c64dd84a4f53463e05410402802b908cd6c3fe71",
+    "size": 221800,
+    "vermagic": "6.12.122-android16-6-g145223e478af-kevte89-nezha-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL",
+    "module": "qcom-i2c-pmic.ko",
+    "sha256": "5038bc41bdc1690f58346c8c361b9f826e7078d131bd9caca3aea724d356396a",
+    "size": 34032,
+    "vermagic": "6.12.122-android16-6-g145223e478af-kevte89-nezha-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL v2",
+    "module": "qcom-ipcc.ko",
+    "sha256": "b4bc55ec5f89db1070cf522ff32e98750acda216931b7c9371256f33423f8e61",
+    "size": 23568,
+    "vermagic": "6.12.122-android16-6-g145223e478af-kevte89-nezha-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL v2",
+    "module": "qcom-pdc.ko",
+    "sha256": "5b1ddcb814f0f10cdd097d0198d3b4da71ae9747463e5d99c89f6ffe439807bb",
+    "size": 30328,
+    "vermagic": "6.12.122-android16-6-g145223e478af-kevte89-nezha-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL",
+    "module": "qcom-pmic-ecid.ko",
+    "sha256": "c252c401d43f7a7a9dd3ffc87b1ec055e734d0c85eeb5714b5a2c8ff5f01b3bc",
+    "size": 17640,
+    "vermagic": "6.12.122-android16-6-g145223e478af-kevte89-nezha-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL",
+    "module": "qcom-pmu-lib.ko",
+    "sha256": "b30198598f87bf41a8c36044a7b9d451af6121bee009d63a9e59b6f3e059fe47",
+    "size": 53440,
+    "vermagic": "6.12.122-android16-6-g145223e478af-kevte89-nezha-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL v2",
+    "module": "qcom-pon.ko",
+    "sha256": "6d7de477051a17b545d7b3a4d56f4d89d89eed8a775d9a16dadd303d5034c2d7",
+    "size": 14808,
+    "vermagic": "6.12.122-android16-6-g145223e478af-kevte89-nezha-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL",
+    "module": "qcom-reboot-reason.ko",
+    "sha256": "883d55742b46177c43e711e53f9ec719043ff4a1a30cee9a84e727332744cc0d",
+    "size": 16872,
+    "vermagic": "6.12.122-android16-6-g145223e478af-kevte89-nezha-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL v2",
+    "module": "qcom-rng.ko",
+    "sha256": "9d7a5409b77ba3ef8daf047db24bd99a248ffdc610ac1c5604d1a391df5d1207",
+    "size": 19536,
+    "vermagic": "6.12.122-android16-6-g145223e478af-kevte89-nezha-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL v2",
+    "module": "qcom-scm.ko",
+    "sha256": "4f2bc242f439f5f89951901baca9b45536510e3c0f1883e9eb392e162d174c5d",
+    "size": 189376,
+    "vermagic": "6.12.122-android16-6-g145223e478af-kevte89-nezha-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL",
+    "module": "qcom-spmi-adc5-gen3.ko",
+    "sha256": "4296b7063e53bf0e1a7f3b55e3d531a0eff96d80b342dac38dc25fbedce39df4",
+    "size": 65696,
+    "vermagic": "6.12.122-android16-6-g145223e478af-kevte89-nezha-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL v2",
+    "module": "qcom-spmi-pmic.ko",
+    "sha256": "4fedeb4c8c16d6287cd66b9ca7a03b5f57763edbbcbb3bb3770c2039ef610bd0",
+    "size": 33632,
+    "vermagic": "6.12.122-android16-6-g145223e478af-kevte89-nezha-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL v2",
+    "module": "qcom-spmi-temp-alarm.ko",
+    "sha256": "cea81e93f88946b4ed5b733c2fb6190ceebfba7f5437e0ef3683d198185abc8d",
+    "size": 27232,
+    "vermagic": "6.12.122-android16-6-g145223e478af-kevte89-nezha-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL",
+    "module": "qcom-spmi-wled.ko",
+    "sha256": "598868b42a5fa2fd0dd91c4cacfebead6125fb77c55765f06268d6e77ea6ced9",
+    "size": 59712,
+    "vermagic": "6.12.122-android16-6-g145223e478af-kevte89-nezha-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL v2",
+    "module": "qcom-vadc-common.ko",
+    "sha256": "1385368f60b30707e67d35a9086f21341efabd285394f5086ebd64b62ab5d51b",
+    "size": 30048,
+    "vermagic": "6.12.122-android16-6-g145223e478af-kevte89-nezha-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL v2",
+    "module": "qcom_adsp_pd_protocol.ko",
+    "sha256": "fb1c4ff4d1d432cebe6d86a679f802108c15b9d3c56c9ed53809da275d301ca9",
+    "size": 32488,
+    "vermagic": "6.12.69-android16-6-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL v2",
+    "module": "qcom_aoss.ko",
+    "sha256": "2f48a355dc2f3fd20bab18788a8cf4c4d42e8db891be8b9d8e12b319ef3b7da6",
+    "size": 55376,
+    "vermagic": "6.12.122-android16-6-g145223e478af-kevte89-nezha-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL",
+    "module": "qcom_cpu_vendor_hooks.ko",
+    "sha256": "8d7ae7c5cf2e41622e336f24e6360e09497252d43d698147199238c1c1e4ba5f",
+    "size": 18432,
+    "vermagic": "6.12.122-android16-6-g145223e478af-kevte89-nezha-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL",
+    "module": "qcom_cpucp.ko",
+    "sha256": "fc89e61765429a173766bdd003dc3fe58671da6a56f7710a4be9abcbd2485ae5",
+    "size": 23048,
+    "vermagic": "6.12.122-android16-6-g145223e478af-kevte89-nezha-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL",
+    "module": "qcom_cpuss_sleep_stats.ko",
+    "sha256": "c654525693b18c8c3dbdf8fdb0c62c46cd7495429959fa7e780a1c83114d28be",
+    "size": 27320,
+    "vermagic": "6.12.122-android16-6-g145223e478af-kevte89-nezha-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL",
+    "module": "qcom_cpuss_sleep_stats_v4.ko",
+    "sha256": "dcc6a6269be1a054f9b3d3134db4cb791c08b981a867d1984fc06a823532c455",
+    "size": 27112,
+    "vermagic": "6.12.122-android16-6-g145223e478af-kevte89-nezha-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL",
+    "module": "qcom_dma_heaps.ko",
+    "sha256": "752ab3328628fb8d16646a6fe5ce54cdf6b926df8b8c28742f4f183837cc4c67",
+    "size": 235344,
+    "vermagic": "6.12.69-android16-6-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL",
+    "module": "qcom_dynamic_ramoops.ko",
+    "sha256": "610cef6a47b48ef88d183dc47f6d9fbe93f02b6a9ad71887a053f6ea0c1f34c2",
+    "size": 16400,
+    "vermagic": "6.12.122-android16-6-g145223e478af-kevte89-nezha-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL v2",
+    "module": "qcom_edac.ko",
+    "sha256": "f23b595982746c3b72404a1a74fccbc02f9fe3bcf4548da682707f79c881f774",
+    "size": 16624,
+    "vermagic": "6.12.122-android16-6-g145223e478af-kevte89-nezha-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL",
+    "module": "qcom_fdcvs.ko",
+    "sha256": "80a120d476445fba69e417e55c7cd5df90b6e28b1c0d1a54547fdd45b9cc9e98",
+    "size": 16688,
+    "vermagic": "6.12.122-android16-6-g145223e478af-kevte89-nezha-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL v2",
+    "module": "qcom_glink.ko",
+    "sha256": "c8c70507c0d00017148219017f2f010091ec7d2eb5077c20c749c3abff55200b",
+    "size": 98312,
+    "vermagic": "6.12.122-android16-6-g145223e478af-kevte89-nezha-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL v2",
+    "module": "qcom_glink_smem.ko",
+    "sha256": "05d61a96d22e1c247061b7691f55a7888e6f4e3354e6b4e1a25afe849558d054",
+    "size": 22592,
+    "vermagic": "6.12.122-android16-6-g145223e478af-kevte89-nezha-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL",
+    "module": "qcom_glink_spss.ko",
+    "sha256": "7c754a05bc1cbc13d89bd0d473a706edde73221c0fe7c458a482bb4bf54c9191",
+    "size": 21144,
+    "vermagic": "6.12.122-android16-6-g145223e478af-kevte89-nezha-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL v2",
+    "module": "qcom_hwspinlock.ko",
+    "sha256": "05c1cef37e771ebf715ae5d0d4d088bc3d0668a14325cd34581668f69ee7b977",
+    "size": 21600,
+    "vermagic": "6.12.122-android16-6-g145223e478af-kevte89-nezha-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL",
+    "module": "qcom_ice.ko",
+    "sha256": "57a84d8c86aef1b671d910efd66d5c270830b198538b4d783152985b916f94ed",
+    "size": 30224,
+    "vermagic": "6.12.122-android16-6-g145223e478af-kevte89-nezha-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL",
+    "module": "qcom_iommu_debug.ko",
+    "sha256": "087e516df28628ba72de2459081c5309d54c9de8aaa040b7d737fcdc4956f93e",
+    "size": 99208,
+    "vermagic": "6.12.122-android16-6-g145223e478af-kevte89-nezha-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL",
+    "module": "qcom_iommu_util.ko",
+    "sha256": "3d92dba03e89922cba6ee0a0ff4e8dfbeb3a895308a84be60da1948ddcb0a3a5",
+    "size": 149312,
+    "vermagic": "6.12.122-android16-6-g145223e478af-kevte89-nezha-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL",
+    "module": "qcom_ipc_logging.ko",
+    "sha256": "fa3fbc7454969251dd22ccdf1f468adb2c01e0096420d98880992ccb4d2c6144",
+    "size": 53824,
+    "vermagic": "6.12.122-android16-6-g145223e478af-kevte89-nezha-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL",
+    "module": "qcom_llcc_pmu.ko",
+    "sha256": "dde0de3d7b2105a2747a57f73766f4cdb41f4975dad4995bd678f3a9a0bfbf72",
+    "size": 27640,
+    "vermagic": "6.12.122-android16-6-g145223e478af-kevte89-nezha-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL",
+    "module": "qcom_logbuf_boot_log.ko",
+    "sha256": "ef158cbfdd30e6768d777302b9508eea96f9a8cf5fdf6a7cbfb8bfa398b576b8",
+    "size": 16312,
+    "vermagic": "6.12.122-android16-6-g145223e478af-kevte89-nezha-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL",
+    "module": "qcom_logbuf_vendor_hooks.ko",
+    "sha256": "d353c544e824fa3d7b0e57bbc70d35630b7f43f11bc4e3722ca4af155d9b9756",
+    "size": 14704,
+    "vermagic": "6.12.122-android16-6-g145223e478af-kevte89-nezha-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL",
+    "module": "qcom_lpm.ko",
+    "sha256": "d0229f58f6206266ada4572312de33a098a3dc5c2fcd768906688854368d75f2",
+    "size": 86784,
+    "vermagic": "6.12.122-android16-6-g145223e478af-kevte89-nezha-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL",
+    "module": "qcom_lpm_monitor.ko",
+    "sha256": "441ca92317aeaf710c719900d81175ef04d31e2b6edb977afb2ba0b6a10e1c66",
+    "size": 27392,
+    "vermagic": "6.12.122-android16-6-g145223e478af-kevte89-nezha-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL",
+    "module": "qcom_pd_mapper.ko",
+    "sha256": "c6e352fe75b592a9c11a7ae328ab2fcaff2e5bcadbbf93845f61a96cb03cff9b",
+    "size": 34800,
+    "vermagic": "6.12.122-android16-6-g145223e478af-kevte89-nezha-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL",
+    "module": "qcom_pdr_msg.ko",
+    "sha256": "f73ba529dfd81d98f36ec0dc1b1311eb9ee038fa8754c7e1e9618aaf71a5840f",
+    "size": 15544,
+    "vermagic": "6.12.122-android16-6-g145223e478af-kevte89-nezha-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL v2",
+    "module": "qcom_pil_info.ko",
+    "sha256": "09d44cd9a0f9857c5caf4a276b69edaca29086cc72cda21ff1853a13eeba7d59",
+    "size": 16600,
+    "vermagic": "6.12.122-android16-6-g145223e478af-kevte89-nezha-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL v2",
+    "module": "qcom_q6v5.ko",
+    "sha256": "2af3d61a0ec95a5348cdcdd2d08447c3ca012508e37b19041eb09696254037d7",
+    "size": 111520,
+    "vermagic": "6.12.122-android16-6-g145223e478af-kevte89-nezha-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL v2",
+    "module": "qcom_q6v5_pas.ko",
+    "sha256": "00ad55a6eb926e82b459075ee51aaf3fac0ffc59e9e208d4ab8a910bb067b4a6",
+    "size": 122472,
+    "vermagic": "6.12.122-android16-6-g145223e478af-kevte89-nezha-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL",
+    "module": "qcom_ramdump.ko",
+    "sha256": "05be9cf1822a5362ed5439cc661634bb52d649be01d19c83e8f99133ffd77069",
+    "size": 28328,
+    "vermagic": "6.12.122-android16-6-g145223e478af-kevte89-nezha-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL v2",
+    "module": "qcom_rpmh.ko",
+    "sha256": "51d469070410a57d6cedb96719fdc7fc143f8f3cefdf6f70604a3770722cca9c",
+    "size": 99528,
+    "vermagic": "6.12.122-android16-6-g145223e478af-kevte89-nezha-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL",
+    "module": "qcom_scmi_client.ko",
+    "sha256": "8f355cb4969f894cb1947c6a96797333fe8e5fd220395fb1c5d69f3b5ec493b9",
+    "size": 15248,
+    "vermagic": "6.12.122-android16-6-g145223e478af-kevte89-nezha-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL",
+    "module": "qcom_scmi_vendor.ko",
+    "sha256": "719d29166abcabc406bf97bbe77da8599f712b092e6300016c5a28205697f65d",
+    "size": 13864,
+    "vermagic": "6.12.122-android16-6-g145223e478af-kevte89-nezha-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL",
+    "module": "qcom_sdei.ko",
+    "sha256": "4e80bd74e0d47b8c5a65137c7b907701353d8134397f541d19b5678dbd4fd8cc",
+    "size": 16752,
+    "vermagic": "6.12.122-android16-6-g145223e478af-kevte89-nezha-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL v2",
+    "module": "qcom_smd.ko",
+    "sha256": "d0e6d7b65e56544cb239bdfe0ff4a07955d86ea454d2012c9c281115966474a1",
+    "size": 48504,
+    "vermagic": "6.12.122-android16-6-g145223e478af-kevte89-nezha-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL",
+    "module": "qcom_soc_wdt.ko",
+    "sha256": "a8f3a2416f6395cea2711f5c43da7d1d0df3ec2c073ea69babaf4cc8f470f6c6",
+    "size": 15736,
+    "vermagic": "6.12.122-android16-6-g145223e478af-kevte89-nezha-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL",
+    "module": "qcom_spss.ko",
+    "sha256": "6196c8543dbcdb6cf18ac587619418d0b27cd2ef32614778b1f5a49ccf548cde",
+    "size": 45880,
+    "vermagic": "6.12.122-android16-6-g145223e478af-kevte89-nezha-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL v2",
+    "module": "qcom_stats.ko",
+    "sha256": "a7c5d1561b6c410977d77cb4bb2f2a6d777e152f75b49ac742fa980c33a6a628",
+    "size": 64424,
+    "vermagic": "6.12.122-android16-6-g145223e478af-kevte89-nezha-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL v2",
+    "module": "qcom_sysmon.ko",
+    "sha256": "707441ce2ceede955eafbd14f8b4b8ebd133a8090c09166c3647acc6cff69e9a",
+    "size": 37336,
+    "vermagic": "6.12.122-android16-6-g145223e478af-kevte89-nezha-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL v2",
+    "module": "qcom_tsens.ko",
+    "sha256": "fd0703af0efb0c318da127661167d7e423c8486920b39072ed45387e9bf3974f",
+    "size": 89720,
+    "vermagic": "6.12.122-android16-6-g145223e478af-kevte89-nezha-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL",
+    "module": "qcom_tzmem.ko",
+    "sha256": "d6446533cc3adf1ca1b4340514411a8399b21436da82d05acf0fa08c3bb36df4",
+    "size": 22216,
+    "vermagic": "6.12.122-android16-6-g145223e478af-kevte89-nezha-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL",
+    "module": "qcom_va_minidump.ko",
+    "sha256": "c15c6439895261a071ec6dc24924e92ca309a5c91a10e3fc828b88d920981d2e",
+    "size": 40136,
+    "vermagic": "6.12.122-android16-6-g145223e478af-kevte89-nezha-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL",
+    "module": "qcom_voltage_adj.ko",
+    "sha256": "7bbef6e63c6677e53ec552aefa4854473e077cf4fd1f3565104cfd313eb6286b",
+    "size": 19816,
+    "vermagic": "6.12.122-android16-6-g145223e478af-kevte89-nezha-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL",
+    "module": "qcom_wdt_core.ko",
+    "sha256": "4d48e66012198cd59612cbca1f1bb7f319bb8960aafb1c77ed302fc989f719b7",
+    "size": 45280,
+    "vermagic": "6.12.122-android16-6-g145223e478af-kevte89-nezha-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL v2",
+    "module": "qcrypto-msm_dlkm.ko",
+    "sha256": "f6c089784d06929e5ba4e255c0fa6917fd9e9178c3ff425d64463ce37394327c",
+    "size": 147176,
+    "vermagic": "6.12.122-android16-6-g145223e478af-kevte89-nezha-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL v2",
+    "module": "qmi_helpers.ko",
+    "sha256": "2dbe2e987f51550b34438347c7dcca8ba1804b1929983236bee6a470f2ebe9a0",
+    "size": 44688,
+    "vermagic": "6.12.122-android16-6-g145223e478af-kevte89-nezha-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL",
+    "module": "qmp_dlkm.ko",
+    "sha256": "1ce266626e32c99566ecba580c51da0bfa29b8609d6fccae190fc33e5a1c7432",
+    "size": 63344,
+    "vermagic": "6.12.122-android16-6-g145223e478af-kevte89-nezha-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL",
+    "module": "qnoc-alor.ko",
+    "sha256": "a004540c01533a730da8d0320b4d97ebbf1468daabb15ecc121beb5f86291177",
+    "size": 659872,
+    "vermagic": "6.12.122-android16-6-g145223e478af-kevte89-nezha-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL",
+    "module": "qnoc-canoe.ko",
+    "sha256": "f430f51b8ddfe19ba4e7b6fa6b0cb6b233cc2c87d3614c8e94f623f948462ceb",
+    "size": 651264,
+    "vermagic": "6.12.122-android16-6-g145223e478af-kevte89-nezha-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL",
+    "module": "qnoc-chora.ko",
+    "sha256": "5bfbe097897d78316ec5758c4e9e95ddf9a7dfb44c330102e3eec886a8fd4365",
+    "size": 170784,
+    "vermagic": "6.12.122-android16-6-g145223e478af-kevte89-nezha-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL",
+    "module": "qnoc-qos.ko",
+    "sha256": "91c173be0280f524a45970ec5bf82c7b7e9e48ccfb93416e27d2ab8d0e662042",
+    "size": 11400,
+    "vermagic": "6.12.122-android16-6-g145223e478af-kevte89-nezha-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL",
+    "module": "qnoc-ravelin.ko",
+    "sha256": "5d957ee649075f50d0347767bca78a19ad2eb86a827f14344b3981eacff85167",
+    "size": 195016,
+    "vermagic": "6.12.122-android16-6-g145223e478af-kevte89-nezha-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL",
+    "module": "qpnp-lcdb-regulator.ko",
+    "sha256": "3ed3e24023c75da0f9498590de663b94885d7f3d53f4a72df7b23eefbf9943e1",
+    "size": 81952,
+    "vermagic": "6.12.122-android16-6-g145223e478af-kevte89-nezha-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL",
+    "module": "qptf.ko",
+    "sha256": "ebc287e44df10d5f58f7c3000158755c52aa7a65ad934d6f14a61a52b9bf6aa4",
+    "size": 44144,
+    "vermagic": "6.12.122-android16-6-g145223e478af-kevte89-nezha-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL v2",
+    "module": "qrng_dlkm.ko",
+    "sha256": "8938e742f40f2fa806656f6bdfa3cef819f1256b6cdb39ada5b4f92bbbde44de",
+    "size": 30112,
+    "vermagic": "6.12.122-android16-6-g145223e478af-kevte89-nezha-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL",
+    "module": "qrtr-gunyah.ko",
+    "sha256": "21bd7a4400d4a84bc165fe15f249ed150287de457f4c8bce18236f0de898a57e",
+    "size": 36752,
+    "vermagic": "6.12.122-android16-6-g145223e478af-kevte89-nezha-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL v2",
+    "module": "qrtr-mhi.ko",
+    "sha256": "aee1fc383c251aa0021ec000cd8a04918dcff16c7fac625266f6d273a1269789",
+    "size": 18400,
+    "vermagic": "6.12.122-android16-6-g145223e478af-kevte89-nezha-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL v2",
+    "module": "qrtr-smd.ko",
+    "sha256": "1f53b79e0502add6e549034fd226ac47767717d20265d064126ccf2e301efe06",
+    "size": 17344,
+    "vermagic": "6.12.122-android16-6-g145223e478af-kevte89-nezha-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "Dual BSD/GPL",
+    "module": "qrtr.ko",
+    "sha256": "0e11756c5e1774a0802b81f6f08f4b28d9e5eb76dbf23a46a8690880e98d9718",
+    "size": 119400,
+    "vermagic": "6.12.122-android16-6-g145223e478af-kevte89-nezha-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL",
+    "module": "qsee_ipc_irq_bridge.ko",
+    "sha256": "0a6ec5c17ea87118a1dbe2792ef82e7c322782d536b30c47ef7769ef4ea32aef",
+    "size": 32976,
+    "vermagic": "6.12.122-android16-6-g145223e478af-kevte89-nezha-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL",
+    "module": "qseecom_proxy.ko",
+    "sha256": "ae6e7c6c3484b5de7d3f69dd4413d0a77c0b3eae69c2ae7837239a2a00b8145d",
+    "size": 15152,
+    "vermagic": "6.12.122-android16-6-g145223e478af-kevte89-nezha-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL",
+    "module": "qti-fixed-regulator.ko",
+    "sha256": "8a6a6217fc1c64f98852d07f5a2ba223ab3bd2ad6583756954da6d2775ae2913",
+    "size": 24384,
+    "vermagic": "6.12.122-android16-6-g145223e478af-kevte89-nezha-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL",
+    "module": "qti-glink-adc.ko",
+    "sha256": "5978b3590be58c93835284976f1954c314872de60fabca65e0f5a0634c86f144",
+    "size": 17736,
+    "vermagic": "6.12.122-android16-6-g145223e478af-kevte89-nezha-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL",
+    "module": "qti-ocp-notifier.ko",
+    "sha256": "8ea65e377070a2a2bc3204205ca500b1bef87656bd97e4d5a9043101712bc36b",
+    "size": 22488,
+    "vermagic": "6.12.122-android16-6-g145223e478af-kevte89-nezha-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL",
+    "module": "qti-regmap-debugfs.ko",
+    "sha256": "30126a6252fa81774dca6073c1037f8cbd3d3c66a70d41380cd66aad234cd6b2",
+    "size": 29064,
+    "vermagic": "6.12.122-android16-6-g145223e478af-kevte89-nezha-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL",
+    "module": "qti_amoled_ecm.ko",
+    "sha256": "c628c1f83e29f1e11a866b5ad0e6186d2ba58728747be9fe826b2578079ced83",
+    "size": 35064,
+    "vermagic": "6.12.122-android16-6-g145223e478af-kevte89-nezha-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL",
+    "module": "qti_battery_charger.ko",
+    "sha256": "85d4db5e6839647ed254b8e37955eb88473d74fd0b76efb41b3fe741b76ff19f",
+    "size": 73976,
+    "vermagic": "6.12.122-android16-6-g145223e478af-kevte89-nezha-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL",
+    "module": "qti_battery_debug.ko",
+    "sha256": "ea8250bbe585bb39309348f2c7f9b07ab517cb0c792962b0ad30972b9329fb4f",
+    "size": 35880,
+    "vermagic": "6.12.122-android16-6-g145223e478af-kevte89-nezha-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL",
+    "module": "qti_btl.ko",
+    "sha256": "4c481614ccaecbc09b41ca24f5f349d5c1633a15217cff4aa6e13cbf8ca168b3",
+    "size": 28240,
+    "vermagic": "6.12.122-android16-6-g145223e478af-kevte89-nezha-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL",
+    "module": "qti_cpufreq_cdev.ko",
+    "sha256": "c22997c536a3a5b2b5483ac45757d1f1e90e81ffe465d5219937a1eb449dd5d6",
+    "size": 20112,
+    "vermagic": "6.12.122-android16-6-g145223e478af-kevte89-nezha-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL",
+    "module": "qti_devfreq_cdev.ko",
+    "sha256": "75d57c61ebe9265e36a26cc7e8180131b08addb904435843cb1dff0bf2d8a14d",
+    "size": 15808,
+    "vermagic": "6.12.122-android16-6-g145223e478af-kevte89-nezha-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL",
+    "module": "qti_dynamic_hw_trip.ko",
+    "sha256": "e533b9925be94c6df58083851a46028fe33f711389671cbed475b576af896ba4",
+    "size": 16376,
+    "vermagic": "6.12.122-android16-6-g145223e478af-kevte89-nezha-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL",
+    "module": "qti_pmic_glink.ko",
+    "sha256": "c0ecae9454ffec03aeecdbfd7f3df3e63aa95ff101506bbe6f94bad2a83f3910",
+    "size": 42696,
+    "vermagic": "6.12.122-android16-6-g145223e478af-kevte89-nezha-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL",
+    "module": "qti_power_telemetry.ko",
+    "sha256": "b3aef38f62ae4416c69106dbbb21f781cbeee402894946b866ca930e1909f4ca",
+    "size": 40632,
+    "vermagic": "6.12.122-android16-6-g145223e478af-kevte89-nezha-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL",
+    "module": "qti_ptd_share.ko",
+    "sha256": "f3476599cb95a0d97d233e052ccff7d924e79ad09158f9077a773517072cc5b3",
+    "size": 19704,
+    "vermagic": "6.12.122-android16-6-g145223e478af-kevte89-nezha-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL",
+    "module": "qti_qmi_cdev.ko",
+    "sha256": "4bacdbe912bb4b058e78ef08fe28a3004068c77708eab96130ba0bdd5d7bc6d0",
+    "size": 32696,
+    "vermagic": "6.12.122-android16-6-g145223e478af-kevte89-nezha-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL",
+    "module": "qti_qmi_sensor_v2.ko",
+    "sha256": "2b86ad6a4c7257c5cc626e942c1a8919557cdd8cb6e0cb05fe3604501726062d",
+    "size": 34560,
+    "vermagic": "6.12.122-android16-6-g145223e478af-kevte89-nezha-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL",
+    "module": "qti_thermal_vendor_hooks.ko",
+    "sha256": "e9148ed76a91f9393e0b4274787a30c6cb17a204a34eb69b93e3ab90b3709092",
+    "size": 12328,
+    "vermagic": "6.12.122-android16-6-g145223e478af-kevte89-nezha-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL",
+    "module": "qti_userspace_cdev.ko",
+    "sha256": "57261b143f15359a3f3d86177fdcb8bf56b3762087f42a48df1cf65fbdb62645",
+    "size": 14656,
+    "vermagic": "6.12.122-android16-6-g145223e478af-kevte89-nezha-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL",
+    "module": "r8152.ko",
+    "sha256": "eca17a8cc68e47370f5d289c5eb0b6333cb12ee0cd7ed161d3d81dc7fbca9159",
+    "size": 327074,
+    "vermagic": "6.12.122-android16-6-g145223e478af-kevte89-nezha-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL",
+    "module": "r8153_ecm.ko",
+    "sha256": "0e245454d0c9fd62123521cab9e310986e077e0febd29f6fc0775ca3eb0172db",
+    "size": 19218,
+    "vermagic": "6.12.122-android16-6-g145223e478af-kevte89-nezha-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL v2",
+    "module": "radio-i2c-rtc6226-qca.ko",
+    "sha256": "becbf149503c8ec2dd7e37114f12d29ca4aedb975089ef0e61fd8efb47d710b8",
+    "size": 88584,
+    "vermagic": "6.12.122-android16-6-g145223e478af-kevte89-nezha-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL",
+    "module": "rdbg.ko",
+    "sha256": "c63156e0d3eaabeeb73e2463e9dd373291db140c2bc3a9fa6faab2d1c583442d",
+    "size": 37008,
+    "vermagic": "6.12.122-android16-6-g145223e478af-kevte89-nezha-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL v2",
+    "module": "reboot-mode.ko",
+    "sha256": "7b288e263540b799dc5f69a9a9afd5686890e60d0497f2c1cec41565bf5b7173",
+    "size": 16024,
+    "vermagic": "6.12.122-android16-6-g145223e478af-kevte89-nezha-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL",
+    "module": "redriver.ko",
+    "sha256": "87d6a292d7406debb41e01ec4cf967c90b4da758354d8b507fa10653c618bd70",
+    "size": 17560,
+    "vermagic": "6.12.122-android16-6-g145223e478af-kevte89-nezha-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL",
+    "module": "repeater-qti-pmic-eusb2.ko",
+    "sha256": "508e40b3ea7f4e29a0208f49a4beecbeeaa7fe7ac94c9808b0c04c2209642c8a",
+    "size": 38968,
+    "vermagic": "6.12.122-android16-6-g145223e478af-kevte89-nezha-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL",
+    "module": "repeater.ko",
+    "sha256": "b11d49b914a9e1dd84058fbd187b3de488acfd1e9236a23db7063913d3370dfb",
+    "size": 18864,
+    "vermagic": "6.12.122-android16-6-g145223e478af-kevte89-nezha-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL",
+    "module": "rfcomm.ko",
+    "sha256": "a84b58a95c23f985889b912d94ef31854e69d73890d9c05a0cd87d3f73e4a284",
+    "size": 176234,
+    "vermagic": "6.12.122-android16-6-g145223e478af-kevte89-nezha-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL",
+    "module": "rfkill.ko",
+    "sha256": "3a65868489a094c57a1470657ab53685662033880860ab190edf2bf4aae55fa8",
+    "size": 69442,
+    "vermagic": "6.12.122-android16-6-g145223e478af-kevte89-nezha-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL v2",
+    "module": "rmnet_aps.ko",
+    "sha256": "5fd7e3be143a2961d6c663bed9314001efc5b8c4e1aa964899a9bb61b9fd9653",
+    "size": 54392,
+    "vermagic": "6.12.122-android16-6-g145223e478af-kevte89-nezha-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL v2",
+    "module": "rmnet_core.ko",
+    "sha256": "4709fc07d0904cd227741720fd7616ca623431d5518cea0fc5f0acd0de679aff",
+    "size": 492704,
+    "vermagic": "6.12.122-android16-6-g145223e478af-kevte89-nezha-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL v2",
+    "module": "rmnet_ctl.ko",
+    "sha256": "247a9cd00ee91a82f6e2ba1e9d5a39fd994989a4a71f1c6e43cfc5132d4f8fce",
+    "size": 25544,
+    "vermagic": "6.12.122-android16-6-g145223e478af-kevte89-nezha-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL v2",
+    "module": "rmnet_mem.ko",
+    "sha256": "790add3d2951029b4a1e34db4cdd64145d31576b2d223fab9122139a0d24044c",
+    "size": 69120,
+    "vermagic": "6.12.122-android16-6-g145223e478af-kevte89-nezha-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL v2",
+    "module": "rmnet_offload.ko",
+    "sha256": "eb6b8e100c6e09611c9bffbefaa02cdcd3820d1f8b0475f4edbce72c5d3cc073",
+    "size": 40536,
+    "vermagic": "6.12.122-android16-6-g145223e478af-kevte89-nezha-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL v2",
+    "module": "rmnet_perf.ko",
+    "sha256": "c488460251328a086eec7365bcf9d1a1c5542bb0f02ef05f892554eca4e3fbe4",
+    "size": 67104,
+    "vermagic": "6.12.122-android16-6-g145223e478af-kevte89-nezha-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL v2",
+    "module": "rmnet_perf_tether.ko",
+    "sha256": "2f60e3372fd30bf17324e8fbce96024af23918f2e6709f7447172f705a5f88cb",
+    "size": 28248,
+    "vermagic": "6.12.122-android16-6-g145223e478af-kevte89-nezha-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL v2",
+    "module": "rmnet_sch.ko",
+    "sha256": "75862015795b1c595e7c5b183b4030535cd9a18912a40eedd77af5b037d784f2",
+    "size": 16904,
+    "vermagic": "6.12.122-android16-6-g145223e478af-kevte89-nezha-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL v2",
+    "module": "rmnet_shs.ko",
+    "sha256": "db433ce27bfd44864aae64531ed26918c3b9ca06fcbcf4852f4cabea77dc48db",
+    "size": 236784,
+    "vermagic": "6.12.122-android16-6-g145223e478af-kevte89-nezha-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL v2",
+    "module": "rmnet_wlan.ko",
+    "sha256": "34741a7d2662403f49f05a901df36488767508cbadaa08908af0b3426d3d9eac",
+    "size": 94856,
+    "vermagic": "6.12.122-android16-6-g145223e478af-kevte89-nezha-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL",
+    "module": "rpmh-regulator.ko",
+    "sha256": "223a7f956cae1dd83f3f63eca1afb9e3c9bdab5a90fe09fbfcf9e235e6cc3288",
+    "size": 51768,
+    "vermagic": "6.12.122-android16-6-g145223e478af-kevte89-nezha-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL v2",
+    "module": "rproc_qcom_common.ko",
+    "sha256": "e9aed04ee03726000022fc4ecc51fd16868438d2e74234286f377998a1bb18ff",
+    "size": 66400,
+    "vermagic": "6.12.122-android16-6-g145223e478af-kevte89-nezha-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL",
+    "module": "rss_monitor.ko",
+    "sha256": "85014b7cbe36575d27e77291bd973c0fd82d84b40fb5da93d54521f1a325073f",
+    "size": 50120,
+    "vermagic": "6.12.122-android16-6-g145223e478af-kevte89-nezha-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL v2",
+    "module": "rtc-pm8xxx.ko",
+    "sha256": "c2f1dcc22d0887aa645a07cc60a5f6c878522dcbccaf008d895f829e12f9a7fd",
+    "size": 24016,
+    "vermagic": "6.12.122-android16-6-g145223e478af-kevte89-nezha-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL v2",
+    "module": "rtg.ko",
+    "sha256": "01cc5a2bb18f3ce54d8fd2d3a4e8a1a2a5811de709677504699f28a946e60cfd",
+    "size": 20784,
+    "vermagic": "6.12.69-android16-6-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL",
+    "module": "rtl8150.ko",
+    "sha256": "93e57b76d9913997bbae2ac12c02b6f245cf3bd8bfd3171645ba8babb74f1d03",
+    "size": 41866,
+    "vermagic": "6.12.122-android16-6-g145223e478af-kevte89-nezha-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL",
+    "module": "rust_binder.ko",
+    "sha256": "1b851dfde197c198f58a0ce1b75f390abb7fb169225d3f2aa30617c34e0f3dc9",
+    "size": 812298,
+    "vermagic": "6.12.122-android16-6-g145223e478af-kevte89-nezha-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL v2",
+    "module": "sc7601.ko",
+    "sha256": "64a11fe0e4c13251c5981d78f2111729b7923b3d1eb4478d67ee2959a7c6c181",
+    "size": 27456,
+    "vermagic": "6.12.122-android16-6-g145223e478af-kevte89-nezha-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL v2",
+    "module": "sc8531.ko",
+    "sha256": "619faf827f93ca68cbd0b243e24701fcdf4f89a31b7195e9e4c8f2b9052ef162",
+    "size": 71176,
+    "vermagic": "6.12.69-android16-6-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL v2",
+    "module": "sc8581.ko",
+    "sha256": "b64634fa7f19a45224030146124e5b3b7105ed5a6495c298ad451aa1558010b9",
+    "size": 82264,
+    "vermagic": "6.12.69-android16-6-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL v2",
+    "module": "sc96281_charger.ko",
+    "sha256": "21f89d7ea321a4612e54f9f08f4194fe59d27d9407e518e5505561cc425d5b41",
+    "size": 332568,
+    "vermagic": "6.12.69-android16-6-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL v2",
+    "module": "scene_swappiness.ko",
+    "sha256": "249f71f354a0d49e3e3ae91a6aa7d39a5e9ebfed1c87c3cdf378d477f17a4dad",
+    "size": 20424,
+    "vermagic": "6.12.122-android16-6-g145223e478af-kevte89-nezha-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL v2",
+    "module": "sched-walt.ko",
+    "sha256": "886f25672ff2ee5eb231690928d52539a0e606b61e2726261817d3c75e11c6db",
+    "size": 1179000,
+    "vermagic": "6.12.69-android16-6-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL",
+    "module": "sdca_registers_dlkm.ko",
+    "sha256": "498bf078a86ee8de213cd2497a48555dd6e0e59d8a71e284349a868dc83c162b",
+    "size": 22496,
+    "vermagic": "6.12.122-android16-6-g145223e478af-kevte89-nezha-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL v2",
+    "module": "sdhci-msm.ko",
+    "sha256": "ba5abc7ed935d6527a10ecfae52f3e293f1aa4ab1f334fc02dea143d53d716b6",
+    "size": 116752,
+    "vermagic": "6.12.122-android16-6-g145223e478af-kevte89-nezha-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL",
+    "module": "secure_buffer.ko",
+    "sha256": "320ca31255854282d3435a8865eacfeb647d026c4c015c6000ddc0349d6db07e",
+    "size": 52224,
+    "vermagic": "6.12.122-android16-6-g145223e478af-kevte89-nezha-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL",
+    "module": "sg.ko",
+    "sha256": "ec6df88486f74d53b38cc89bd70162e478f5a57187e289e187f0d90a1695370c",
+    "size": 85504,
+    "vermagic": "6.12.122-android16-6-g145223e478af-kevte89-nezha-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL",
+    "module": "si_core_module.ko",
+    "sha256": "114ed1a47db25f340e26a75a8935067e0239e3e0b5086c0201e6c7055cb30018",
+    "size": 111856,
+    "vermagic": "6.12.122-android16-6-g145223e478af-kevte89-nezha-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL",
+    "module": "sia91xx_dlkm.ko",
+    "sha256": "0fd7090c3cc463db69b9d652a8dce82b4e97ed033db0030661efac28c440ef7f",
+    "size": 180488,
+    "vermagic": "6.12.122-android16-6-g145223e478af-kevte89-nezha-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL",
+    "module": "sia91xx_tuning_dlkm.ko",
+    "sha256": "4741e084e5ae432eb7e763f804d5c5bac6045d065bffb9a3692815d9f2f2cdae",
+    "size": 29544,
+    "vermagic": "6.12.122-android16-6-g145223e478af-kevte89-nezha-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL v2",
+    "module": "sla.ko",
+    "sha256": "3226d3fbee7a61d8a751593354b54f9507352472d111fd6035889f86f5e15202",
+    "size": 47880,
+    "vermagic": "6.12.122-android16-6-g145223e478af-kevte89-nezha-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL",
+    "module": "slc_mpam.ko",
+    "sha256": "917c51fcd250ab63ddd8cb8c74bed813e26867c18fd8f8d3e990efb9440dae4b",
+    "size": 28112,
+    "vermagic": "6.12.122-android16-6-g145223e478af-kevte89-nezha-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL",
+    "module": "slc_perfmon.ko",
+    "sha256": "1ab4996fee718b408a67ce896849e8e9b86d8459677518a0c48973ef2a908ea4",
+    "size": 43344,
+    "vermagic": "6.12.122-android16-6-g145223e478af-kevte89-nezha-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL",
+    "module": "slcan.ko",
+    "sha256": "4ae2cb46b5bf3ae1a47f6ee099b8e899af9ce4e9791172caf7334f3d736dab5f",
+    "size": 41178,
+    "vermagic": "6.12.122-android16-6-g145223e478af-kevte89-nezha-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "Dual BSD/GPL",
+    "module": "slhc.ko",
+    "sha256": "f863ab495fe3dfd7ec7a4d5f0925d0b7262236d9e1045ebc76a9ec171e83d2ce",
+    "size": 24530,
+    "vermagic": "6.12.122-android16-6-g145223e478af-kevte89-nezha-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL v2",
+    "module": "slim-qcom-ngd-ctrl.ko",
+    "sha256": "24e4b9a15b9cefc1d18fef108a33efebd34a6999f62da083cf91c6f2d69b40a8",
+    "size": 112464,
+    "vermagic": "6.12.122-android16-6-g145223e478af-kevte89-nezha-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL v2",
+    "module": "slimbus.ko",
+    "sha256": "543082ac1bac64a442169cf96fc53dd2f14a7418cb66089959386bfcf0f94939",
+    "size": 55264,
+    "vermagic": "6.12.122-android16-6-g145223e478af-kevte89-nezha-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL",
+    "module": "smcinvoke_dlkm.ko",
+    "sha256": "0eead5394a60a130549402f904ce278f257e0fb0bae9924af27cad76d0205ccd",
+    "size": 141648,
+    "vermagic": "6.12.122-android16-6-g145223e478af-kevte89-nezha-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL v2",
+    "module": "smem-mailbox.ko",
+    "sha256": "ee7fda8614b331b8dc33e673230b262a9058b84f2a576f91b8be09bb28c3135e",
+    "size": 29856,
+    "vermagic": "6.12.122-android16-6-g145223e478af-kevte89-nezha-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL v2",
+    "module": "smem.ko",
+    "sha256": "a226f92a66099e4284805a2e00b4e2bd2eab6fce48951d1206e6b662704762bd",
+    "size": 36112,
+    "vermagic": "6.12.122-android16-6-g145223e478af-kevte89-nezha-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL v2",
+    "module": "smmu_proxy_dlkm.ko",
+    "sha256": "e47827cba99f32493d45657d95bc403c9dc808e73cc1344ac70e99b7f3d1c988",
+    "size": 40352,
+    "vermagic": "6.12.122-android16-6-g145223e478af-kevte89-nezha-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL v2",
+    "module": "smp2p.ko",
+    "sha256": "0f4ec879ae67d55c35da873dad37acfe67cb83c595f1fc883c1ce3b62adb54f9",
+    "size": 38872,
+    "vermagic": "6.12.122-android16-6-g145223e478af-kevte89-nezha-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL",
+    "module": "smp2p_sleepstate.ko",
+    "sha256": "ccde2f8e495e8bd2e1018d076a8460a60e19663f7bab19adda85e39fc4ca81d1",
+    "size": 16040,
+    "vermagic": "6.12.122-android16-6-g145223e478af-kevte89-nezha-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL",
+    "module": "snd-hda-codec-hdmi.ko",
+    "sha256": "b918b929f2d54d4cd40837a489c49b8b12b40ced75f0379e09dda16ae58b96d5",
+    "size": 146682,
+    "vermagic": "6.12.122-android16-6-g145223e478af-kevte89-nezha-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL v2",
+    "module": "snd-soc-audio-graph-card.ko",
+    "sha256": "f297c038f7bb5d83dab939613c84a57c4634afacf499b8b9315d5f059e2d8a40",
+    "size": 35466,
+    "vermagic": "6.12.122-android16-6-g145223e478af-kevte89-nezha-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL v2",
+    "module": "snd-soc-cs40l26.ko",
+    "sha256": "ef10a0d9775af4bb8a984afab73fa19bb3180ab76fed6d4efd926c754a6d53f0",
+    "size": 68904,
+    "vermagic": "6.12.122-android16-6-g145223e478af-kevte89-nezha-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL v2",
+    "module": "snd-soc-simple-card-utils.ko",
+    "sha256": "76a3da73520758e9a62e9d41ae70a8903777ff8f42561b22153bc90764fe4988",
+    "size": 53434,
+    "vermagic": "6.12.122-android16-6-g145223e478af-kevte89-nezha-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL",
+    "module": "snd-usb-audio-qmi.ko",
+    "sha256": "96aa1a6f9c4a4e4d1cf9515b9b030abe29e3b7f9a9d318da5a9d7b771555d963",
+    "size": 77496,
+    "vermagic": "6.12.122-android16-6-g145223e478af-kevte89-nezha-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL v2",
+    "module": "snd_event_dlkm.ko",
+    "sha256": "656e76dc55eee0973750396191ddbc733e50a69af7c75c80e7ee4417e3882e72",
+    "size": 28120,
+    "vermagic": "6.12.122-android16-6-g145223e478af-kevte89-nezha-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL v2",
+    "module": "socinfo.ko",
+    "sha256": "80ac881802a2d78f08f14e8a18f9e3af724783f872966f243ab38e288a937057",
+    "size": 99584,
+    "vermagic": "6.12.122-android16-6-g145223e478af-kevte89-nezha-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL v2",
+    "module": "spcom.ko",
+    "sha256": "1241de6265555c7e210768a5feb7aa1d80d08df7e2005aa299374b2be1463cc0",
+    "size": 184440,
+    "vermagic": "6.12.122-android16-6-g145223e478af-kevte89-nezha-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL v2",
+    "module": "spf_core_dlkm.ko",
+    "sha256": "b85b552bdf673c1056609a4a568307021e5b7a44f6184748465f284e594424fb",
+    "size": 35520,
+    "vermagic": "6.12.122-android16-6-g145223e478af-kevte89-nezha-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL v2",
+    "module": "spi-geni-qcom.ko",
+    "sha256": "330c1884b9153e442f013ffb18364f8ecd23b82e68d19cf5ae72dea6de0e0663",
+    "size": 37000,
+    "vermagic": "6.12.122-android16-6-g145223e478af-kevte89-nezha-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL",
+    "module": "spi-msm-geni.ko",
+    "sha256": "55ac09cbbf0d44e5ac007f723d9c8db6761efc082114659ec57791dd17b92412",
+    "size": 122424,
+    "vermagic": "6.12.122-android16-6-g145223e478af-kevte89-nezha-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL v2",
+    "module": "spi_cnss_proto.ko",
+    "sha256": "242485469e49cb561fe1fbd9a1077f887b0357622961c34e241cf78e09b9b9f6",
+    "size": 214656,
+    "vermagic": "6.12.122-android16-6-g145223e478af-kevte89-nezha-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL",
+    "module": "spmi-pmic-arb-debug.ko",
+    "sha256": "92aa4b19b7ef030223a5d5d6f18b701317e16e02fb6a4b234fafb1644dba7bcb",
+    "size": 25272,
+    "vermagic": "6.12.122-android16-6-g145223e478af-kevte89-nezha-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL v2",
+    "module": "spmi-pmic-arb.ko",
+    "sha256": "843dd5904e27ced964fae7386c8b27ee8418e07ebcdde32b6865ce412e8fcc31",
+    "size": 66960,
+    "vermagic": "6.12.122-android16-6-g145223e478af-kevte89-nezha-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL",
+    "module": "spmi-pmic-err-debug.ko",
+    "sha256": "49ee775d1358ea698a8ba305da7677f18b2d7e1ca41eaea2d5c4418547d85819",
+    "size": 18160,
+    "vermagic": "6.12.122-android16-6-g145223e478af-kevte89-nezha-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL",
+    "module": "sps_drv.ko",
+    "sha256": "f409444d6b8143483b575a90ddb5f6d46f77dd68aa8e4e4b40dc1b90bde16112",
+    "size": 473904,
+    "vermagic": "6.12.122-android16-6-g145223e478af-kevte89-nezha-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL v2",
+    "module": "spss_utils.ko",
+    "sha256": "54577ad5002186fb181f7cf6e6d2451de049f8380198e42cb0b94fb5ee62c814",
+    "size": 58904,
+    "vermagic": "6.12.122-android16-6-g145223e478af-kevte89-nezha-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL v2",
+    "module": "stm_console.ko",
+    "sha256": "9abf2a5bb605adc1184e742d8e7b2c20741321ed898d86617ad6d889e675a39c",
+    "size": 12672,
+    "vermagic": "6.12.122-android16-6-g145223e478af-kevte89-nezha-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL v2",
+    "module": "stm_core.ko",
+    "sha256": "47c5591206da57f2bc9e2b72f8399d7e9fd7dc5d9870091c5609268eead2e552",
+    "size": 69168,
+    "vermagic": "6.12.122-android16-6-g145223e478af-kevte89-nezha-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL v2",
+    "module": "stm_ftrace.ko",
+    "sha256": "931c1df162fb26d8a884bc6c6af8c252d163195003ecbd75b27c59b40917cc5d",
+    "size": 13608,
+    "vermagic": "6.12.122-android16-6-g145223e478af-kevte89-nezha-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL v2",
+    "module": "stm_heartbeat.ko",
+    "sha256": "4edd0883d649b5ec3c1ee4b673e09fbcd47200bc00b31d384a1f916a5497741b",
+    "size": 14712,
+    "vermagic": "6.12.122-android16-6-g145223e478af-kevte89-nezha-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL",
+    "module": "stm_nfc_i2c.ko",
+    "sha256": "779feb8b2bc487bdce38e51b329ebc0749dead61a95c759eb6fc7d0a463a5972",
+    "size": 51856,
+    "vermagic": "6.12.122-android16-6-g145223e478af-kevte89-nezha-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL",
+    "module": "stm_p_ost.ko",
+    "sha256": "ff72457db07cd7fd477f92731d736891cec4fb553b62a6106df89981fff786e8",
+    "size": 15688,
+    "vermagic": "6.12.122-android16-6-g145223e478af-kevte89-nezha-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL v2",
+    "module": "stm_st54se_gpio.ko",
+    "sha256": "c40306b12f153484df2687a20303fbcef8c4de472619562796c9f27215c5b8b4",
+    "size": 19040,
+    "vermagic": "6.12.122-android16-6-g145223e478af-kevte89-nezha-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL",
+    "module": "stmvl53l5.ko",
+    "sha256": "878b8041fa2fc63bf409aa429eb98503cf5385a6cfebec9706712ee4c891e568",
+    "size": 83048,
+    "vermagic": "6.12.122-android16-6-g145223e478af-kevte89-nezha-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL",
+    "module": "stub-regulator.ko",
+    "sha256": "3ba0b70eefb2e53749d4cb639bcc230f2e63d222e37fbf44d934eb5f37895185",
+    "size": 16296,
+    "vermagic": "6.12.122-android16-6-g145223e478af-kevte89-nezha-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL v2",
+    "module": "stub_dlkm.ko",
+    "sha256": "de50fd42d21ac917cfe25fcc798763772d7a5145baf86ccdcaf9b8f7a6001331",
+    "size": 13200,
+    "vermagic": "6.12.122-android16-6-g145223e478af-kevte89-nezha-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL",
+    "module": "swinfo.ko",
+    "sha256": "a4e3590cc54a4fe0cd94b630c9673cc8b2d025ea9111d5482042b943c36b36c4",
+    "size": 18816,
+    "vermagic": "6.12.122-android16-6-g145223e478af-kevte89-nezha-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL v2",
+    "module": "swr_ctrl_dlkm.ko",
+    "sha256": "dd278a2f0102a1b9c2d8d0846599b7d249326732ba8599c2c8346d67eb29d58f",
+    "size": 140120,
+    "vermagic": "6.12.122-android16-6-g145223e478af-kevte89-nezha-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL v2",
+    "module": "swr_dlkm.ko",
+    "sha256": "ab2c92bc3431c131b35226cea2ac20af60acc19f627c893afc9987eb8d702b86",
+    "size": 70200,
+    "vermagic": "6.12.122-android16-6-g145223e478af-kevte89-nezha-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL v2",
+    "module": "swr_dmic_dlkm.ko",
+    "sha256": "d9b51aaa8278a763eeae0811b26559b29044c3a4460cd8a2e976847147ec708c",
+    "size": 45656,
+    "vermagic": "6.12.122-android16-6-g145223e478af-kevte89-nezha-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL v2",
+    "module": "swr_haptics_dlkm.ko",
+    "sha256": "8d376a67783e72ed4f92ed6f2e9abf56140a1d5a04b9369eda510e763ac3fabf",
+    "size": 45896,
+    "vermagic": "6.12.122-android16-6-g145223e478af-kevte89-nezha-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL v2",
+    "module": "synaptics_tcm2.ko",
+    "sha256": "f196d8c356787e64c434469804d4a248594899d9aacce639dabb35e7c239b03d",
+    "size": 630264,
+    "vermagic": "6.12.122-android16-6-g145223e478af-kevte89-nezha-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL v2",
+    "module": "sync_fence.ko",
+    "sha256": "7360e048dcb85a98b18bd0a6b27efbcf8c22794f2f7175aa2749822e367d606e",
+    "size": 45192,
+    "vermagic": "6.12.122-android16-6-g145223e478af-kevte89-nezha-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL v2",
+    "module": "synx-driver.ko",
+    "sha256": "eaeb6e29c1988e713a32cd3f6a4083aa2f71ddb19d59232daa33899258950e29",
+    "size": 456176,
+    "vermagic": "6.12.122-android16-6-g145223e478af-kevte89-nezha-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL",
+    "module": "sys_pm_vx.ko",
+    "sha256": "8e3720e28b3c549647658635ebf4ee4374a0b33a8c40576b7be68ffd5ef0f07e",
+    "size": 47608,
+    "vermagic": "6.12.122-android16-6-g145223e478af-kevte89-nezha-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL",
+    "module": "sysmon_subsystem_stats.ko",
+    "sha256": "2564551e6246cafc2615f62a1a6765473caa8717e5aac51f5d45363fa37ca15e",
+    "size": 62504,
+    "vermagic": "6.12.122-android16-6-g145223e478af-kevte89-nezha-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL",
+    "module": "tango32.ko",
+    "sha256": "4a8557a46a8b8156986deb3faee54ad35a878d58d6ed5daeae10acd8f0056623",
+    "size": 30936,
+    "vermagic": "6.12.122-android16-6-g145223e478af-kevte89-nezha-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL v2",
+    "module": "tas25xx_dlkm.ko",
+    "sha256": "a5a79a7ef9f4f8b8feb669cd3f77f68e006a959003040f4baabbbd397cf343ee",
+    "size": 199176,
+    "vermagic": "6.12.122-android16-6-g145223e478af-kevte89-nezha-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL",
+    "module": "task_attribute.ko",
+    "sha256": "9180043121ffef8570a8ccf120d17dd073e52a4ad7f3f0893362300a77af07a3",
+    "size": 25784,
+    "vermagic": "6.12.122-android16-6-g145223e478af-kevte89-nezha-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL",
+    "module": "tcsrcc-canoe.ko",
+    "sha256": "095823e40a3ccc4cdeabe98ac2f65f80b3253d6346d6f3c4316a46b00d6c4177",
+    "size": 14760,
+    "vermagic": "6.12.122-android16-6-g145223e478af-kevte89-nezha-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL",
+    "module": "tcsrcc-chora.ko",
+    "sha256": "b64b6e1de4070fb20a426c0d72fbe7c6992e5251393af00dfea7e4250bc8507f",
+    "size": 14760,
+    "vermagic": "6.12.122-android16-6-g145223e478af-kevte89-nezha-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL",
+    "module": "thermal_config.ko",
+    "sha256": "dc73db078bc884aba70ec80dbe4d3b91a8a9672538c927617fa25fe15288ee60",
+    "size": 27344,
+    "vermagic": "6.12.122-android16-6-g145223e478af-kevte89-nezha-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL v2",
+    "module": "thermal_pause.ko",
+    "sha256": "138129442070746edaee7644af48531e310eed18139d2d89f1af57d100a8faab",
+    "size": 27664,
+    "vermagic": "6.12.122-android16-6-g145223e478af-kevte89-nezha-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "Dual BSD/GPL",
+    "module": "tipc.ko",
+    "sha256": "f8aeb3a1ba62364ecfbc9f4d3a6ce233f76981e6b3d94c8ab8f87b9c277496d1",
+    "size": 741970,
+    "vermagic": "6.12.122-android16-6-g145223e478af-kevte89-nezha-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "Dual BSD/GPL",
+    "module": "tipc_diag.ko",
+    "sha256": "6cedb2d6b3b156818e65c900f73f383646df4f7c026e5245120b9477ad2469a2",
+    "size": 16058,
+    "vermagic": "6.12.122-android16-6-g145223e478af-kevte89-nezha-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL",
+    "module": "tmecom-intf_dlkm.ko",
+    "sha256": "6824924ba75628b7092cd996ca658f0178173c05ff72dbba5460f4c89c20e345",
+    "size": 21336,
+    "vermagic": "6.12.122-android16-6-g145223e478af-kevte89-nezha-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL v2",
+    "module": "tz_log_dlkm.ko",
+    "sha256": "8dd609e72b2e18b8b2063e48bae412ef283acd1bca60f5fd9e5dace0f9b6c633",
+    "size": 72728,
+    "vermagic": "6.12.122-android16-6-g145223e478af-kevte89-nezha-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL",
+    "module": "ucsi_qti_glink.ko",
+    "sha256": "2ee63296c524b32628e0f5763ec6bd06c9442dea55e81a33d96514f93a57df9d",
+    "size": 29736,
+    "vermagic": "6.12.122-android16-6-g145223e478af-kevte89-nezha-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL",
+    "module": "ufs-qcom.ko",
+    "sha256": "02da6ea7fba6977bb78d5c22a92ee4b687de145acad6cf12ebc4bad1680ca235",
+    "size": 1111576,
+    "vermagic": "6.12.69-android16-6-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL v2",
+    "module": "ufs_ffu.ko",
+    "sha256": "9ae6c9789031bfbdb25432f929c0c8b121a853ea6d0e38ad0cbcbc65c2dac598",
+    "size": 11219808,
+    "vermagic": "6.12.122-android16-6-g145223e478af-kevte89-nezha-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL",
+    "module": "ufshcd-crypto-qti.ko",
+    "sha256": "b631aa1cafa08e05061d03b6eaaae457881b140aebcd441e84f5f17c4e61a5f4",
+    "size": 16704,
+    "vermagic": "6.12.69-android16-6-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL",
+    "module": "unfairmem.ko",
+    "sha256": "a70b185e8bf914f1c709d44581f47fa13b21721d1577267c4996d5f6cfef2357",
+    "size": 24016,
+    "vermagic": "6.12.122-android16-6-g145223e478af-kevte89-nezha-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL",
+    "module": "usb_f_ccid.ko",
+    "sha256": "b1b018e17c1012f895eca77d7392963b4f0f18e88651bc7e38647598a48d43dc",
+    "size": 46584,
+    "vermagic": "6.12.122-android16-6-g145223e478af-kevte89-nezha-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL",
+    "module": "usb_f_cdev.ko",
+    "sha256": "6977286b793c25cc120a1b5d9dfdd4f599ee77405bc3d04b6ce4a248e1e2745c",
+    "size": 67496,
+    "vermagic": "6.12.122-android16-6-g145223e478af-kevte89-nezha-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL",
+    "module": "usb_f_gsi.ko",
+    "sha256": "a685c8702dfa7c59faa8f78d14fbf3178ad7c88c34e3d8e980e672aa96a11108",
+    "size": 167144,
+    "vermagic": "6.12.122-android16-6-g145223e478af-kevte89-nezha-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL",
+    "module": "usb_f_qdss.ko",
+    "sha256": "be05d189988118a45db3cea1029d51018362b98fc8dd878286207b791fc02944",
+    "size": 52672,
+    "vermagic": "6.12.122-android16-6-g145223e478af-kevte89-nezha-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL",
+    "module": "usbmon.ko",
+    "sha256": "e6a331586bcbd577b749a2b4ef51ee5bcd086b952152f429f71f8b286c0cd445",
+    "size": 99194,
+    "vermagic": "6.12.122-android16-6-g145223e478af-kevte89-nezha-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL",
+    "module": "usbnet.ko",
+    "sha256": "4193167865de5a3eb4f80d25fc374f9c3acc0d8d52a07bd17a618c3e88907091",
+    "size": 92010,
+    "vermagic": "6.12.122-android16-6-g145223e478af-kevte89-nezha-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL v2",
+    "module": "usbserial.ko",
+    "sha256": "8ae8fb64e1b4571fe70cee3084982db04068a0e1545d726d051938ca61d36e16",
+    "size": 97106,
+    "vermagic": "6.12.122-android16-6-g145223e478af-kevte89-nezha-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "Dual BSD/GPL",
+    "module": "vcan.ko",
+    "sha256": "7226f5e16cf5ecceb060404c23755cea4290fbe33e50596012acdebcea3f2ba4",
+    "size": 19362,
+    "vermagic": "6.12.122-android16-6-g145223e478af-kevte89-nezha-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL",
+    "module": "vcpu_stall_detector.ko",
+    "sha256": "eff127364f8996344e4c0810a4163d1f0f2aa3b8037ae1797105e76a8433bcf8",
+    "size": 21866,
+    "vermagic": "6.12.122-android16-6-g145223e478af-kevte89-nezha-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL",
+    "module": "videocc-canoe.ko",
+    "sha256": "088112831bb0081902c9acd28bc7be9e3b3817e79943a915489e5839f8db2ef8",
+    "size": 49904,
+    "vermagic": "6.12.122-android16-6-g145223e478af-kevte89-nezha-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL",
+    "module": "videocc-chora.ko",
+    "sha256": "95f9989dec1ad65c46ce651efc3314e0d3c8dc18085bc0b93c0dc4b630f30c18",
+    "size": 28048,
+    "vermagic": "6.12.122-android16-6-g145223e478af-kevte89-nezha-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL v2",
+    "module": "vip_sched.ko",
+    "sha256": "6abdecd3771a70465fe496f837e3c650227411cafb58d1fb294591819557599e",
+    "size": 102208,
+    "vermagic": "6.12.69-android16-6-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL",
+    "module": "virtio_balloon.ko",
+    "sha256": "462a1d6637e1f36fff1e564c5826e3eef8c199636992560bc15599cf3647db0d",
+    "size": 50074,
+    "vermagic": "6.12.122-android16-6-g145223e478af-kevte89-nezha-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL",
+    "module": "virtio_blk.ko",
+    "sha256": "bce9863ceceba85140fea2b1438f76074cc3c84f30e22e74d4f77c8a9837017b",
+    "size": 57178,
+    "vermagic": "6.12.122-android16-6-g145223e478af-kevte89-nezha-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL",
+    "module": "virtio_console.ko",
+    "sha256": "214ba8ef908f1182d56021ff8b2de73df2a1273830ab4160c13530838d193ae1",
+    "size": 82170,
+    "vermagic": "6.12.122-android16-6-g145223e478af-kevte89-nezha-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL",
+    "module": "virtio_pci.ko",
+    "sha256": "440ecb23baefd9366645a6a6cac7318cc0ae57f1bf47eddc954d5276bbb21c2d",
+    "size": 76562,
+    "vermagic": "6.12.122-android16-6-g145223e478af-kevte89-nezha-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL",
+    "module": "virtio_pci_legacy_dev.ko",
+    "sha256": "bfbd41a2a85ba41b135802d9c726a3605951f5780d8917a543e092ad16394692",
+    "size": 23162,
+    "vermagic": "6.12.122-android16-6-g145223e478af-kevte89-nezha-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL",
+    "module": "virtio_pci_modern_dev.ko",
+    "sha256": "8711dca1251b645929ee61c1a461688c0942a5dc35cfdd36648d68e289f7c239",
+    "size": 37010,
+    "vermagic": "6.12.122-android16-6-g145223e478af-kevte89-nezha-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL v2",
+    "module": "vmw_vsock_virtio_transport.ko",
+    "sha256": "c04695929ed75ba52f3031bd88fc83f887e8b49f70b69d13999ff0493c30a067",
+    "size": 45522,
+    "vermagic": "6.12.122-android16-6-g145223e478af-kevte89-nezha-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL",
+    "module": "wcd9378_dlkm.ko",
+    "sha256": "3ae31b0455651437610cbd839fd9eb46f58d1bf882ca0c3a24836fba1e40b29a",
+    "size": 483528,
+    "vermagic": "6.12.122-android16-6-g145223e478af-kevte89-nezha-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL",
+    "module": "wcd9378_slave_dlkm.ko",
+    "sha256": "a1511bf71722d5ebbf49998f53d7cb364a23153c99d8d2b91bdd6974ba0dfe15",
+    "size": 25440,
+    "vermagic": "6.12.122-android16-6-g145223e478af-kevte89-nezha-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL v2",
+    "module": "wcd937x_dlkm.ko",
+    "sha256": "80a643ce34c9ac48335b9fd585bd50d44fe906b0de3a6d15034f6c09baedc02b",
+    "size": 185936,
+    "vermagic": "6.12.122-android16-6-g145223e478af-kevte89-nezha-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL v2",
+    "module": "wcd937x_slave_dlkm.ko",
+    "sha256": "365acf7f77cc5dc7a64c409dd178aa07a4eceb6a194218464c35e490b8652898",
+    "size": 25792,
+    "vermagic": "6.12.122-android16-6-g145223e478af-kevte89-nezha-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL v2",
+    "module": "wcd938x_dlkm.ko",
+    "sha256": "99566e6f4c8bb46c87cff93fff4e5e309f545f7c91a3c93d5bb2ba4ef4a18ceb",
+    "size": 242712,
+    "vermagic": "6.12.122-android16-6-g145223e478af-kevte89-nezha-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL v2",
+    "module": "wcd938x_slave_dlkm.ko",
+    "sha256": "a7c009e7f3591a16f506fc913d0a50944f7b579573a2bdca17f18d262a46f112",
+    "size": 25920,
+    "vermagic": "6.12.122-android16-6-g145223e478af-kevte89-nezha-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL v2",
+    "module": "wcd939x_dlkm.ko",
+    "sha256": "e24394050f193f440fea79426d950d0e2a9214452c88691637f57e5ba9a7827a",
+    "size": 300672,
+    "vermagic": "6.12.122-android16-6-g145223e478af-kevte89-nezha-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL v2",
+    "module": "wcd939x_slave_dlkm.ko",
+    "sha256": "42016daed2c44e5f22c886276102d3b41a1ee90ddcf1a22343382bdea000b7c7",
+    "size": 27032,
+    "vermagic": "6.12.122-android16-6-g145223e478af-kevte89-nezha-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL v2",
+    "module": "wcd9xxx_dlkm.ko",
+    "sha256": "06236923f7d5531fab6682ee710b39f48be07cfd31b6662712c4fb5cb4e09a6f",
+    "size": 49552,
+    "vermagic": "6.12.122-android16-6-g145223e478af-kevte89-nezha-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL v2",
+    "module": "wcd_core_dlkm.ko",
+    "sha256": "a6aec05002d66173935c12f63021b9257c4322d0b1c4e2e8b5689f62bf77c266",
+    "size": 75064,
+    "vermagic": "6.12.122-android16-6-g145223e478af-kevte89-nezha-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL",
+    "module": "wcd_usbss_i2c.ko",
+    "sha256": "f2415d1fcc144357dcb8dd5b8e25a58421a3355b018f49af21be59f0da8ad201",
+    "size": 89200,
+    "vermagic": "6.12.122-android16-6-g145223e478af-kevte89-nezha-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL v2",
+    "module": "wlan_firmware_service.ko",
+    "sha256": "277ff24015112f69558b5550c2349155f8f022373236a3f3afed54b1722d4707",
+    "size": 106152,
+    "vermagic": "6.12.122-android16-6-g145223e478af-kevte89-nezha-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL",
+    "module": "wsa885x_i2c_dlkm.ko",
+    "sha256": "f8f10d9a462e3a809959c82b52a9b975fa551d6b0395880c943708ce3dfccc44",
+    "size": 52624,
+    "vermagic": "6.12.122-android16-6-g145223e478af-kevte89-nezha-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL v2",
+    "module": "wwan.ko",
+    "sha256": "3551ae07539c5befb9a96aefb9bc7544782d095900c7988794a4a9e4d222df09",
+    "size": 68346,
+    "vermagic": "6.12.122-android16-6-g145223e478af-kevte89-nezha-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL v2",
+    "module": "xhci-pci-renesas.ko",
+    "sha256": "14baa84a5c10cb7d3b81f27d6c6383a6e0678ad6847698866d90ed8c5e9ff14c",
+    "size": 26210,
+    "vermagic": "6.12.122-android16-6-g145223e478af-kevte89-nezha-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL",
+    "module": "xiaomi_rsmc.ko",
+    "sha256": "9a7e8ec31335dea94defae475b67da8e79a0d0a4f6ba900f4d1f389a346c2309",
+    "size": 157224,
+    "vermagic": "6.12.122-android16-6-g145223e478af-kevte89-nezha-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL",
+    "module": "xiaomi_touch.ko",
+    "sha256": "37c1f5c79d6a04ec6a9a008e3c1bc08ab11c0bdc76ca720e48e78f822acfd485",
+    "size": 237120,
+    "vermagic": "6.12.122-android16-6-g145223e478af-kevte89-nezha-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "GPL",
+    "module": "xm_usb_pri_interface.ko",
+    "sha256": "2a11a924f43533395da8c52504028f3a03879ff38f2d9947dc87c6baa3c69073",
+    "size": 51952,
+    "vermagic": "6.12.122-android16-6-g145223e478af-kevte89-nezha-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "Dual BSD/GPL",
+    "module": "zram.ko",
+    "sha256": "6737e77c46b0a5a998adf552c42191e97068c393c506d83679d24c320f13d166",
+    "size": 283744,
+    "vermagic": "6.12.69-android16-6-4k SMP preempt mod_unload modversions aarch64"
+  },
+  {
+    "license": "Dual BSD/GPL",
+    "module": "zsmalloc.ko",
+    "sha256": "350f7127f0a8cda912eea8dfe6d93dbf30e5b31832969aa44ee6161424eaed3e",
+    "size": 57600,
+    "vermagic": "6.12.69-android16-6-4k SMP preempt mod_unload modversions aarch64"
+  }
+]

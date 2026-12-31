@@ -1,0 +1,4 @@
+# SPDX-License-Identifier: GPL-2.0-only
+config NEZHA_DEBUG_EXT_SOURCE
+	tristate "Nezha kernel debug extensions"
+	depends on PROC_FS && OF && DMA_SHARED_BUFFER

@@ -317,6 +317,9 @@ show_attr(min_freq);
 static BWMON_ATTR_RW(min_freq);
 show_attr(max_freq);
 static BWMON_ATTR_RW(max_freq);
+show_attr(max_freq_max_mbps);
+store_attr(max_freq_max_mbps, 0U, UINT_MAX);
+static BWMON_ATTR_RW(max_freq_max_mbps);
 static BWMON_ATTR_RW(throttle_adj);
 show_attr(sample_ms);
 static BWMON_ATTR_RW(sample_ms);
@@ -392,6 +395,7 @@ static BWMON_ATTR_RW(mbps_zones);
 static struct attribute *bwmon_attrs[] = {
 	&min_freq.attr,
 	&max_freq.attr,
+	&max_freq_max_mbps.attr,
 	&cur_freq.attr,
 	&window_ms.attr,
 	&guard_band_mbps.attr,
@@ -735,6 +739,7 @@ static unsigned long get_bw_and_set_irq(struct hwmon_node *node,
 
 	node->wake = 0;
 	node->prev_req = req_mbps;
+	node->force_max_freq = meas_mbps > node->max_freq_max_mbps;
 
 	spin_unlock_irqrestore(&sample_irq_lock, flags);
 
@@ -807,10 +812,13 @@ static bool bwmon_update_cur_freq(struct hwmon_node *node)
 	new_freq.ab = MBPS_TO_KHZ(new_freq.ab, hw->dcvs_width);
 	new_freq.ib = MBPS_TO_KHZ(new_freq.ib, hw->dcvs_width);
 	new_freq.ib = max(new_freq.ib, node->min_freq);
-	new_freq.ib = min(new_freq.ib, node->max_freq);
+	new_freq.ib = min(new_freq.ib, node->force_max_freq ?
+			 node->hw_max_freq : node->max_freq);
 	/* sched_boost_freq is intentionally not limited by max_freq */
 	if (node->cur_sched_boost)
 		new_freq.ib = max(new_freq.ib, node->sched_boost_freq);
+	if (mi_dflt_get_bwmon_enable())
+		mi_dflt_bwmon_update_cur_freq_hook(new_freq.ib, DCVS_DDR);
 	primary_ib_mbps = KHZ_TO_MBPS(new_freq.ib, hw->dcvs_width);
 
 	if (new_freq.ib != node->cur_freqs[0].ib ||
@@ -889,6 +897,9 @@ static void bwmon_jiffies_update_cb(void *unused, void *extra)
 	bool sched_update = false, low_power_update = false;
 	int new_boost_state = -1;
 
+	if (mi_dflt_get_bwmon_enable())
+		return;
+
 	spin_lock_irqsave(&list_lock, flags);
 	list_for_each_entry(node, &hwmon_list, list) {
 		hw = node->hw;
@@ -908,12 +919,39 @@ static void bwmon_jiffies_update_cb(void *unused, void *extra)
 		else
 			node->use_low_power_io_percent = false;
 
-		delta_ns = now - hw->last_update_ts + HALF_TICK_NS;
-		if (delta_ns > ms_to_ktime(hw->node->window_ms)
-				|| sched_update || low_power_update) {
+		if (mi_dflt_get_bwmon_sample_start(hw->dcvs_hw) &&
+		    mi_dflt_get_bwmon_enable()) {
+			mi_dflt_set_bwmon_sample_start(hw->dcvs_hw, false);
 			queue_work(bwmon_wq, &hw->work);
 			hw->last_update_ts = now;
+		} else {
+			delta_ns = now - hw->last_update_ts + HALF_TICK_NS;
+			if (delta_ns > ms_to_ktime(hw->node->window_ms) ||
+			    sched_update || low_power_update) {
+				queue_work(bwmon_wq, &hw->work);
+				hw->last_update_ts = now;
+			}
 		}
+	}
+	spin_unlock_irqrestore(&list_lock, flags);
+}
+
+static void mi_dflt_bwmon_update_cb(void)
+{
+	struct hwmon_node *node;
+	struct bw_hwmon *hw;
+	unsigned long flags;
+	ktime_t now = ktime_get();
+
+	spin_lock_irqsave(&list_lock, flags);
+	list_for_each_entry(node, &hwmon_list, list) {
+		hw = node->hw;
+		if (!hw->is_active ||
+		    !mi_dflt_get_bwmon_sample_start(hw->dcvs_hw))
+			continue;
+		mi_dflt_set_bwmon_sample_start(hw->dcvs_hw, false);
+		queue_work(bwmon_wq, &hw->work);
+		hw->last_update_ts = now;
 	}
 	spin_unlock_irqrestore(&list_lock, flags);
 }
@@ -1022,6 +1060,7 @@ static int configure_hwmon_node(struct bw_hwmon *hwmon)
 	if (!node)
 		return -ENOMEM;
 	hwmon->node = node;
+	node->max_freq_max_mbps = UINT_MAX;
 
 	node->guard_band_mbps = 100;
 	node->decay_rate = 90;
@@ -2165,6 +2204,7 @@ static int init_and_start_bwmon(struct platform_device *pdev, struct bwmon *m)
 		}
 		register_trace_android_vh_jiffies_update(
 						bwmon_jiffies_update_cb, NULL);
+		register_mi_dflt_bw_update_cb(mi_dflt_bwmon_update_cb);
 	}
 	mutex_unlock(&bwmon_lock);
 	ret = start_monitor(&m->hw);

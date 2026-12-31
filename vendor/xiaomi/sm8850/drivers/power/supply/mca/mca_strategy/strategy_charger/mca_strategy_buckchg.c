@@ -2173,12 +2173,8 @@ strategy_buckchg_update_charge_status(struct strategy_buckchg_dev *info)
 	int icl = 0;
 	int ichg = 0;
 	int suspend = 0;
-#ifdef CONFIG_MCA_NEZHA_FG_SOURCE
 	bool charging_done = false;
 	int fg_ret;
-#else
-	int charging_done = 0;
-#endif
 	int adsp_icl = 0;
 
 	(void)platform_class_buckchg_ops_get_chg_status(MAIN_BUCK_CHARGER,
@@ -2217,13 +2213,9 @@ strategy_buckchg_update_charge_status(struct strategy_buckchg_dev *info)
 		break;
 	}
 
-#ifdef CONFIG_MCA_NEZHA_FG_SOURCE
 	fg_ret = strategy_class_fg_ops_get_charging_done(&charging_done);
 	if (fg_ret)
 		return fg_ret;
-#else
-	charging_done = strategy_class_fg_ops_get_charging_done();
-#endif
 	if (charging_done)
 		info->proc_data.chg_status = MCA_BUCK_CHG_STS_CHARGE_DONE;
 
@@ -3453,6 +3445,9 @@ static struct mca_smartchg_if_ops g_buck_smartchg_if_ops = {
 	.set_soc_limit_sts = strategy_buckchg_soc_limit_sts_callback,
 	.set_pwr_boost_sts = mca_charger_buckchg_pwr_boost_sts_callback,
 	.set_fcc = strategy_buckchg_smartchg_set_fcc_callback,
+#ifdef CONFIG_MCA_NEZHA_STRATEGY_SOURCE
+	.is_support_pps_100w = strategy_buckchg_is_support_pps_100w,
+#endif
 };
 
 static int strategy_buckchg_class_probe(struct platform_device *pdev)

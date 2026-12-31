@@ -1,0 +1,18 @@
+{
+  "repository": "kevte89/android_device_xiaomi_nezha-kernel",
+  "revision": "054c2814bc2aec0a69de9d5eccf51a51587a4ee8",
+  "source_path": "vendor_ramdisk/lib/modules/mca_strategy_fg_class.ko",
+  "firmware": "OS4.0.5.0.XPACNXM",
+  "status": "Actual unchanged original runtime provider; DDK build dependency only, not a source replacement.",
+  "metadata": "Exports, classes and namespaces extracted from this original ELF. No ELF, CRC, vermagic or signature modification.",
+  "validated_client_calls": [
+    "strategy_class_fg_ops_get_charging_done",
+    "strategy_class_fg_get_comp_rm",
+    "strategy_class_fg_get_comp_fcc"
+  ],
+  "contract": "Actual Nezha battery client and producer forward a writable bool charging-done output or 32-bit compensated-capacity output, with integer return status. Source client registers no callbacks and accesses no provider-private structures. Other shared imports retain the same public scalar call shape as the native client.",
+  "consumers": [
+    "mca_business_battery_comp.ko"
+  ],
+  "source_counted": false
+}

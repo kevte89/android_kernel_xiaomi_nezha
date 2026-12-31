@@ -10,7 +10,7 @@
     "repository": "https://github.com/MiCode/Xiaomi_Kernel_OpenSource",
     "branch": "nezha-w-oss",
     "base": "823bd8f905ead167227e5d79ed5c40070b6e3a68",
-    "maintained_revision": "4693dbcc8cd0be17d7e1eb8c8c1a4e6d093097c7",
+    "maintained_revision": "d9c4ecc91ac82a3b4eae51d1ff39f2753b55ea34",
     "licence": "Original SPDX and copyright notices; source-origins.json records additional driver origins"
   },
   "kleaf": {

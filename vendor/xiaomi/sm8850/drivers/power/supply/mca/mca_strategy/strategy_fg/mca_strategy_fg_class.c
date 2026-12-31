@@ -128,12 +128,15 @@ int strategy_class_fg_ops_get_soc_decimal(int *soc_decimal, int *rate)
 }
 EXPORT_SYMBOL(strategy_class_fg_ops_get_soc_decimal);
 
-bool strategy_class_fg_ops_get_charging_done(void)
+int strategy_class_fg_ops_get_charging_done(bool *charging_done)
 {
+	if (!charging_done)
+		return -EINVAL;
 	if (is_invalid_ops(strategy_fg_get_charging_done))
 		return -1;
 
-	return strategy_fg_class_ops_no_para(strategy_fg_get_charging_done);
+	return strategy_fg_class_ops_with_one_para(strategy_fg_get_charging_done,
+						 charging_done);
 }
 EXPORT_SYMBOL(strategy_class_fg_ops_get_charging_done);
 

@@ -37,26 +37,28 @@
 #define MCA_LOG_TAG "mca_battery_psy"
 #endif
 
+static bool battery_psy_cache_supply(struct power_supply **slot, const char *name)
+{
+	struct power_supply *psy;
+
+	if (READ_ONCE(*slot))
+		return true;
+	psy = power_supply_get_by_name(name);
+	if (!psy)
+		return false;
+	if (cmpxchg(slot, NULL, psy))
+		power_supply_put(psy);
+	return true;
+}
+
 static bool battery_psy_is_wls_available(struct batt_psy_info *info)
 {
-	if (!info->wls_psy)
-		info->wls_psy = power_supply_get_by_name("wireless");
-
-	if (!info->wls_psy)
-		return false;
-
-	return true;
+	return battery_psy_cache_supply(&info->wls_psy, "wireless");
 }
 
 static bool battery_psy_is_usb_available(struct batt_psy_info *info)
 {
-	if (!info->usb_psy)
-		info->usb_psy = power_supply_get_by_name("usb");
-
-	if (!info->usb_psy)
-		return false;
-
-	return true;
+	return battery_psy_cache_supply(&info->usb_psy, "usb");
 }
 
 static int get_prop_batt_health(struct batt_psy_info *info,
@@ -198,11 +200,6 @@ static int batt_psy_get_prop(struct power_supply *psy,
 		return 0;
 	}
 
-	if (!strategy_class_fg_ops_is_init_ok()) {
-		//mca_log_info("fg ic is not ok\n");
-		return -ENODATA;
-	}
-
 	if (!battery_psy_is_usb_available(info)) {
 		//mca_log_err("get usb psy fail\n");
 		return 0;
@@ -228,15 +225,11 @@ static int batt_psy_get_prop(struct power_supply *psy,
 
 		rc = power_supply_get_property(info->usb_psy,
 					       POWER_SUPPLY_PROP_ONLINE, pval);
-#ifdef CONFIG_MCA_NEZHA_FG_SOURCE
 		if (rc)
 			return rc;
 		rc = strategy_class_fg_ops_get_charging_done(&charging_done);
 		if (rc)
 			return rc;
-#else
-		charging_done = strategy_class_fg_ops_get_charging_done();
-#endif
 		if (pval->intval) {
 			uisoc = strategy_class_fg_ops_get_soc();
 			if (uisoc == 100 && charging_done)
@@ -394,6 +387,7 @@ static int batt_psy_prop_is_writeable(struct power_supply *psy,
 static const struct power_supply_desc _batt_psy_desc = {
 	.name = "battery",
 	.type = POWER_SUPPLY_TYPE_BATTERY,
+	.no_thermal = true,
 	.properties = batt_psy_props,
 	.num_properties = ARRAY_SIZE(batt_psy_props),
 	.get_property = batt_psy_get_prop,
@@ -406,7 +400,11 @@ static int power_supply_read_temp(struct thermal_zone_device *tzd, int *temp)
 	static int last_temp;
 	int t = 0;
 
-	strategy_class_fg_ops_get_thermal_temperature(&t);
+	int ret;
+
+	ret = strategy_class_fg_ops_get_thermal_temperature(&t);
+	if (ret)
+		return ret;
 	*temp = t * 100;
 	if (t != last_temp) {
 		last_temp = t;
@@ -420,6 +418,21 @@ static struct thermal_zone_device_ops psy_tzd_ops = {
 	.get_temp = power_supply_read_temp,
 };
 
+static int power_supply_read_batt_temp(struct thermal_zone_device *tzd, int *temp)
+{
+	int value, ret;
+
+	ret = strategy_class_fg_ops_get_temperature(&value);
+	if (ret)
+		return ret;
+	*temp = value * 100;
+	return 0;
+}
+
+static struct thermal_zone_device_ops batt_tzd_ops = {
+	.get_temp = power_supply_read_batt_temp,
+};
+
 static int battery_psy_init(struct batt_psy_info *info)
 {
 	struct power_supply_config batt_cfg = {};
@@ -428,17 +441,32 @@ static int battery_psy_init(struct batt_psy_info *info)
 
 	batt_cfg.drv_data = info;
 	batt_cfg.of_node = info->dev->of_node;
-	info->batt_psy = devm_power_supply_register(info->dev, &_batt_psy_desc,
+	info->batt_psy = power_supply_register(info->dev, &_batt_psy_desc,
 						    &batt_cfg);
 	if (IS_ERR(info->batt_psy)) {
 		mca_log_err("Couldn't register battery power supply\n");
-		return PTR_ERR(info->batt_psy);
+		rc = PTR_ERR(info->batt_psy);
+		info->batt_psy = NULL;
+		return rc;
 	}
 
 	info->tzd = thermal_tripless_zone_device_register(
 			info->batt_psy->desc->name, info->batt_psy, &psy_tzd_ops, &tzp);
+	if (IS_ERR(info->tzd)) {
+		rc = PTR_ERR(info->tzd);
+		info->tzd = NULL;
+		return rc;
+	}
 
-	return rc;
+	info->batt_tzd = thermal_tripless_zone_device_register(
+			"batt_temp", info->batt_psy, &batt_tzd_ops, NULL);
+	if (IS_ERR(info->batt_tzd)) {
+		rc = PTR_ERR(info->batt_tzd);
+		info->batt_tzd = NULL;
+		return rc;
+	}
+
+	return 0;
 }
 
 static int business_battery_dump_log_head(void *data, char *buf, int size)
@@ -450,11 +478,11 @@ static int business_battery_dump_log_head(void *data, char *buf, int size)
 static int business_battery_dump_log_context(void *data, char *buf, int size)
 {
 	struct batt_psy_info *info = (struct batt_psy_info *)data;
-	union power_supply_propval status;
-	union power_supply_propval soc;
-	union power_supply_propval volt;
-	union power_supply_propval curr;
-	union power_supply_propval temp;
+	union power_supply_propval status = {};
+	union power_supply_propval soc = {};
+	union power_supply_propval volt = {};
+	union power_supply_propval curr = {};
+	union power_supply_propval temp = {};
 	int soh = 0;
 
 	if (!info || !info->batt_psy)
@@ -481,6 +509,34 @@ static struct mca_log_charge_log_ops g_business_battery_log_ops = {
 	.dump_log_context = business_battery_dump_log_context,
 };
 
+static void business_battery_psy_release(void *data)
+{
+	struct batt_psy_info *info = data;
+
+	mca_log_charge_log_unregister(MCA_CHARGE_LOG_ID_BATTERY_INFO,
+				      &g_business_battery_log_ops, info);
+	if (info->batt_tzd) {
+		thermal_zone_device_unregister(info->batt_tzd);
+		info->batt_tzd = NULL;
+	}
+	if (info->tzd) {
+		thermal_zone_device_unregister(info->tzd);
+		info->tzd = NULL;
+	}
+	if (info->batt_psy) {
+		power_supply_unregister(info->batt_psy);
+		info->batt_psy = NULL;
+	}
+	if (info->wls_psy) {
+		power_supply_put(info->wls_psy);
+		info->wls_psy = NULL;
+	}
+	if (info->usb_psy) {
+		power_supply_put(info->usb_psy);
+		info->usb_psy = NULL;
+	}
+}
+
 struct batt_psy_info *business_battery_psy_init(struct device *dev)
 {
 	struct batt_psy_info *info;
@@ -494,15 +550,17 @@ struct batt_psy_info *business_battery_psy_init(struct device *dev)
 	rc = battery_psy_init(info);
 	if (rc < 0) {
 		mca_log_err("Couldn't init battery psy rc=%d\n", rc);
+		business_battery_psy_release(info);
 		return NULL;
 	}
 
-	info->usb_psy = power_supply_get_by_name("usb");
-	if (!info->usb_psy)
-		mca_log_err("get usb psy fail\n");
+	rc = devm_add_action_or_reset(dev, business_battery_psy_release, info);
+	if (rc)
+		return NULL;
 
-	info->wls_psy = power_supply_get_by_name("wireless");
-	if (!info->wls_psy)
+	if (!battery_psy_is_usb_available(info))
+		mca_log_err("get usb psy fail\n");
+	if (!battery_psy_is_wls_available(info))
 		mca_log_err("get wls psy fail\n");
 
 	mca_log_charge_log_register(MCA_CHARGE_LOG_ID_BATTERY_INFO,
@@ -516,7 +574,8 @@ void business_battery_psy_deinit(struct batt_psy_info *info)
 	if (!info || !info->batt_psy)
 		return;
 
-	power_supply_unregister(info->batt_psy);
+	devm_remove_action(info->dev, business_battery_psy_release, info);
+	business_battery_psy_release(info);
 }
 
 /*

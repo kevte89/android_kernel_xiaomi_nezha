@@ -229,8 +229,9 @@ static int mca_charge_if_op_get(unsigned int sys_type, int chg_type, char *buf)
 	if (ret)
 		return ret;
 
-	scnprintf(buf, MCA_CHARGE_IF_MAX_RW_BUFF, "%s %s\n",
-		  mca_charge_if_get_type_name(chg_type), value_buf);
+	scnprintf(buf, MCA_CHARGE_IF_MAX_RW_BUFF, "%s %.*s\n",
+		  mca_charge_if_get_type_name(chg_type),
+		  (int)sizeof(value_buf), value_buf);
 
 	return 0;
 }
@@ -271,6 +272,9 @@ static int mca_charge_ship_mode_show(bool *pdata)
 	struct mca_charge_if_ops *if_ops =
 		mca_charge_if_get_ops(MCA_CHARGE_IF_CHG_TYPE_BUCK);
 	int ret = 0;
+
+	if (!if_ops)
+		return -ENODEV;
 
 	if (if_ops->get_ship_mode_status)
 		ret = if_ops->get_ship_mode_status(pdata, if_ops->data);
@@ -317,6 +321,7 @@ static ssize_t mca_charge_if_sysfs_show(struct device *dev,
 {
 	struct mca_sysfs_attr_info *info = NULL;
 	char rd_buf[MCA_CHARGE_IF_MAX_RW_BUFF] = { 0 };
+	ssize_t len = 0;
 	int i;
 	int ret;
 	bool val = false;
@@ -339,11 +344,13 @@ static ssize_t mca_charge_if_sysfs_show(struct device *dev,
 		ret = mca_charge_if_op_get(info->sysfs_attr_name, i, rd_buf);
 		if (ret)
 			continue;
-		strncat(buf, rd_buf, strlen(rd_buf));
+		len += sysfs_emit_at(buf, len, "%s", rd_buf);
+		if (len >= PAGE_SIZE - 1)
+			break;
 		memset(rd_buf, 0, MCA_CHARGE_IF_MAX_RW_BUFF);
 	}
 
-	return strlen(buf);
+	return len;
 }
 
 static ssize_t mca_charge_if_sysfs_store(struct device *dev,
@@ -362,9 +369,10 @@ static ssize_t mca_charge_if_sysfs_store(struct device *dev,
 	if (!info)
 		return -EINVAL;
 	if (info->sysfs_attr_name == MCA_CHRAGE_IF_SYSFS_SHIPMODE) {
-		strcpy(value_str, buf);
-		strcpy(type_name, "buck");
-		strcpy(user_name, "micharger");
+		if (strscpy(value_str, buf, sizeof(value_str)) < 0)
+			return -E2BIG;
+		strscpy(type_name, "buck", sizeof(type_name));
+		strscpy(user_name, "micharger", sizeof(user_name));
 	} else {
 		/* reserve 2 bytes to prevent buffer overflow */
 		if (count >= (MCA_CHARGE_IF_MAX_RW_BUFF - 2)) {
