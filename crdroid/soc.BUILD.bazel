@@ -4,8 +4,19 @@ load("@kleaf//build/kernel/kleaf:kernel.bzl", "ddk_config", "ddk_headers", "ddk_
 load("@kleaf//crdroid:common_sources.bzl", "define_common_upstream_files")
 load("@kleaf//crdroid:official_modules.bzl", "OFFICIAL_MODULES")
 load("@kleaf//crdroid:original_providers.bzl", "ORIGINAL_PROVIDERS")
+load("@kleaf//crdroid:qualified_techpack_modules.bzl", "QUALIFIED_TECHPACK_MODULES")
+load("@kleaf//crdroid:techpack_original_providers.bzl", "TECHPACK_ORIGINAL_PROVIDERS")
 
 load("@kleaf//crdroid:vendor_modules.bzl", "define_modules")
+load("@kleaf//crdroid:techpack_providers.bzl", "define_techpack_providers")
+load("@kleaf//crdroid:soc_candidate_modules.bzl", "define_soc_candidates")
+load("@kleaf//crdroid:source_port_modules.bzl", "define_source_ports")
+load("@kleaf//crdroid:source_mca_modules.bzl", "define_source_mca_candidates")
+load("@kleaf//crdroid:source_ffu_modules.bzl", "define_source_ffu_candidate")
+load("@kleaf//crdroid:source_monitor_modules.bzl", "define_source_monitor_candidates")
+load("@kleaf//crdroid:source_os_cpu_modules.bzl", "define_source_os_cpu_candidates")
+load("@kleaf//crdroid:source_radio_modules.bzl", "define_source_radio_candidates")
+load("@kleaf//crdroid:source_usb_modules.bzl", "define_source_usb_candidates")
 
 load("@kleaf//crdroid:unsafe_headers.bzl", "UNSAFE_HEADERS")
 load("@kleaf//crdroid:wireless_certs.bzl", "CERTIFICATE_INPUTS")
@@ -39,6 +50,57 @@ ddk_config(
 
 define_modules()
 
+# Unchanged originals remain the reference producers for experimental clients.
+define_techpack_providers()
+define_soc_candidates()
+define_source_ports()
+define_source_mca_candidates()
+define_source_ffu_candidate()
+define_source_monitor_candidates()
+define_source_os_cpu_candidates()
+define_source_radio_candidates()
+define_source_usb_candidates()
+
+ddk_config(
+    name = "source_amp_config",
+    kernel_build = "@kleaf//common:kernel_aarch64",
+    deps = [":nezha_config"],
+    kconfigs = ["drivers/xiaomi/source-candidates/aw882xx-v2.0.11/Kconfig.nezha"],
+    defconfig = "@kleaf//crdroid:source-amp.config",
+)
+
+ddk_module(
+    name = "source_amp/aw882xx_dlkm",
+    out = "aw882xx_dlkm.ko",
+    srcs = glob(["drivers/xiaomi/source-candidates/aw882xx-v2.0.11/*.c", "drivers/xiaomi/source-candidates/aw882xx-v2.0.11/*.h"]),
+    includes = ["drivers/xiaomi/source-candidates/aw882xx-v2.0.11"],
+    kernel_build = "@kleaf//common:kernel_aarch64",
+    config = ":source_amp_config",
+    deps = [":soc_headers", ":drivers/misc/miev", "@kleaf//common:all_headers"],
+)
+
+ddk_headers(
+    name = "hwid_headers",
+    hdrs = ["drivers/misc/hwid/hwid.h"],
+    includes = ["drivers/misc/hwid"],
+)
+
+ddk_headers(
+    name = "debug_symbol_headers",
+    hdrs = ["drivers/soc/qcom/debug_symbol.h"],
+    includes = ["drivers/soc/qcom"],
+)
+
+# This output is excluded from nezha_modules and every ROM staging list.
+ddk_module(
+    name = "hwid_source_candidate",
+    out = "hwid.ko",
+    srcs = ["drivers/misc/hwid/hwid.c", "drivers/misc/hwid/hwid.h"],
+    config = ":nezha_config",
+    kernel_build = "@kleaf//common:kernel_aarch64",
+    deps = [":soc_headers", ":drivers/soc/qcom/socinfo", "@kleaf//common:all_headers"],
+)
+
 kernel_module_group(
     name = "nezha_modules",
     srcs = [":" + spec["name"] for spec in OFFICIAL_MODULES],
@@ -48,5 +110,7 @@ kernel_modules_install(
     name = "nezha_modules_install",
     # Complete original providers participate in depmod, but are excluded
     # from vendor-source-modules.list and never re-signed or rewritten.
-    kernel_modules = [":nezha_modules"] + [":" + spec["name"] for spec in ORIGINAL_PROVIDERS],
+    kernel_modules = [":nezha_modules"] + [":" + spec["name"] for spec in ORIGINAL_PROVIDERS] +
+                     [":" + spec["name"] for spec in TECHPACK_ORIGINAL_PROVIDERS] +
+                     QUALIFIED_TECHPACK_MODULES.values(),
 )

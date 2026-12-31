@@ -1,0 +1,7 @@
+# SPDX-License-Identifier: GPL-2.0
+config NEZHA_MEM_FAULT_EVENTS_SOURCE
+	tristate "Nezha memory fault event coordinator"
+	depends on SYSFS && MIEV
+	help
+	  Coordinate memory trace requests and completion callbacks using the
+	  Nezha userspace protocol and the existing MiSight event provider.

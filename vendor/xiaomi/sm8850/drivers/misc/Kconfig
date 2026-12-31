@@ -48,3 +48,5 @@ config LKDTM
 	Documentation/fault-injection/provoke-crashes.rst
 
 endmenu
+
+source "drivers/misc/tango32/Kconfig"

@@ -1,0 +1,7 @@
+# SPDX-License-Identifier: GPL-2.0
+config NEZHA_MCA_CP_SOURCE
+	tristate "Nezha MCA charge-pump class source"
+	depends on OF && (TREE_SRCU || TINY_SRCU) && XM_POWER_SUPPLY
+	help
+	  Nezha charge-pump callbacks and registry for the paired MCA source cohort.
+	  Do not combine with the generic class or an unqualified provider table.

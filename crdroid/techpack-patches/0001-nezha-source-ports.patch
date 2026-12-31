@@ -1,0 +1,2585 @@
+diff --git a/qcom/opensource/audio-kernel/asoc/codecs/sia91xx/sipa.c b/qcom/opensource/audio-kernel/asoc/codecs/sia91xx/sipa.c
+index b0f39beb..beb3084c 100644
+--- a/qcom/opensource/audio-kernel/asoc/codecs/sia91xx/sipa.c
++++ b/qcom/opensource/audio-kernel/asoc/codecs/sia91xx/sipa.c
+@@ -2891,7 +2891,7 @@ static int sipa_pinctrl_select(struct platform_device *pdev, sipa_dev_t *si_pa)
+ 
+ 		if (IS_DIGITAL_PA_TYPE(si_pa->chip_type)) {
+ 			if (gpio_is_valid(si_pa->irq_pin)) {
+-				ret = devm_gpio_request_one(&pdev->dev, si_pa->irq_pin, GPIOF_DIR_IN, "SIA91XX_INT");
++				ret = devm_gpio_request_one(&pdev->dev, si_pa->irq_pin, GPIOF_IN, "SIA91XX_INT");
+ 				if (ret) {
+ 					pr_err("%s: fail to request irq gpio %d", __func__, ret);
+ 					return ret;
+diff --git a/qcom/opensource/securemsm-kernel/smcinvoke/si_core_xts/trace_smci.h b/qcom/opensource/securemsm-kernel/smcinvoke/si_core_xts/trace_smci.h
+index b9db7725..482d4c5a 100644
+--- a/qcom/opensource/securemsm-kernel/smcinvoke/si_core_xts/trace_smci.h
++++ b/qcom/opensource/securemsm-kernel/smcinvoke/si_core_xts/trace_smci.h
+@@ -232,9 +232,12 @@ TRACE_EVENT(cbo_dispatch_ret,
+  * Path must be relative to location of 'define_trace.h' header in kernel
+  * Define path if not defined in bazel file
+  */
+-#undef TRACE_INCLUDE_PATH
+-#define TRACE_INCLUDE_PATH \
++#ifndef SMCI_TRACE_INCLUDE_PATH
++#define SMCI_TRACE_INCLUDE_PATH \
+ 	../../../../vendor/xiaomi/sm8850-modules/qcom/opensource/securemsm-kernel/smcinvoke/si_core_xts
++#endif
++#undef TRACE_INCLUDE_PATH
++#define TRACE_INCLUDE_PATH SMCI_TRACE_INCLUDE_PATH
+ #undef TRACE_INCLUDE_FILE
+ #define TRACE_INCLUDE_FILE trace_smci
+ 
+diff --git a/xiaomi/opensource/bootinfo/Kconfig b/xiaomi/opensource/bootinfo/Kconfig
+new file mode 100644
+index 00000000..7643d9e6
+--- /dev/null
++++ b/xiaomi/opensource/bootinfo/Kconfig
+@@ -0,0 +1,5 @@
++# SPDX-License-Identifier: GPL-2.0-only
++config MI_BOOTINFO
++	tristate "Xiaomi Qualcomm boot reason information"
++	help
++	  Expose the PMIC boot reasons provided through module parameters.
+diff --git a/xiaomi/opensource/bootinfo/Makefile b/xiaomi/opensource/bootinfo/Makefile
+new file mode 100644
+index 00000000..ea0f43e1
+--- /dev/null
++++ b/xiaomi/opensource/bootinfo/Makefile
+@@ -0,0 +1,2 @@
++# SPDX-License-Identifier: GPL-2.0-only
++obj-$(CONFIG_MI_BOOTINFO) += bootinfo.o
+diff --git a/xiaomi/opensource/bootinfo/bootinfo.c b/xiaomi/opensource/bootinfo/bootinfo.c
+new file mode 100644
+index 00000000..1a6e11e3
+--- /dev/null
++++ b/xiaomi/opensource/bootinfo/bootinfo.c
+@@ -0,0 +1,279 @@
++/*
++ * bootinfo.c
++ *
++ * Copyright (C) 2011 Xiaomi Ltd.
++ *
++ * This program is free software; you can redistribute it and/or modify
++ * it under the terms of the GNU General Public License version 2 as
++ * published by the Free Software Foundation.
++ */
++
++#include <linux/module.h>
++#include <linux/kernel.h>
++#include <linux/init.h>
++#include <linux/fs.h>
++#include <linux/string.h>
++#include "bootinfo.h"
++#include <linux/bitops.h>
++#include <linux/kobject.h>
++#include <linux/slab.h>
++#include <linux/mutex.h>
++
++static const char * const powerup_reasons[PU_REASON_MAX] = {
++	[PU_REASON_EVENT_KPD]		= "keypad",
++	[PU_REASON_EVENT_RTC]		= "rtc",
++	[PU_REASON_EVENT_CABLE]		= "cable",
++	[PU_REASON_EVENT_SMPL]		= "smpl",
++	[PU_REASON_EVENT_PON1]		= "pon1",
++	[PU_REASON_EVENT_USB_CHG]	= "usb_chg",
++	[PU_REASON_EVENT_DC_CHG]	= "dc_chg",
++	[PU_REASON_EVENT_HWRST]		= "hw_reset",
++	[PU_REASON_EVENT_LPK]		= "long_power_key",
++};
++
++static const char * const powerdown_reasons[PD_REASON_MAX] = {
++	[PD_REASON_EVENT_SOFT]		= "soft",
++	[PD_REASON_EVENT_PS_HOLD]	= "ps_hold",
++	[PD_REASON_EVENT_PMIC_WD]	= "pmic_wd",
++	[PD_REASON_EVENT_GP1]		= "gp2",
++	[PD_REASON_EVENT_GP2]		= "gp1",
++	[PD_REASON_EVENT_KPDPWR_AND_RESIN]	= "kpd_and_resin",
++	[PD_REASON_EVENT_RESIN]	        = "resin",
++	[PD_REASON_EVENT_KPDPWR]	= "long_power_key",
++};
++
++static const char * const reset_reasons[RS_REASON_MAX] = {
++	[RS_REASON_EVENT_WDOG]		= "wdog",
++	[RS_REASON_EVENT_KPANIC]	= "kpanic",
++	[RS_REASON_EVENT_NORMAL]	= "reboot",
++	[RS_REASON_EVENT_OTHER]		= "other",
++	[RS_REASON_EVENT_DVE]		= "dm_verity_enforcing",
++	[RS_REASON_EVENT_DVL]		= "dm_verity_logging",
++	[RS_REASON_EVENT_DVK]		= "dm_verity_keysclear",
++	[RS_REASON_EVENT_FASTBOOT]	= "fastboot_reboot",
++};
++
++#define MAX_CMDLINE_PARAM_LEN 64
++static struct kobject *bootinfo_kobj;
++static DEFINE_MUTEX(reason_lock);
++static char current_pu_reason_str[MAX_CMDLINE_PARAM_LEN];
++static char powerup_reason[MAX_CMDLINE_PARAM_LEN];
++static char powerdown_reason[MAX_CMDLINE_PARAM_LEN];
++u32 pu_reason = 0;
++u32 pd_reason = 0;
++
++#define bootinfo_attr(_name) \
++static struct kobj_attribute _name##_attr = {	\
++	.attr	= {				\
++		.name = __stringify(_name),	\
++		.mode = 0644,			\
++	},					\
++	.show	= _name##_show,			\
++	.store	= NULL,				\
++}
++
++int is_abnormal_powerup(void)
++{
++	return (pu_reason & (RESTART_EVENT_KPANIC | RESTART_EVENT_WDOG)) |
++		(pu_reason & BIT(PU_REASON_EVENT_HWRST) & RESTART_EVENT_OTHER);
++}
++
++static int get_powerup_reason(char *buf)
++{
++	int ret;
++	if (!buf || !buf[0]) {
++		pr_err("get_powerup_reason: pu_reason is null, powerup_reason:%s\n",powerup_reason);
++		return -EINVAL;
++	}
++	ret = kstrtou32(buf, 16, &pu_reason);
++	return 0;
++}
++
++static int get_powerdown_reason(char *buf)
++{
++	int ret;
++	if (!buf || !buf[0]) {
++		pr_err("get_powerdown_reason: pd_reason is null, powerdown_reason:%s\n", powerdown_reason);
++		return -EINVAL;
++	}
++	ret = kstrtou32(buf, 16, &pd_reason);
++	return 0;
++}
++
++static ssize_t powerup_reason_show(struct kobject *kobj,
++			struct kobj_attribute *attr, char *buf)
++{
++	int pu_reason_index = PU_REASON_MAX;
++	unsigned long reset_reason;
++	int reset_reason_index = RS_REASON_MAX;
++	ssize_t ret;
++
++	mutex_lock(&reason_lock);
++
++	if (strlen(current_pu_reason_str) == 0) {
++		get_powerup_reason(powerup_reason);
++		get_powerdown_reason(powerdown_reason);
++		if (((pu_reason & BIT(PU_REASON_EVENT_HWRST))
++			&& (pd_reason & BIT(PD_REASON_EVENT_PS_HOLD))) ||
++			(pu_reason & BIT(PU_REASON_EVENT_WARMRST))) {
++			reset_reason = pu_reason >> 16;
++			reset_reason_index =
++			find_first_bit(&reset_reason, 32);
++			if (reset_reason_index < RS_REASON_MAX
++				&& reset_reason_index >= 0) {
++				if (reset_reason_index == RS_REASON_EVENT_FASTBOOT)
++					reset_reason_index = RS_REASON_EVENT_NORMAL;
++				snprintf(current_pu_reason_str,
++					strlen(reset_reasons[reset_reason_index]) + 2,
++					"%s", reset_reasons[reset_reason_index]);
++				goto out;
++			};
++		}
++		if (pd_reason & BIT(PD_REASON_EVENT_KPDPWR))
++			pu_reason_index = PU_REASON_EVENT_LPK;
++		else if (pu_reason & BIT(PU_REASON_EVENT_HWRST))
++			pu_reason_index = PU_REASON_EVENT_HWRST;
++		else if (pu_reason & BIT(PU_REASON_EVENT_SMPL))
++			pu_reason_index = PU_REASON_EVENT_SMPL;
++		else if (pu_reason & BIT(PU_REASON_EVENT_RTC))
++			pu_reason_index = PU_REASON_EVENT_RTC;
++		else if (pu_reason & BIT(PU_REASON_EVENT_USB_CHG))
++			pu_reason_index = PU_REASON_EVENT_USB_CHG;
++		else if (pu_reason & BIT(PU_REASON_EVENT_DC_CHG))
++			pu_reason_index = PU_REASON_EVENT_DC_CHG;
++		else if (pu_reason & BIT(PU_REASON_EVENT_KPD))
++			pu_reason_index = PU_REASON_EVENT_KPD;
++		else if (pu_reason & BIT(PU_REASON_EVENT_PON1))
++			pu_reason_index = PU_REASON_EVENT_PON1;
++		if (pu_reason_index < PU_REASON_MAX && pu_reason_index >= 0) {
++			snprintf(current_pu_reason_str,
++				strlen(powerup_reasons[pu_reason_index]) + 2,
++				"%s", powerup_reasons[pu_reason_index]);
++			goto out;
++		}
++		strcpy(current_pu_reason_str, "unknown reboot");
++	}
++out:
++	ret = sysfs_emit(buf, "%s\n", current_pu_reason_str);
++	mutex_unlock(&reason_lock);
++	return ret;
++}
++
++static ssize_t powerup_reason_store(struct kobject *kobj,
++			struct kobj_attribute *attr, const char *buf, size_t count)
++{
++	mutex_lock(&reason_lock);
++	sscanf(buf, "%63s", current_pu_reason_str);
++	mutex_unlock(&reason_lock);
++	return count;
++}
++
++static ssize_t powerup_reason_details_show(struct kobject *kobj,
++			struct kobj_attribute *attr, char *buf)
++{
++	get_powerup_reason(powerup_reason);
++	return snprintf(buf, 11, "0x%x\n", pu_reason);
++}
++
++static ssize_t poweroff_reason_show(struct kobject *kobj,
++			struct kobj_attribute *attr, char *buf)
++{
++	char *s = buf;
++	int pd_reason_index = PD_REASON_MAX;
++	get_powerdown_reason(powerdown_reason);
++	if (pd_reason & BIT(PD_REASON_EVENT_SOFT))
++		pd_reason_index = PD_REASON_EVENT_SOFT;
++	else if (pd_reason & BIT(PD_REASON_EVENT_PS_HOLD))
++		pd_reason_index = PD_REASON_EVENT_PS_HOLD;
++	else if (pd_reason & BIT(PD_REASON_EVENT_PMIC_WD))
++		pd_reason_index = PD_REASON_EVENT_PMIC_WD;
++	else if (pd_reason & BIT(PD_REASON_EVENT_GP1))
++		pd_reason_index = PD_REASON_EVENT_GP1;
++	else if (pd_reason & BIT(PD_REASON_EVENT_GP2))
++		pd_reason_index = PD_REASON_EVENT_GP2;
++	else if (pd_reason & BIT(PD_REASON_EVENT_KPDPWR_AND_RESIN))
++		pd_reason_index = PD_REASON_EVENT_KPDPWR_AND_RESIN;
++	else if (pd_reason & BIT(PD_REASON_EVENT_RESIN))
++		pd_reason_index = PD_REASON_EVENT_RESIN;
++	else if (pd_reason & BIT(PD_REASON_EVENT_KPDPWR))
++		pd_reason_index = PD_REASON_EVENT_KPDPWR;
++	if (pd_reason_index < PD_REASON_MAX && pd_reason_index >= 0) {
++		s += snprintf(s, strlen(powerdown_reasons[pd_reason_index]) + 2,
++				"%s\n", powerdown_reasons[pd_reason_index]);
++		goto out;
++	}
++	s += snprintf(s, 16, "unknown reboot\n");
++out:
++	return (s - buf);
++}
++
++static ssize_t poweroff_reason_details_show(struct kobject *kobj,
++			struct kobj_attribute *attr, char *buf)
++{
++	get_powerdown_reason(powerdown_reason);
++	return snprintf(buf, 11, "0x%x\n", pd_reason);
++}
++
++static struct kobj_attribute powerup_reason_attr = {
++	.attr	= {
++		.name = "powerup_reason",
++		.mode = 0644,
++	},
++	.show	= powerup_reason_show,
++	.store	= powerup_reason_store,
++};
++bootinfo_attr(powerup_reason_details);
++bootinfo_attr(poweroff_reason);
++bootinfo_attr(poweroff_reason_details);
++
++static struct attribute *g[] = {
++	&powerup_reason_attr.attr,
++	&powerup_reason_details_attr.attr,
++	&poweroff_reason_attr.attr,
++	&poweroff_reason_details_attr.attr,
++	NULL,
++};
++
++static struct attribute_group attr_group = {
++	.attrs = g,
++};
++
++static int __init bootinfo_init(void)
++{
++	int ret = -ENOMEM;
++
++	bootinfo_kobj = kobject_create_and_add("bootinfo", NULL);
++	if (bootinfo_kobj == NULL) {
++		pr_err("bootinfo_init: subsystem_register failed\n");
++		goto fail;
++	}
++
++	ret = sysfs_create_group(bootinfo_kobj, &attr_group);
++	if (ret) {
++		pr_err("bootinfo_init: subsystem_register failed\n");
++		goto sys_fail;
++	}
++
++	return ret;
++
++sys_fail:
++	kobject_put(bootinfo_kobj);
++fail:
++	return ret;
++
++}
++
++static void __exit bootinfo_exit(void)
++{
++	if (bootinfo_kobj) {
++		sysfs_remove_group(bootinfo_kobj, &attr_group);
++		kobject_put(bootinfo_kobj);
++	}
++}
++
++MODULE_LICENSE("GPL");
++core_initcall(bootinfo_init);
++module_exit(bootinfo_exit);
++
++module_param_string(pureason, powerup_reason, MAX_CMDLINE_PARAM_LEN,0644);
++module_param_string(pdreason, powerdown_reason, MAX_CMDLINE_PARAM_LEN,0644);
+diff --git a/xiaomi/opensource/bootinfo/bootinfo.config b/xiaomi/opensource/bootinfo/bootinfo.config
+new file mode 100644
+index 00000000..f26f0434
+--- /dev/null
++++ b/xiaomi/opensource/bootinfo/bootinfo.config
+@@ -0,0 +1 @@
++CONFIG_MI_BOOTINFO=m
+diff --git a/xiaomi/opensource/bootinfo/bootinfo.h b/xiaomi/opensource/bootinfo/bootinfo.h
+new file mode 100644
+index 00000000..95a480a4
+--- /dev/null
++++ b/xiaomi/opensource/bootinfo/bootinfo.h
+@@ -0,0 +1,56 @@
++/* SPDX-License-Identifier: GPL-2.0-only */
++/*
++ * bootinfo.h
++ *
++ * Copyright (C) 2011 Xiaomi Ltd.
++ *
++ * Reconstructed from the Qualcomm Xiaomi trees (sunstone-u-oss arch/arm64/include/asm/bootinfo.h) and the stock module.
++ */
++#ifndef __BOOTINFO_H
++#define __BOOTINFO_H
++
++typedef enum {
++	PU_REASON_EVENT_HWRST,
++	PU_REASON_EVENT_SMPL,
++	PU_REASON_EVENT_RTC,
++	PU_REASON_EVENT_DC_CHG,
++	PU_REASON_EVENT_USB_CHG,
++	PU_REASON_EVENT_PON1,
++	PU_REASON_EVENT_CABLE,
++	PU_REASON_EVENT_KPD,
++	PU_REASON_EVENT_WARMRST,
++	PU_REASON_EVENT_LPK,
++	PU_REASON_MAX
++} powerup_reason_t;
++
++enum {
++	PD_REASON_EVENT_SOFT,
++	PD_REASON_EVENT_PS_HOLD,
++	PD_REASON_EVENT_PMIC_WD,
++	PD_REASON_EVENT_GP1,
++	PD_REASON_EVENT_GP2,
++	PD_REASON_EVENT_KPDPWR_AND_RESIN,
++	PD_REASON_EVENT_RESIN,
++	PD_REASON_EVENT_KPDPWR,
++	PD_REASON_MAX
++};
++
++enum {
++	RS_REASON_EVENT_WDOG,
++	RS_REASON_EVENT_KPANIC,
++	RS_REASON_EVENT_NORMAL,
++	RS_REASON_EVENT_OTHER,
++	RS_REASON_EVENT_DVE,
++	RS_REASON_EVENT_DVL,
++	RS_REASON_EVENT_DVK,
++	RS_REASON_EVENT_FASTBOOT,
++	RS_REASON_MAX
++};
++
++#define RESTART_EVENT_WDOG              0x10000
++#define RESTART_EVENT_KPANIC            0x20000
++#define RESTART_EVENT_NORMAL            0x40000
++#define RESTART_EVENT_OTHER             0x80000
++
++int is_abnormal_powerup(void);
++#endif
+diff --git a/xiaomi/opensource/dynamic-readahead/Kconfig b/xiaomi/opensource/dynamic-readahead/Kconfig
+new file mode 100644
+index 00000000..9dba7142
+--- /dev/null
++++ b/xiaomi/opensource/dynamic-readahead/Kconfig
+@@ -0,0 +1,6 @@
++# SPDX-License-Identifier: GPL-2.0-only
++config MI_DYNAMIC_READAHEAD
++	tristate "Xiaomi dynamic readahead"
++	depends on CGROUPS && CPUSETS && ANDROID_VENDOR_HOOKS
++	help
++	  Apply the existing Xiaomi background readahead and fault-around policy.
+diff --git a/xiaomi/opensource/dynamic-readahead/Makefile b/xiaomi/opensource/dynamic-readahead/Makefile
+new file mode 100644
+index 00000000..475cc465
+--- /dev/null
++++ b/xiaomi/opensource/dynamic-readahead/Makefile
+@@ -0,0 +1,2 @@
++# SPDX-License-Identifier: GPL-2.0-only
++obj-$(CONFIG_MI_DYNAMIC_READAHEAD) += dynamic_readahead.o
+diff --git a/xiaomi/opensource/dynamic-readahead/dynamic_readahead.c b/xiaomi/opensource/dynamic-readahead/dynamic_readahead.c
+new file mode 100644
+index 00000000..d839b0c7
+--- /dev/null
++++ b/xiaomi/opensource/dynamic-readahead/dynamic_readahead.c
+@@ -0,0 +1,224 @@
++// SPDX-License-Identifier: GPL-2.0-only
++/*
++ * Copyright (C) 2020-2022 Oplus. All rights reserved.
++ * Reconstructed from the HyperOS 4.0 stock binary; base: XRING mi_dynamic_readahead.
++ */
++#define pr_fmt(fmt) "dynamic_readahead: " fmt
++#include <linux/types.h>
++#include <linux/module.h>
++#include <linux/mm.h>
++#include <linux/mm_inline.h>
++#include <linux/mm_types.h>
++#include <linux/mmzone.h>
++#include <linux/sched.h>
++#include <linux/sched/rt.h>
++#include <linux/vmstat.h>
++#include <linux/fs.h>
++#include <linux/cred.h>
++#include <linux/bitops.h>
++#include <trace/hooks/mm.h>
++#include <linux/cgroup.h>
++#include <linux/rcupdate.h>
++
++#define FA_UID_BASE	10000
++#define FA_APPID_MAX	512
++#define EROFS_SUPER_MAGIC_V1	0xE0F5E1E2
++
++static unsigned long long high_wm = 0;
++/* true by default, false when dynamic_readahead=N in cmdline */
++static bool enable = true;
++static bool ra_close_large_folio_enable = true;
++static bool dynamic_fault_around_inited;
++static DECLARE_BITMAP(fault_around_bitmap, FA_APPID_MAX);
++
++static struct zone *next_zone_(struct zone *zone)
++{
++	pg_data_t *pgdat = zone->zone_pgdat;
++	if (zone < pgdat->node_zones + MAX_NR_ZONES - 1)
++		zone++;
++	else
++		zone = NULL;
++	return zone;
++}
++
++#define for_each_zone_(zone)			        \
++	for (zone = (NODE_DATA(numa_node_id()))->node_zones; \
++	     zone;					\
++	     zone = next_zone_(zone))
++
++static inline bool is_lowmem(void)
++{
++	return global_zone_page_state(NR_FREE_PAGES) < high_wm;
++}
++
++static bool current_is_background(void)
++{
++	struct cgroup_subsys_state *css;
++	bool background;
++
++	rcu_read_lock();
++	css = task_css(current, cpuset_cgrp_id);
++	background = css && css->cgroup && css->cgroup->kn &&
++		!strncmp(css->cgroup->kn->name, "background", 11);
++	rcu_read_unlock();
++	return background;
++}
++
++static void adjust_readahead(void *ignore, struct readahead_control *ractl,
++			     unsigned long *max_pages)
++{
++	struct file_ra_state *ra = ractl->ra;
++
++	if (enable && current_is_background() && !rt_task(current) && is_lowmem())
++		*max_pages = min_t(long, *max_pages, ra->ra_pages / 2);
++}
++
++static void adjust_readaround(void *ignore, unsigned int ra_pages, pgoff_t pgoff,
++			      pgoff_t *start, unsigned int *size, unsigned int *async_size)
++{
++	unsigned int dy_ra_pages = ra_pages / 2;
++
++	if (enable && current_is_background() && !rt_task(current) && is_lowmem()) {
++		*start = max_t(long, 0, pgoff - dy_ra_pages / 2);
++		*size = dy_ra_pages;
++		*async_size = dy_ra_pages / 4;
++	}
++}
++
++static void ra_close_lf_page_cache_ra_order_bypass(void *ignore, struct readahead_control *ractl,
++						   struct file_ra_state *ra, int new_order,
++						   gfp_t *gfp, bool *bypass)
++{
++	if (ractl && ra_close_large_folio_enable && ractl->mapping &&
++	    ractl->mapping->host && ractl->mapping->host->i_sb &&
++	    ractl->mapping->host->i_sb->s_magic == EROFS_SUPER_MAGIC_V1)
++		*bypass = true;
++}
++
++static void should_fault_around(void *ignore, struct vm_fault *vmf, bool *should_around)
++{
++	unsigned int uid = __kuid_val(current_uid());
++
++	if (uid < FA_UID_BASE) {
++		*should_around = false;
++		return;
++	}
++	uid %= FA_UID_BASE;
++	if (uid < FA_APPID_MAX)
++		*should_around = !test_bit(uid, fault_around_bitmap);
++	else
++		*should_around = true;
++}
++
++static int fault_around_set(const char *val, const struct kernel_param *kp)
++{
++	unsigned int uid = 0, appid;
++	int ret = kstrtouint(val, 10, &uid);
++
++	if (ret)
++		return ret;
++	if (uid == 0) {
++		int i;
++
++		for (i = 0; i < FA_APPID_MAX; i++)
++			clear_bit(i, fault_around_bitmap);
++		return 0;
++	}
++	if (uid >= FA_UID_BASE) {
++		appid = uid % FA_UID_BASE;
++		if (appid >= FA_APPID_MAX)
++			return -ENOSPC;
++		set_bit(appid, fault_around_bitmap);
++		return 0;
++	}
++	return -EINVAL;
++}
++
++static int fault_around_get(char *buffer, const struct kernel_param *kp)
++{
++	int i, len = 0;
++
++	for (i = 0; i < FA_APPID_MAX; i++)
++		if (test_bit(i, fault_around_bitmap))
++			len += scnprintf(buffer + len, PAGE_SIZE - len, "%u\n", i + FA_UID_BASE);
++	return len;
++}
++
++static int register_dymamic_readahead_hooks(void)
++{
++	int ret;
++
++	ret = register_trace_android_vh_ra_tuning_max_page(adjust_readahead, NULL);
++	if (ret != 0) {
++		pr_err("register_trace_android_vh_ra_tuning_max_page failed! ret=%d\n", ret);
++		return ret;
++	}
++	ret = register_trace_android_vh_tune_mmap_readaround(adjust_readaround, NULL);
++	if (ret != 0) {
++		unregister_trace_android_vh_ra_tuning_max_page(adjust_readahead, NULL);
++		pr_err("register_trace_android_vh_tune_mmap_readaround failed! ret=%d\n", ret);
++		return ret;
++	}
++	ret = register_trace_android_vh_page_cache_ra_order_bypass(ra_close_lf_page_cache_ra_order_bypass, NULL);
++	if (ret != 0) {
++		unregister_trace_android_vh_tune_mmap_readaround(adjust_readaround, NULL);
++		unregister_trace_android_vh_ra_tuning_max_page(adjust_readahead, NULL);
++		pr_err("register hook trace_android_vh_page_cache_ra_order_bypass failed! ret=%d\n", ret);
++		return ret;
++	}
++	ret = register_trace_android_vh_should_fault_around(should_fault_around, NULL);
++	if (ret != 0) {
++		unregister_trace_android_vh_page_cache_ra_order_bypass(ra_close_lf_page_cache_ra_order_bypass, NULL);
++		unregister_trace_android_vh_tune_mmap_readaround(adjust_readaround, NULL);
++		unregister_trace_android_vh_ra_tuning_max_page(adjust_readahead, NULL);
++		pr_err("register_trace_android_vh_should_fault_around failed: %d\n", ret);
++		return ret;
++	}
++	dynamic_fault_around_inited = true;
++	return 0;
++}
++
++static void unregister_dymamic_readahead_hooks(void)
++{
++	if (dynamic_fault_around_inited == true) {
++		unregister_trace_android_vh_should_fault_around(should_fault_around, NULL);
++		dynamic_fault_around_inited = false;
++	}
++	unregister_trace_android_vh_ra_tuning_max_page(adjust_readahead, NULL);
++	unregister_trace_android_vh_tune_mmap_readaround(adjust_readaround, NULL);
++	unregister_trace_android_vh_page_cache_ra_order_bypass(ra_close_lf_page_cache_ra_order_bypass, NULL);
++}
++
++static int __init dynamic_readahead_init(void)
++{
++	struct zone *zone;
++	int ret;
++
++	ret = register_dymamic_readahead_hooks();
++	if (ret != 0) {
++		tracepoint_synchronize_unregister();
++		return ret;
++	}
++	for_each_zone_(zone) {
++		high_wm += high_wmark_pages(zone);
++	}
++	pr_info("dynamic_readahead_init high_wm: %llu\n", high_wm);
++	return 0;
++}
++
++static void __exit dynamic_readahead_exit(void)
++{
++	unregister_dymamic_readahead_hooks();
++	tracepoint_synchronize_unregister();
++}
++
++module_init(dynamic_readahead_init);
++module_exit(dynamic_readahead_exit);
++
++module_param(enable, bool, 0600);
++MODULE_PARM_DESC(enable, "dynamic_readahead.enable=1 to indicate supporting dynamic readahead or not ");
++module_param(ra_close_large_folio_enable, bool, 0600);
++MODULE_PARM_DESC(ra_close_large_folio_enable, "ra_close_large_folio_enable = 1 to indicate supporting ra_close_large_folio");
++module_param_call(fault_around, fault_around_set, fault_around_get, NULL, 0660);
++MODULE_PARM_DESC(fault_around, "write uid to disable fault_around for that app, write 0 to clear all, tracked appid range: [0,512)");
++MODULE_LICENSE("GPL v2");
+diff --git a/xiaomi/opensource/dynamic-readahead/dynamic_readahead.config b/xiaomi/opensource/dynamic-readahead/dynamic_readahead.config
+new file mode 100644
+index 00000000..7b03b69d
+--- /dev/null
++++ b/xiaomi/opensource/dynamic-readahead/dynamic_readahead.config
+@@ -0,0 +1 @@
++CONFIG_MI_DYNAMIC_READAHEAD=m
+diff --git a/xiaomi/opensource/hardwareinfo/Kconfig b/xiaomi/opensource/hardwareinfo/Kconfig
+new file mode 100644
+index 00000000..d78acc09
+--- /dev/null
++++ b/xiaomi/opensource/hardwareinfo/Kconfig
+@@ -0,0 +1,6 @@
++# SPDX-License-Identifier: GPL-2.0-only
++config MI_HARDWAREINFO
++	tristate "Xiaomi hardware information dump buffer"
++	help
++	  Expose the Xiaomi hardware information buffer through sysfs and
++	  register its physical address with Qualcomm minidump.
+diff --git a/xiaomi/opensource/hardwareinfo/Makefile b/xiaomi/opensource/hardwareinfo/Makefile
+new file mode 100644
+index 00000000..d29ad0ca
+--- /dev/null
++++ b/xiaomi/opensource/hardwareinfo/Makefile
+@@ -0,0 +1,2 @@
++# SPDX-License-Identifier: GPL-2.0-only
++obj-$(CONFIG_MI_HARDWAREINFO) += hardwareinfo.o
+diff --git a/xiaomi/opensource/hardwareinfo/hardwareinfo.c b/xiaomi/opensource/hardwareinfo/hardwareinfo.c
+new file mode 100644
+index 00000000..54c9c7c7
+--- /dev/null
++++ b/xiaomi/opensource/hardwareinfo/hardwareinfo.c
+@@ -0,0 +1,120 @@
++// SPDX-License-Identifier: GPL-2.0-only
++/* Based on Xiaomi's dijun-v-oss vendor_stability/hardwareinfo. */
++#include <linux/errno.h>
++#include <linux/kernel.h>
++#include <linux/kobject.h>
++#include <linux/module.h>
++#include <linux/mutex.h>
++#include <linux/slab.h>
++#include <linux/string.h>
++#include <linux/sysfs.h>
++#include <asm/io.h>
++#include <soc/qcom/minidump.h>
++
++#define MAX_HARDWAREINFO_LEN 4096
++#define DATABUF_LEN 256
++
++static DEFINE_MUTEX(hwinfo_mutex);
++static char *hardwareinfo_buff;
++static struct kobject *hardware_info_to_dump_kobj;
++static struct md_region hardwareinfo_region = {
++	.name = "HARDW_INFO",
++	.size = MAX_HARDWAREINFO_LEN,
++};
++
++static ssize_t read_xiaomi_hardw_info(struct kobject *kobj,
++				    struct kobj_attribute *attr, char *buf)
++{
++	ssize_t ret;
++
++	mutex_lock(&hwinfo_mutex);
++	ret = sysfs_emit(buf, "%s\n", hardwareinfo_buff);
++	mutex_unlock(&hwinfo_mutex);
++	return ret;
++}
++
++static ssize_t write_xiaomi_hardw_info(struct kobject *kobj,
++				     struct kobj_attribute *attr,
++				     const char *buf, size_t count)
++{
++	size_t length = strnlen(buf, min_t(size_t, count, DATABUF_LEN - 1));
++	size_t used;
++	ssize_t ret = count;
++
++	if (!length)
++		return -EINVAL;
++	mutex_lock(&hwinfo_mutex);
++	used = strlen(hardwareinfo_buff);
++	if (length >= MAX_HARDWAREINFO_LEN - used) {
++		ret = -ENOSPC;
++	} else {
++		memcpy(hardwareinfo_buff + used, buf, length);
++		hardwareinfo_buff[used + length] = '\0';
++	}
++	mutex_unlock(&hwinfo_mutex);
++	return ret;
++}
++
++static struct kobj_attribute hardw_info_attr =
++	__ATTR(hardw_info, 0600, read_xiaomi_hardw_info, write_xiaomi_hardw_info);
++
++static struct attribute *xiaomi_hardwareinfo_attrs[] = {
++	&hardw_info_attr.attr,
++	NULL,
++};
++
++static const struct attribute_group attr_hardwareinfo_group = {
++	.attrs = xiaomi_hardwareinfo_attrs,
++};
++
++static int __init hardware_info_to_dump_init(void)
++{
++	int ret;
++
++	hardwareinfo_buff = kzalloc(MAX_HARDWAREINFO_LEN, GFP_KERNEL);
++	if (!hardwareinfo_buff)
++		return -ENOMEM;
++	hardware_info_to_dump_kobj =
++		kobject_create_and_add("hardware_info_to_dump", kernel_kobj);
++	if (!hardware_info_to_dump_kobj) {
++		ret = -ENOMEM;
++		goto free_buffer;
++	}
++	ret = sysfs_create_group(hardware_info_to_dump_kobj, &attr_hardwareinfo_group);
++	if (ret)
++		goto put_kobject;
++	hardwareinfo_region.virt_addr = (uintptr_t)hardwareinfo_buff;
++	hardwareinfo_region.phys_addr = virt_to_phys(hardwareinfo_buff);
++	ret = msm_minidump_add_region(&hardwareinfo_region);
++	if (ret < 0) {
++		pr_err("hardwareinfo: minidump registration failed: %d\n", ret);
++		sysfs_remove_group(hardware_info_to_dump_kobj, &attr_hardwareinfo_group);
++		goto put_kobject;
++	}
++	return 0;
++
++put_kobject:
++	kobject_put(hardware_info_to_dump_kobj);
++free_buffer:
++	kfree(hardwareinfo_buff);
++	return ret;
++}
++
++static void __exit hardware_info_to_dump_exit(void)
++{
++	int ret;
++
++	sysfs_remove_group(hardware_info_to_dump_kobj, &attr_hardwareinfo_group);
++	kobject_put(hardware_info_to_dump_kobj);
++	ret = msm_minidump_remove_region(&hardwareinfo_region);
++	if (ret) {
++		/* The dump table still owns this address; never leave it dangling. */
++		pr_err("hardwareinfo: minidump removal failed: %d; retaining dump buffer\n", ret);
++		return;
++	}
++	kfree(hardwareinfo_buff);
++}
++
++module_init(hardware_info_to_dump_init);
++module_exit(hardware_info_to_dump_exit);
++MODULE_LICENSE("GPL");
+diff --git a/xiaomi/opensource/hardwareinfo/hardwareinfo.config b/xiaomi/opensource/hardwareinfo/hardwareinfo.config
+new file mode 100644
+index 00000000..7b35c939
+--- /dev/null
++++ b/xiaomi/opensource/hardwareinfo/hardwareinfo.config
+@@ -0,0 +1 @@
++CONFIG_MI_HARDWAREINFO=m
+diff --git a/xiaomi/opensource/mi-mempool/Kconfig b/xiaomi/opensource/mi-mempool/Kconfig
+new file mode 100644
+index 00000000..22b6a1a1
+--- /dev/null
++++ b/xiaomi/opensource/mi-mempool/Kconfig
+@@ -0,0 +1,4 @@
++# SPDX-License-Identifier: GPL-2.0-only
++config MI_MEMPOOL
++	tristate "Xiaomi reserved memory pools"
++	depends on ANDROID_VENDOR_HOOKS
+diff --git a/xiaomi/opensource/mi-mempool/Makefile b/xiaomi/opensource/mi-mempool/Makefile
+new file mode 100644
+index 00000000..84d9b07b
+--- /dev/null
++++ b/xiaomi/opensource/mi-mempool/Makefile
+@@ -0,0 +1,2 @@
++# SPDX-License-Identifier: GPL-2.0-only
++obj-$(CONFIG_MI_MEMPOOL) += mi_mempool.o
+diff --git a/xiaomi/opensource/mi-mempool/mi_mempool.c b/xiaomi/opensource/mi-mempool/mi_mempool.c
+new file mode 100644
+index 00000000..298efc51
+--- /dev/null
++++ b/xiaomi/opensource/mi-mempool/mi_mempool.c
+@@ -0,0 +1,1218 @@
++#include <linux/kernel.h>
++#include <linux/module.h>
++#include <linux/page-flags.h>
++#include <linux/mm.h>
++#include <linux/sched.h>
++#include <linux/swap.h>
++#include <linux/slab.h>
++#include <linux/sched/signal.h>
++#include <linux/list.h>
++#include <linux/version.h>
++#include <linux/kthread.h>
++#include <trace/hooks/mm.h>
++#include <trace/hooks/sched.h>
++#include "mi_mempool.h"
++
++static struct mi_mempool g_mi_mempool;
++static struct mi_mempool *pg_mi_mempool;
++static struct rb_root proc_tree = RB_ROOT;
++static DEFINE_SPINLOCK(proc_tree_lock);
++static struct kmem_cache *proc_node_cachep;
++
++static struct proc_node *get_proc_node_by_pid_locked(pid_t pid)
++{
++	struct rb_node *node = proc_tree.rb_node;
++	struct proc_node *ret = NULL;
++
++	while (node) {
++		ret = rb_entry(node, struct proc_node, rb_node);
++		if (ret->pid > pid)
++			node = node->rb_right;
++		else if (ret->pid < pid)
++			node = node->rb_left;
++		else
++			return ret;
++	}
++	return NULL;
++}
++
++static struct proc_node *insert_proc_node_by_pid_locked(struct proc_node *p_node)
++{
++	struct rb_node **p = &proc_tree.rb_node;
++	struct rb_node *parent = NULL;
++	struct proc_node *ret = NULL;
++
++	while (*p) {
++		parent = *p;
++		ret = rb_entry(*p, struct proc_node, rb_node);
++		if (ret->pid > p_node->pid)
++			p = &parent->rb_right;
++		else if (ret->pid < p_node->pid)
++			p = &parent->rb_left;
++		else
++			return ret;
++	}
++	rb_link_node(&p_node->rb_node, parent, p);
++	rb_insert_color(&p_node->rb_node, &proc_tree);
++	pg_mi_mempool->proc_tree_size++;
++	return NULL;
++}
++
++struct proc_node *del_proc_node_by_pid_locked(pid_t pid)
++{
++	struct proc_node *node = get_proc_node_by_pid_locked(pid);
++
++	if (node) {
++		rb_erase(&node->rb_node, &proc_tree);
++		pg_mi_mempool->proc_tree_size--;
++	}
++	return node;
++}
++
++static inline struct proc_node *proc_node_alloc(gfp_t gfp)
++{
++	return proc_node_cachep != NULL ? kmem_cache_alloc(proc_node_cachep, gfp) : NULL;
++}
++
++static void proc_node_free(struct proc_node *proc_node)
++{
++	if (proc_node_cachep != NULL)
++		kmem_cache_free(proc_node_cachep, proc_node);
++}
++
++static bool proc_node_init(void)
++{
++	proc_node_cachep = kmem_cache_create("proc_node", sizeof(struct proc_node),
++			0, 0, NULL);
++
++	return proc_node_cachep != NULL;
++}
++
++static void insert_new_proc_node(pid_t pid, int process_id)
++{
++	struct proc_node *node = proc_node_alloc(GFP_ATOMIC);
++
++	if (node) {
++		unsigned long flags;
++
++		node->pid = pid;
++		node->process_id = process_id;
++		spin_lock_irqsave(&proc_tree_lock, flags);
++		if (insert_proc_node_by_pid_locked(node))
++			proc_node_free(node);
++		spin_unlock_irqrestore(&proc_tree_lock, flags);
++	} else if (pg_mi_mempool->config & DEBUG_WHITELIST_CHECK) {
++		atomic_inc(&pg_mi_mempool->proc_node_alloc_failure);
++	}
++}
++
++static void reset_proc_tree(void)
++{
++	struct proc_node *pos = NULL, *n = NULL;
++	unsigned long flags;
++
++	spin_lock_irqsave(&proc_tree_lock, flags);
++	rbtree_postorder_for_each_entry_safe(pos, n, &proc_tree, rb_node) {
++		proc_node_free(pos);
++	}
++	proc_tree = RB_ROOT;
++	spin_unlock_irqrestore(&proc_tree_lock, flags);
++}
++
++static void free_all_proc_nodes_and_caches(void)
++{
++	reset_proc_tree();
++	kmem_cache_destroy(proc_node_cachep);
++}
++/* Equivalent to the existing mm/internal.h list predicate. */
++static inline bool free_area_empty(struct free_area *area, int migratetype)
++{
++	return list_empty(&area->free_list[migratetype]);
++}
++
++/* Compound-page metadata is initialized by Linux's exported helper. */
++static inline void mi_dynamic_page_pool_add(struct mi_dynamic_page_pool *pool, struct page *page)
++{
++	unsigned long flags;
++
++	spin_lock_irqsave(&pool->lock, flags);
++	list_add(&page->lru, &pool->list);
++	mod_node_page_state(page_pgdat(page), NR_KERNEL_MISC_RECLAIMABLE,
++			    1 << pool->order);
++	spin_unlock_irqrestore(&pool->lock, flags);
++	atomic_inc(&pool->count);
++	atomic_add(1 << pool->order, &pg_mi_mempool->total_page_num);
++}
++
++static inline struct page *mi_dynamic_page_pool_remove(struct mi_dynamic_page_pool *pool)
++{
++	struct page *page;
++	unsigned long flags;
++
++	spin_lock_irqsave(&pool->lock, flags);
++	page = list_first_entry_or_null(&pool->list, struct page, lru);
++	if (page) {
++		list_del(&page->lru);
++		mod_node_page_state(page_pgdat(page), NR_KERNEL_MISC_RECLAIMABLE,
++			    -(1 << pool->order));
++		spin_unlock_irqrestore(&pool->lock, flags);
++		atomic_dec(&pool->count);
++		atomic_sub(1 << pool->order, &pg_mi_mempool->total_page_num);
++	} else
++		spin_unlock_irqrestore(&pool->lock, flags);
++	return page;
++}
++
++static inline struct mi_dynamic_page_pool *order_to_pool(int order)
++{
++	struct mi_dynamic_page_pool *pool = NULL;
++
++	if (order < NR_PAGE_ORDERS) {
++		int pool_id = order_map[order];
++
++		if (pool_id != -1)
++			pool = pg_mi_mempool->pools[pool_id];
++	}
++	return pool;
++}
++
++static int check_whitelist(void)
++{
++	struct proc_node *node = NULL;
++	struct mi_dynamic_page_pool *pool;
++	unsigned long flags;
++	int i, comm_usage;
++
++	if (pg_mi_mempool->config & DEBUG_WHITELIST_CHECK)
++		atomic_inc(&pg_mi_mempool->whitelist_check_num);
++	pool = order_to_pool(0);
++	comm_usage = pool->high_mark * MI_DYNAMIC_POOL_COLD_START_PERCENT / 100;
++	if (pg_mi_mempool->config & DEBUG_WHITELIST_CHECK)
++		pr_info("mi_mempool: cold_start_secne %d comm_usage %d", 0, comm_usage);
++	if (atomic_read(&pool->count) > comm_usage)
++		return 8;
++	spin_lock_irqsave(&proc_tree_lock, flags);
++	node = get_proc_node_by_pid_locked(current->group_leader->pid);
++	if (node) {
++		int process_id = node->process_id;
++
++		spin_unlock_irqrestore(&proc_tree_lock, flags);
++		return process_id;
++	}
++	spin_unlock_irqrestore(&proc_tree_lock, flags);
++	for (i = 0; comm_whitelist[i]; i++) {
++		if (i == 8 || adj_whitelist[i] == -3000)
++			continue;
++		if (adj_whitelist[i] == INVALID_ADJ ||
++			adj_whitelist[i] == current->signal->oom_score_adj)
++			if (current->group_leader != NULL
++				&& strncmp(current->group_leader->comm,
++					comm_whitelist[i],
++					comm_whitelist_sizes[i]) == 0) {
++				insert_new_proc_node(current->group_leader->pid,
++					i + 1);
++				return i + 1;
++			}
++	}
++	for (i = 0; i < PID_WHITELIST_LEN; i++) {
++		if (!invalid_pid_whitelist[i] &&
++			current->group_leader != NULL &&
++			current->group_leader->pid == pid_whitelist[i]) {
++			insert_new_proc_node(current->group_leader->pid, 10 + i);
++			return 10 + i;
++		}
++	}
++	insert_new_proc_node(current->group_leader->pid, 0);
++	return 0;
++}
++
++static struct mi_dynamic_page_pool *check_whitelist_and_order(int order, int *process_id)
++{
++	struct mi_dynamic_page_pool *pool = order_to_pool(order);
++
++	*process_id = check_whitelist();
++	if (!(*process_id))
++		pool = NULL;
++	return pool;
++}
++
++static bool check_last_refill_time_interval(void)
++{
++	s64 delta;
++
++	delta = ktime_to_ms(ktime_get()) - atomic_long_read(&pg_mi_mempool->last_refill_time);
++	return delta < MI_DYNAMIC_POOL_REFILL_MIN_INTERVAL_MS;
++}
++
++static bool check_watermark_interval(struct mi_dynamic_page_pool *pool)
++{
++	s64 delta;
++
++	delta = ktime_ms_delta(ktime_get(), pool->last_check_watermark_time);
++	return delta < MI_DYNAMIC_POOL_REFILL_MIN_CHECK_INTERVAL_MS;
++}
++
++static void tracing_mark_write(char *buf)
++{
++	trace_puts(buf);
++}
++
++/*
++ * Based on __zone_watermark_ok() in mm/page_alloc.c since it is not exported.
++ *
++ * Return true if free base pages are above 'mark'. For high-order checks it
++ * will return true of the order-0 watermark is reached and there is at least
++ * one free page of a suitable size. Checking now avoids taking the zone lock
++ * to check in the allocation paths if no pages are free.
++ */
++static bool __mi_dynamic_pool_zone_watermark_ok(struct zone *z, unsigned int order,
++	unsigned long mark, int highest_zoneidx, long free_pages)
++{
++	long min = mark;
++	long unusable_free;
++	int o;
++
++	if (order >= NR_PAGE_ORDERS)
++		return false;
++
++	/*
++	 * Access to high atomic reserves is not required, and CMA should not be
++	 * used, since these allocations are non-movable.
++	 */
++	unusable_free = ((1 << order) - 1) + z->nr_reserved_highatomic;
++#ifdef CONFIG_CMA
++	unusable_free += zone_page_state(z, NR_FREE_CMA_PAGES);
++#endif
++
++	/* free_pages may go negative - that's OK */
++	free_pages -= unusable_free;
++
++	/*
++	 * Check watermarks for an order-0 allocation request. If these
++	 * are not met, then a high-order request also cannot go ahead
++	 * even if a suitable page happened to be free.
++	 *
++	 * 'min' can be taken as 'mark' since we do not expect these allocations
++	 * to require disruptive actions (such as running the OOM killer) or
++	 * a lot of effort.
++	 */
++	if (free_pages <= min + z->lowmem_reserve[highest_zoneidx])
++		return false;
++
++	/* If this is an order-0 request then the watermark is fine */
++	if (!order)
++		return true;
++
++	/* For a high-order request, check at least one suitable page is free */
++	for (o = order; o < NR_PAGE_ORDERS; o++) {
++		struct free_area *area = &z->free_area[o];
++		int mt;
++
++		if (!area->nr_free)
++			continue;
++
++		for (mt = 0; mt < MIGRATE_PCPTYPES; mt++) {
++			if (!free_area_empty(area, mt))
++				return true;
++		}
++	}
++
++	return false;
++}
++
++/* Based on zone_watermark_ok_safe from mm/page_alloc.c since it is not exported. */
++static bool mi_dynamic_pool_zone_watermark_ok_safe(struct zone *z, unsigned int order,
++						unsigned long mark, int highest_zoneidx)
++{
++	long free_pages = zone_page_state(z, NR_FREE_PAGES);
++
++	if (z->percpu_drift_mark && free_pages < z->percpu_drift_mark)
++		free_pages = zone_page_state_snapshot(z, NR_FREE_PAGES);
++
++	return __mi_dynamic_pool_zone_watermark_ok(z, order, mark, highest_zoneidx, free_pages);
++}
++
++/* Based on gfp_zone() in mm/mmzone.c since it is not exported. */
++static enum zone_type mi_dynamic_pool_gfp_zone(gfp_t flags)
++{
++	enum zone_type z;
++	gfp_t local_flags = flags;
++	int bit;
++
++	bit = (__force int) ((local_flags) & GFP_ZONEMASK);
++	z = (GFP_ZONE_TABLE >> (bit * GFP_ZONES_SHIFT)) &
++					 ((1 << GFP_ZONES_SHIFT) - 1);
++	VM_BUG_ON((GFP_ZONE_BAD >> bit) & 1);
++	return z;
++}
++
++/* Return true if it is allowed to refill the pool now. */
++static bool check_watermark(struct mi_dynamic_page_pool *pool)
++{
++	unsigned long mark, free_pages;
++	int i;
++	enum zone_type classzone_idx = mi_dynamic_pool_gfp_zone(pool->gfp_mask);
++
++	if (check_watermark_interval(pool))
++		return true;
++
++	for (i = classzone_idx; i >= 0; i--) {
++		struct zone *zone = &NODE_DATA(numa_node_id())->node_zones[i];
++
++		if (!strcmp(zone->name, "DMA32"))
++			continue;
++		mark = low_wmark_pages(zone);
++		mark += 1 << pool->order;
++		free_pages = zone_page_state(zone, NR_FREE_PAGES);
++
++		if (mi_dynamic_pool_zone_watermark_ok_safe(zone, pool->order, mark,
++						classzone_idx)) {
++			if (pg_mi_mempool->config & DEBUG_LOG)
++				pr_info("mi_mempool %s name=%s pool->order=%d "
++					"mark=%lu free_pages=%lu highatomic=%lu cma=%lu",
++					__func__, zone->name,
++					pool->order, mark, free_pages, zone->nr_reserved_highatomic,
++					zone_page_state(zone, NR_FREE_CMA_PAGES));
++			pool->last_check_watermark_time = ktime_get();
++			return true;
++		}
++	}
++	return false;
++}
++
++static inline bool mi_dynamic_page_pool_below_highmark(struct mi_dynamic_page_pool *pool)
++{
++	return atomic_read(&pool->count) < pool->high_mark;
++}
++
++static inline bool mi_dynamic_page_pool_below_lowmark(struct mi_dynamic_page_pool *pool)
++{
++	return atomic_read(&pool->count) <= pool->low_mark;
++}
++
++static int mi_dynamic_page_pool_refill(struct mi_dynamic_page_pool *pool)
++{
++	struct page *page = NULL;
++	gfp_t gfp_mask = pool->gfp_mask;
++	int count = 0;
++
++	while (mi_dynamic_page_pool_below_highmark(pool) && check_watermark(pool)) {
++		page = alloc_pages(gfp_mask, pool->order);
++		if (!page)
++			break;
++		mi_dynamic_page_pool_add(pool, page);
++		count++;
++	}
++	return count;
++}
++
++/* Unified interface for using reserved memory */
++static struct page *mi_dynamic_page_pool_alloc(int order, struct mi_dynamic_page_pool *pool,
++	gfp_t gfp_mask, int alloc_flags, int migratetype, bool use_whitelist, bool is_oom)
++{
++	struct page *page = NULL;
++
++	if (current == pg_mi_mempool->refill_worker)
++		return page;
++	if (pool) {
++		enum zone_type classzone_idx = mi_dynamic_pool_gfp_zone(pool->gfp_mask);
++		enum zone_type highest_zoneidx = mi_dynamic_pool_gfp_zone(gfp_mask);
++
++		if (highest_zoneidx >= classzone_idx  && (!use_whitelist || check_whitelist())) {
++			page = mi_dynamic_page_pool_remove(pool);
++			if (page) {
++				if (is_oom)
++					atomic_inc(&pool->oom_use_count);
++				else
++					atomic_inc(&pool->reclaim_use_count);
++			}
++			if (page && order && (gfp_mask & __GFP_COMP))
++				prep_compound_page(page, order);
++			if (pg_mi_mempool->refill_worker != NULL &&
++				mi_dynamic_page_pool_below_lowmark(pool) &&
++				!check_last_refill_time_interval() &&
++				!READ_ONCE(pg_mi_mempool->refill_worker_running)) {
++				unsigned long flags;
++
++				spin_lock_irqsave(&pg_mi_mempool->refill_wakeup_lock,
++					flags);
++				if (!READ_ONCE(pg_mi_mempool->refill_worker_running)) {
++					WRITE_ONCE(pg_mi_mempool->refill_worker_running,
++						true);
++					wake_up_process(pg_mi_mempool->refill_worker);
++				}
++				spin_unlock_irqrestore(&pg_mi_mempool->refill_wakeup_lock,
++					flags);
++			}
++		}
++	}
++	return page;
++}
++
++static unsigned long zone_can_reclaimable_pages(struct zone *zone)
++{
++	unsigned long nr;
++
++	nr = zone_page_state_snapshot(zone, NR_ZONE_INACTIVE_FILE) +
++		zone_page_state_snapshot(zone, NR_ZONE_ACTIVE_FILE);
++	if (get_nr_swap_pages() > 0)
++		nr += zone_page_state_snapshot(zone, NR_ZONE_INACTIVE_ANON) +
++			zone_page_state_snapshot(zone, NR_ZONE_ACTIVE_ANON);
++
++	return nr;
++}
++
++static inline bool check_oom_low_mark(struct mi_dynamic_page_pool *pool, int process_id)
++{
++	return atomic_read(&pool->count) > pool->oom_low_mark[process_id];
++}
++
++/* Used for processes in whitelist to prevent them from getting stuck in try_to_free_pages.  */
++void mi_mempool_alloc_reclaim(void *unused, gfp_t gfp_mask, int order, int alloc_flags,
++	int migratetype, struct page **page)
++{
++	int process_id = 0;
++	struct mi_dynamic_page_pool *pool;
++	int wmark_check_result = 0;
++	bool dr_mark_ok, sskey_thread = false, low_mark_suited, skip, not_ss;
++	int i, free_pages = 0, cma_free = 0, highatomic = 0, sfree_pages = 0, min_free = 0;
++	int threshold1, threshold2;
++
++	if (*page)
++		return;
++	pool = check_whitelist_and_order(order, &process_id);
++	if (!pool)
++		return;
++
++	if (!(current->flags & PF_KTHREAD) && !fatal_signal_pending(current)) {
++		pg_data_t *pgdat = NODE_DATA(numa_node_id());
++
++		for (i = 0; i <= ZONE_NORMAL; i++) {
++			struct zone *zone = &pgdat->node_zones[i];
++
++			if (!managed_zone(zone))
++				continue;
++			if (!zone_can_reclaimable_pages(zone))
++				continue;
++			free_pages += zone_page_state(zone, NR_FREE_PAGES);
++			min_free += min_wmark_pages(zone);
++			if (!(gfp_mask & __GFP_CMA))
++				cma_free += zone_page_state(zone, NR_FREE_CMA_PAGES);
++			if (!(alloc_flags & 0x238))
++				highatomic += zone->nr_reserved_highatomic;
++			if (pg_mi_mempool->config & DEBUG_LOG)
++				sfree_pages += zone_page_state_snapshot(zone, NR_FREE_PAGES);
++		}
++		threshold1 = pg_mi_mempool->try_to_free_pages_threshold;
++		threshold2 = pg_mi_mempool->direct_reclaim_threshold;
++		if (threshold2 == -1)
++			threshold2 = max_t(int, min_free + 944, threshold1);
++		wmark_check_result = free_pages - (cma_free + highatomic) <= threshold2;
++		if (free_pages <= threshold1)
++			wmark_check_result = 2;
++		if (pg_mi_mempool->config & DEBUG_LOG) {
++			char buf[256];
++
++			snprintf(buf, sizeof(buf),
++				"I|%d|mi_pool: check_wmark_result:%d o:%d free:%d sfree:%d cma_free:%d high_free:%d threshold1:%d threshold2:%d",
++				task_tgid_vnr(current), wmark_check_result,
++				order, free_pages, sfree_pages, cma_free, highatomic,
++				threshold1, threshold2);
++			tracing_mark_write(buf);
++		}
++	}
++	dr_mark_ok = wmark_check_result == 2 ||
++		atomic_read(&pool->count) > pool->direct_reclaim_mark;
++
++	low_mark_suited = check_oom_low_mark(pool, (process_id - 1));
++	not_ss = (order != 0) || ((process_id - 1) != system_server_id);
++	skip = not_ss || low_mark_suited;
++	sskey_thread = !skip;
++	if (!skip) {
++		if (!strncmp(current->comm, "MiuiIntegratedM", 15) ||
++			!strncmp(current->comm, "SystemPressureC", 15))
++			low_mark_suited = atomic_read(&pool->count) >
++				system_server_key_thread_low_mark;
++		else
++			sskey_thread = false;
++	}
++	if (dr_mark_ok && low_mark_suited)
++		*page = mi_dynamic_page_pool_alloc(order, pool, gfp_mask, 0, 0, false, false);
++	if (pg_mi_mempool->config & DEBUG_LOG) {
++		char buf[256];
++
++		pr_info("mi_pool: o:%d wmark_check_result:%d dr_mark_ok:%d count:%d dr_mark:%d low_mark_suited:%d sskey_thread:%d sskey_thread_mark:%d scucess:%d process_id:%d",
++			order, wmark_check_result, dr_mark_ok, atomic_read(&pool->count),
++			pool->direct_reclaim_mark, low_mark_suited, sskey_thread,
++			system_server_key_thread_low_mark, *page != NULL, process_id);
++		snprintf(buf, sizeof(buf),
++			"I|%d|mi_pool: o:%d wmark_check_result:%d dr_mark_ok:%d count:%d dr_mark:%d low_mark_suited:%d sskey_thread:%d sskey_thread_mark:%d scucess:%d process_id %d",
++			task_tgid_vnr(current), order, wmark_check_result, dr_mark_ok,
++			atomic_read(&pool->count), pool->direct_reclaim_mark, low_mark_suited,
++			sskey_thread, system_server_key_thread_low_mark, *page != NULL, process_id);
++		tracing_mark_write(buf);
++	}
++	if (pg_mi_mempool->config & NEED_PROCESS_USE_COUNT) {
++		if (*page)
++			atomic_inc(&pool->process_use_counts
++				[(process_id - 1)][PROCESS_RECLAIM_SUCCESS]);
++		else
++			atomic_inc(&pool->process_use_counts
++				[(process_id - 1)][PROCESS_RECLAIM_FAILED]);
++	}
++}
++
++/* Used for important memory allocation failure. */
++void mi_mempool_alloc_oom(void *unused, gfp_t gfp_mask, int order, int alloc_flags,
++	int migratetype, struct page **page)
++{
++	struct mi_dynamic_page_pool *pool = NULL;
++
++	if (!(gfp_mask & __GFP_NOWARN))
++		pool = order_to_pool(order);
++	if (pool) {
++		if (pg_mi_mempool->config & DEBUG_LOG)
++			pr_info("mi_mempool alloc_oom comm=%s pid=%d order=%d gfp_mask:%#x(%pGg)",
++				current->comm, current->pid, order, gfp_mask, &gfp_mask);
++		*page = mi_dynamic_page_pool_alloc(order, pool, gfp_mask, alloc_flags,
++			migratetype, false, true);
++		if (pg_mi_mempool->config & NEED_PROCESS_USE_COUNT) {
++			int process_id = check_whitelist();
++
++			if (process_id) {
++				if (*page)
++					atomic_inc(&pool->process_use_counts
++						[process_id - 1][PROCESS_OOM_SUCCESS]);
++				else
++					atomic_inc(&pool->process_use_counts
++						[process_id - 1][PROCESS_OOM_FAILED]);
++			}
++		}
++	}
++	if (!(gfp_mask & __GFP_NOWARN) && !(*page))
++		atomic_inc(&pg_mi_mempool->oom_use_failure_count[order]);
++}
++
++/* Check if it is necessary to wake up the refill_ worker. */
++void mi_mempool_refill_check(void *unused, struct page *page, int order, int migratetype,
++	bool *bypass)
++{
++	if (!check_last_refill_time_interval() && pg_mi_mempool->has_lowmark_pool &&
++		!READ_ONCE(pg_mi_mempool->refill_worker_running)) {
++		unsigned long flags;
++
++		spin_lock_irqsave(&pg_mi_mempool->refill_wakeup_lock, flags);
++		if (!READ_ONCE(pg_mi_mempool->refill_worker_running)) {
++			pg_mi_mempool->refill_check_wakeup = true;
++			WRITE_ONCE(pg_mi_mempool->refill_worker_running, true);
++			wake_up_process(pg_mi_mempool->refill_worker);
++		}
++		spin_unlock_irqrestore(&pg_mi_mempool->refill_wakeup_lock, flags);
++	}
++}
++
++/* Free the whitelist cache of an exiting process. */
++void mi_mempool_free_task(void *unused, struct task_struct *p)
++{
++	unsigned long flags;
++	struct proc_node *node;
++	int i;
++
++	if (p->pid != p->tgid)
++		return;
++	spin_lock_irqsave(&proc_tree_lock, flags);
++	node = del_proc_node_by_pid_locked(p->pid);
++	spin_unlock_irqrestore(&proc_tree_lock, flags);
++	if (node) {
++		proc_node_free(node);
++		if (pg_mi_mempool->config & DEBUG_LOG)
++			pr_info("mi_mempool free_task comm=%s pid=%d", p->comm, p->pid);
++	}
++	for (i = 0; i < PID_WHITELIST_LEN; i++) {
++		if (pid_whitelist[i] == p->pid) {
++			invalid_pid_whitelist[i] = true;
++			break;
++		}
++	}
++}
++
++/* Main loop for refill_worker. */
++static int mi_mempool_refill_work(void *unused)
++{
++	int i, tmp, refill_count;
++	unsigned long flags;
++	struct mi_dynamic_page_pool **pools = pg_mi_mempool->pools;
++	char refill_logs[300];
++
++	for (;;) {
++		int pos = 0;
++		int config = pg_mi_mempool->config;
++		char __maybe_unused dummy = refill_logs[pos];
++
++		atomic_long_set(&pg_mi_mempool->last_refill_time, ktime_to_ms(ktime_get()));
++		pg_mi_mempool->last_refill_count = 0;
++		pg_mi_mempool->history_refill_count++;
++		pg_mi_mempool->has_lowmark_pool = false;
++		if (config & DEBUG_LOG)
++			pos = scnprintf(refill_logs, 300, "I|%d|mi_pool: refill ",
++				task_tgid_vnr(current));
++		for (i = 0; i < NUM_ORDERS; i++) {
++			refill_count = 0;
++			if (!pools[i]->first_filled ||
++				mi_dynamic_page_pool_below_lowmark(pools[i])) {
++				tmp = (mi_dynamic_page_pool_refill(pools[i])
++					<< pools[i]->order);
++				if (!pools[i]->first_filled) {
++					if (mi_dynamic_page_pool_below_highmark(pools[i])) {
++						pg_mi_mempool->has_lowmark_pool = true;
++						pools[i]->first_fill_retries++;
++						if (pools[i]->first_fill_retries >=
++							MI_DYNAMIC_POOL_MAX_FIRST_REFILL_RETRIES)
++							pools[i]->first_filled = true;
++					} else {
++						pools[i]->first_filled = true;
++					}
++				}
++				else if (mi_dynamic_page_pool_below_lowmark(pools[i])) {
++					pg_mi_mempool->has_lowmark_pool = true;
++				}
++
++				pg_mi_mempool->last_refill_count += tmp;
++				refill_count += tmp;
++			}
++			if ((pg_mi_mempool->config & DEBUG_LOG) && pos < 300)
++				pos += scnprintf(refill_logs + pos, 300 - pos, "order-%d:%d ",
++						pools[i]->order, refill_count);
++		}
++		if ((pg_mi_mempool->config & DEBUG_LOG)) {
++			pos += scnprintf(refill_logs + pos, 300 - pos, " cost_ms=%lld wakeup=%d",
++				ktime_to_ms(ktime_get()) -
++				atomic_long_read(&pg_mi_mempool->last_refill_time),
++				pg_mi_mempool->refill_check_wakeup);
++			refill_logs[pos < 300 ? pos : pos - 1] = '\0';
++			tracing_mark_write(refill_logs);
++		}
++		pg_mi_mempool->refill_check_wakeup = false;
++		set_current_state(TASK_INTERRUPTIBLE);
++		if (unlikely(kthread_should_stop())) {
++			set_current_state(TASK_RUNNING);
++			break;
++		}
++
++		spin_lock_irqsave(&pg_mi_mempool->refill_wakeup_lock, flags);
++		WRITE_ONCE(pg_mi_mempool->refill_worker_running, false);
++		spin_unlock_irqrestore(&pg_mi_mempool->refill_wakeup_lock, flags);
++
++		schedule();
++		set_current_state(TASK_RUNNING);
++	}
++	return 0;
++}
++
++static struct mi_dynamic_page_pool *mi_dynamic_page_pool_create(gfp_t gfp_mask,
++	int order, int high_mark_mb, int direct_reclaim_mark_mb)
++{
++	int i = 0, j = 0;
++	struct mi_dynamic_page_pool *pool = (struct mi_dynamic_page_pool *)kmalloc(
++		sizeof(struct mi_dynamic_page_pool), GFP_KERNEL);
++
++	if (!pool)
++		return NULL;
++	pool->gfp_mask = gfp_mask;
++	pool->order = order;
++	pool->last_check_watermark_time = 0UL;
++	INIT_LIST_HEAD(&pool->list);
++	spin_lock_init(&pool->lock);
++	atomic_set(&pool->count, 0);
++	atomic_set(&pool->reclaim_use_count, 0);
++	atomic_set(&pool->oom_use_count, 0);
++	for (i = 0; i < WHITELIST_LEN; i++)
++		for (j = 0; j < NR_PROCESS_COUNT_STATE; j++)
++			atomic_set(&pool->process_use_counts[i][j], 0);
++	pool->high_mark = (high_mark_mb * BYTES_PER_MB / PAGE_SIZE) >> order;
++	pool->low_mark = pool->high_mark * MI_DYNAMIC_POOL_LOW_MARK_PERCENT / 100;
++	pool->direct_reclaim_mark = (direct_reclaim_mark_mb * BYTES_PER_MB / PAGE_SIZE) >> order;
++	pool->first_filled = false;
++	pool->first_fill_retries = 0;
++	return pool;
++}
++
++static void mi_dynamic_page_pool_destory(struct mi_dynamic_page_pool *pool)
++{
++	struct page *page;
++
++	while ((page = mi_dynamic_page_pool_remove(pool)))
++		__free_pages(page, pool->order);
++	kfree(pool);
++}
++
++static void init_mi_dynamic_page_pools_oom_low_mark_policy(struct mi_dynamic_page_pool **pools)
++{
++	int i = 0, j = 0;
++	struct mi_dynamic_page_pool *pool;
++
++	for (i = 0; i < NUM_ORDERS; i++) {
++		pool = pools[i];
++		if (pool->order == 0)
++			system_server_key_thread_low_mark = pool->high_mark *
++				MI_DYNAMIC_POOL_SYSTEM_SERVER_KEY_THREAD_LOW_PERCENT / 100;
++		for (j = 0; j < WHITELIST_LEN; j++)
++			pool->oom_low_mark[j] = pool->high_mark *
++				MI_DYNAMIC_POOL_OOM_DEFAULT_LOW_PERCENT / 100;
++	}
++
++	for (i = 0; i < ARRAY_SIZE(oom_low_mark_policys); i++) {
++		int pool_id = order_map[oom_low_mark_policys[i].order];
++		int process_id = oom_low_mark_policys[i].process_id;
++		int oom_low_mark_percent = oom_low_mark_policys[i].oom_low_mark_percent;
++		int oom_low_mark = pools[pool_id]->high_mark * oom_low_mark_percent / 100;
++
++		if (process_id == -1)
++			for (j = 0; j < WHITELIST_LEN; j++)
++				pools[pool_id]->oom_low_mark[j] = oom_low_mark;
++		else
++			pools[pool_id]->oom_low_mark[process_id] = oom_low_mark;
++	}
++}
++
++static int mi_dynamic_page_pools_create(void)
++{
++	int i;
++
++	pg_mi_mempool->pools = (struct mi_dynamic_page_pool **)kzalloc(
++		sizeof(struct mi_dynamic_page_pool *) * NUM_ORDERS, GFP_KERNEL);
++	if (!pg_mi_mempool->pools)
++		return -1;
++	for (i = 0; i < NR_PAGE_ORDERS; i++)
++		order_map[i] = -1;
++	for (i = 0; i < NUM_ORDERS; i++) {
++		pg_mi_mempool->pools[i] = mi_dynamic_page_pool_create(order_flags[i],
++			orders[i], high_mark_mb[i], direct_reclaim_mark_mb[i]);
++		order_map[orders[i]] = i;
++		if (pg_mi_mempool->pools[i] == NULL)
++			goto  out_free;
++	}
++	for (i = 0; i < NUM_LIMITED_ORDER; i++) {
++		int pool_id = order_map[refill_limited_order[i]];
++		if (pool_id != -1)
++			pg_mi_mempool->pools[pool_id]->low_mark = -1;
++	}
++	init_mi_dynamic_page_pools_oom_low_mark_policy(pg_mi_mempool->pools);
++	return 0;
++
++out_free:
++	if (pg_mi_mempool->pools) {
++		for (i = 0; i < NUM_ORDERS; i++) {
++			if (pg_mi_mempool->pools[i])
++				mi_dynamic_page_pool_destory(pg_mi_mempool->pools[i]);
++		}
++		kfree(pg_mi_mempool->pools);
++	}
++
++	return -1;
++}
++
++static void mi_dynamic_page_pools_destory(void)
++{
++	int i;
++
++	for (i = 0; i < NUM_ORDERS; i++)
++		mi_dynamic_page_pool_destory(pg_mi_mempool->pools[i]);
++}
++
++ssize_t process_use_count_show(struct kobject *kobj, struct kobj_attribute *attr,
++				char *buf)
++{
++	int process_id = 0;
++	int pool_id = 0;
++	int reclaim_use_success_count, oom_use_success_count;
++	int reclaim_use_fail_count, oom_use_fail_count;
++	int ret = 0;
++	struct mi_dynamic_page_pool *pool;
++
++	for (; process_id < WHITELIST_LEN; process_id++) {
++		if (process_id >= COMM_WHITELIST_LEN) {
++			u32 pid_id = process_id - COMM_WHITELIST_LEN;
++
++			if (invalid_pid_whitelist[pid_id])
++				continue;
++			ret += snprintf(buf + ret, PAGE_SIZE - ret, "comm:pid-%d\n",
++				pid_whitelist[pid_id]);
++		} else {
++			ret += snprintf(buf + ret, PAGE_SIZE - ret, "comm:%s\n",
++				comm_whitelist[process_id]);
++		}
++		for (pool_id = 0; pool_id < NUM_ORDERS; pool_id++) {
++			pool = pg_mi_mempool->pools[pool_id];
++			reclaim_use_success_count = atomic_read(&pool->process_use_counts
++				[process_id][PROCESS_RECLAIM_SUCCESS]);
++			reclaim_use_fail_count = atomic_read(&pool->process_use_counts
++				[process_id][PROCESS_RECLAIM_FAILED]);
++			oom_use_success_count = atomic_read(&pool->process_use_counts
++				[process_id][PROCESS_OOM_SUCCESS]);
++			oom_use_fail_count = atomic_read(&pool->process_use_counts
++				[process_id][PROCESS_OOM_FAILED]);
++			ret += snprintf(buf + ret, PAGE_SIZE - ret,  "order-%d:%d %d %d %d %d\n",
++				pool->order, reclaim_use_success_count, reclaim_use_fail_count,
++				oom_use_success_count, oom_use_fail_count,
++				pool->oom_low_mark[process_id]);
++		}
++	}
++	return ret;
++}
++
++ssize_t pids_show(struct kobject *kobj, struct kobj_attribute *attr, char *buf)
++{
++	int i, ret = 0;
++
++	for (i = 0; i < PID_WHITELIST_LEN; i++)
++		ret += snprintf(buf + ret, PAGE_SIZE - ret, "%d-%d ", pid_whitelist[i],
++			invalid_pid_whitelist[i]);
++	ret += snprintf(buf + ret, PAGE_SIZE - ret, "\n");
++	return ret;
++}
++
++ssize_t pids_store(struct kobject *kobj, struct kobj_attribute *attr,
++				const char *buf, size_t count)
++{
++	int pid = 0, i;
++	bool remove = buf[0] == '-';
++
++	if (kstrtoint(remove ? buf + 1 : buf, 0, &pid) < 0)
++		return -EINVAL;
++	if (pid > 0) {
++		if (remove) {
++			for (i = 0; i < PID_WHITELIST_LEN; i++) {
++				if (pid_whitelist[i] == pid) {
++					invalid_pid_whitelist[i] = true;
++					break;
++				}
++			}
++		} else {
++			for (i = 0; i < PID_WHITELIST_LEN; i++) {
++				if (invalid_pid_whitelist[i])
++					break;
++			}
++			if (i == PID_WHITELIST_LEN) {
++				pr_err("mi_mempool pid_whitelist full! add pid:%d to whitelist failed!", pid);
++			} else {
++				pid_whitelist[i] = pid;
++				invalid_pid_whitelist[i] = false;
++				pr_info("pid:%d\n", pid);
++			}
++		}
++	} else {
++		pr_info("mi_mempool pid OVF! pid:%d\n", pid);
++	}
++	return count;
++}
++
++ssize_t direct_reclaim_threshold_mb_show(struct kobject *kobj, struct kobj_attribute *attr,
++					char *buf)
++{
++	unsigned long try_to_free = pg_mi_mempool->try_to_free_pages_threshold;
++	unsigned int direct_reclaim = pg_mi_mempool->direct_reclaim_threshold;
++	int min = 0, low = 0, high = 0, ret = 0, i;
++	pg_data_t *pgdat = NODE_DATA(numa_node_id());
++	int min_plus_10mb;
++
++	for (i = 0; i <= ZONE_NORMAL; i++) {
++		struct zone *zone = &pgdat->node_zones[i];
++
++		if (!managed_zone(zone))
++			continue;
++		if (!zone_can_reclaimable_pages(zone))
++			continue;
++		min += min_wmark_pages(zone);
++		low += low_wmark_pages(zone);
++		high += high_wmark_pages(zone);
++	}
++	ret += sprintf(buf + ret, "# echo format: echo 'id threshold_mb' > direct_reclaim_threshold_mb\n");
++	ret += sprintf(buf + ret, "# id = 0, modify try_to_free_pages_threshold, id = 1, modify direct_reclaim_threshold\n");
++	ret += sprintf(buf + ret, "# if try_to_free_pages_threshold == -1, then use max(try_to_free_pages_threshold, min_plus_10mb)\n");
++	ret += snprintf(buf + ret, PAGE_SIZE - ret, "try_to_free_pages_threshold:%dmb\n",
++		(int)(try_to_free >> 8));
++	min_plus_10mb = min + 2560;
++	{
++		int thr;
++		size_t sz;
++
++		if ((int)direct_reclaim < 0)
++			thr = (int)direct_reclaim;
++		else
++			thr = direct_reclaim >> 8;
++		sz = PAGE_SIZE - ret;
++		ret += snprintf(buf + ret, sz, "direct_reclaim_threshold:%dmb\n", thr);
++	}
++	ret += snprintf(buf + ret, PAGE_SIZE - ret,
++		"min:%dmb, low:%dmb, high:%dmb, min_plus_10mb:%dmb\n",
++		min >> 8, low >> 8, high >> 8, min_plus_10mb >> 8);
++	return ret;
++}
++
++ssize_t direct_reclaim_threshold_mb_store(struct kobject *kobj, struct kobj_attribute *attr,
++					const char *buf, size_t count)
++{
++	int id = 0, mb = 0;
++
++	if (sscanf(buf, "%d %d", &id, &mb) != 2)
++		return -EINVAL;
++	if (id == 0) {
++		if (mb < 0)
++			return -EINVAL;
++		pg_mi_mempool->try_to_free_pages_threshold = (mb * BYTES_PER_MB) / PAGE_SIZE;
++	} else if (id == 1) {
++		if (mb < -1)
++			return -EINVAL;
++		if (mb >= 0 && (pg_mi_mempool->try_to_free_pages_threshold * PAGE_SIZE /
++				BYTES_PER_MB) > mb)
++			return -EINVAL;
++		pg_mi_mempool->direct_reclaim_threshold = mb == -1 ? -1UL :
++			(mb * BYTES_PER_MB) / PAGE_SIZE;
++	}
++	return count;
++}
++
++ssize_t config_show(struct kobject *kobj, struct kobj_attribute *attr,
++		char *buf)
++{
++	return sprintf(buf, "%d\n", pg_mi_mempool->config);
++}
++
++ssize_t config_store(struct kobject *kobj, struct kobj_attribute *attr,
++		const char *buf, size_t count)
++{
++	int val, ret;
++
++	ret = kstrtoint(buf, 0, &val);
++	if (ret < 0)
++		return -EINVAL;
++	pg_mi_mempool->config = val;
++	return count;
++}
++
++ssize_t general_stat_info_show(struct kobject *kobj, struct kobj_attribute *attr,
++				char *buf)
++{
++	int ret = 0, pool_id = 0, order = 0, total_oom_count = 0;
++
++	ret += snprintf(buf + ret, PAGE_SIZE - ret, "total_page_num: %d\n",
++		atomic_read(&pg_mi_mempool->total_page_num));
++	ret += snprintf(buf + ret, PAGE_SIZE - ret, "last_refill: %lu %d %d\n",
++		atomic_long_read(&pg_mi_mempool->last_refill_time),
++		pg_mi_mempool->last_refill_count, pg_mi_mempool->history_refill_count);
++	for (; pool_id < NUM_ORDERS; pool_id++) {
++		struct mi_dynamic_page_pool *pool = pg_mi_mempool->pools[pool_id];
++		int page_num = atomic_read(&pool->count);
++		int reclaim_use_count = atomic_read(&pool->reclaim_use_count);
++		int oom_use_count = atomic_read(&pool->oom_use_count);
++
++		ret += snprintf(buf + ret, PAGE_SIZE - ret, "order-%d: %d %d %d %d %d %d\n",
++			pool->order, page_num, reclaim_use_count, oom_use_count, pool->low_mark,
++			pool->direct_reclaim_mark, pool->high_mark);
++	}
++	ret += snprintf(buf + ret, PAGE_SIZE - ret, "rb_tree: %d %d %d\n",
++		atomic_read(&pg_mi_mempool->whitelist_check_num), pg_mi_mempool->proc_tree_size,
++		atomic_read(&pg_mi_mempool->proc_node_alloc_failure));
++
++	for (; order < NR_PAGE_ORDERS; order++) {
++		int tmp = atomic_read(&pg_mi_mempool->oom_use_failure_count[order]);
++		total_oom_count += tmp;
++		if (!order)
++			ret += snprintf(buf + ret, PAGE_SIZE - ret, "oom_use_failure_count: %d:%d",
++				order, tmp);
++		else
++			ret += snprintf(buf + ret, PAGE_SIZE - ret, " %d:%d", order, tmp);
++	}
++	ret += snprintf(buf + ret, PAGE_SIZE - ret, " %d\n", total_oom_count);
++	ret += snprintf(buf + ret, PAGE_SIZE - ret, "system_server: %d %d\n",
++		system_server_id, system_server_key_thread_low_mark);
++	return ret;
++}
++
++static MI_MEMPOOL_ATTR_RO(process_use_count);
++static MI_MEMPOOL_ATTR_RO(general_stat_info);
++static MI_MEMPOOL_ATTR_RW(direct_reclaim_threshold_mb);
++static MI_MEMPOOL_ATTR_RW(config);
++static MI_MEMPOOL_ATTR_RW(pids);
++static struct attribute *attrs[] = {&kobj_attr_process_use_count.attr,
++				&kobj_attr_general_stat_info.attr, &kobj_attr_config.attr,
++				&kobj_attr_direct_reclaim_threshold_mb.attr,
++				&kobj_attr_pids.attr, NULL};
++
++static struct kobject *mi_mempool_sysfs_create(void)
++{
++	int err;
++	struct kobject *kobj = kobject_create_and_add("mi_mempool", kernel_kobj);
++
++	if (!kobj) {
++		pr_err("failed to create mi_mempool node.\n");
++		return NULL;
++	}
++	err = sysfs_create_files(kobj, (const struct attribute **)attrs);
++	if (err) {
++		pr_err("failed to create mi_mempool attrs.\n");
++		kobject_put(kobj);
++		return NULL;
++	}
++	return kobj;
++}
++
++static void mi_mempool_sysfs_destory(void)
++{
++	if (pg_mi_mempool->kobj) {
++		kobject_put(pg_mi_mempool->kobj);
++		pg_mi_mempool->kobj = NULL;
++	}
++}
++
++static inline void whitelist_init(void)
++{
++	int i;
++
++	for (i = 0; comm_whitelist[i]; i++) {
++		comm_whitelist_sizes[i] = strlen(comm_whitelist[i]);
++		if (strncmp(comm_whitelist[i], "system_server", comm_whitelist_sizes[i]) == 0)
++			system_server_id = i;
++	}
++}
++
++static int vendor_hook_register(void)
++{
++	int ret;
++
++	ret = register_trace_android_vh_alloc_pages_reclaim_bypass(mi_mempool_alloc_reclaim,
++									NULL);
++	if (ret) {
++		pr_err("Failed to register alloc_pages_reclaim_bypass hook.\n");
++		return ret;
++	}
++
++	ret = register_trace_android_vh_alloc_pages_failure_bypass(mi_mempool_alloc_oom,
++								NULL);
++	if (ret) {
++		pr_err("Failed to register alloc_pages_failure_bypass hook.\n");
++		goto unregister_reclaim;
++	}
++
++	ret = register_trace_android_vh_free_unref_page_bypass(mi_mempool_refill_check,
++							NULL);
++	if (ret) {
++		pr_err("Failed to register mmput hook.\n");
++		goto unregister_failure;
++	}
++
++	ret = register_trace_android_vh_free_task(mi_mempool_free_task, NULL);
++	if (ret) {
++		pr_err("Failed to register free_task hook.\n");
++		goto unregister_refill;
++	}
++
++	return 0;
++
++unregister_refill:
++	unregister_trace_android_vh_free_unref_page_bypass(mi_mempool_refill_check,
++						NULL);
++unregister_failure:
++	unregister_trace_android_vh_alloc_pages_failure_bypass(mi_mempool_alloc_oom,
++								NULL);
++unregister_reclaim:
++	unregister_trace_android_vh_alloc_pages_reclaim_bypass(mi_mempool_alloc_reclaim,
++							NULL);
++	return ret;
++}
++
++static int vendor_hook_unregister(void)
++{
++	unregister_trace_android_vh_alloc_pages_reclaim_bypass(mi_mempool_alloc_reclaim,
++									NULL);
++	unregister_trace_android_vh_alloc_pages_failure_bypass(mi_mempool_alloc_oom,
++									NULL);
++	unregister_trace_android_vh_free_unref_page_bypass(mi_mempool_refill_check,
++						NULL);
++	unregister_trace_android_vh_free_task(mi_mempool_free_task, NULL);
++	return 0;
++}
++
++int __init mi_mempool_init(void)
++{
++	int i = 0;
++	struct sysinfo si;
++
++	memset(&si, 0, sizeof(si));
++	pg_mi_mempool = &g_mi_mempool;
++	pg_mi_mempool->kobj = mi_mempool_sysfs_create();
++	if (!pg_mi_mempool->kobj)
++		return -1;
++	si_meminfo(&si);
++	if (si.totalram > 0x200000)
++		high_mark_mb[0] = 90;
++	atomic_set(&pg_mi_mempool->total_page_num, 0);
++	pg_mi_mempool->history_refill_count = 0;
++	pg_mi_mempool->has_lowmark_pool = false;
++	pg_mi_mempool->refill_check_wakeup = false;
++	pg_mi_mempool->config = 0;
++	WRITE_ONCE(pg_mi_mempool->refill_worker_running, true);
++	spin_lock_init(&pg_mi_mempool->refill_wakeup_lock);
++	atomic_set(&pg_mi_mempool->whitelist_check_num, 0);
++	for (i = 0; i < NR_PAGE_ORDERS; i++)
++		atomic_set(&pg_mi_mempool->oom_use_failure_count[i], 0);
++
++	atomic_set(&pg_mi_mempool->proc_node_alloc_failure, 0);
++	pg_mi_mempool->proc_tree_size = 0;
++	whitelist_init();
++	for (i = 0; i < PID_WHITELIST_LEN; i++)
++		invalid_pid_whitelist[i] = true;
++	pg_mi_mempool->try_to_free_pages_threshold = BYTES_PER_MB *
++		MI_DYNAMIC_POOL_DEFAULT_DIRECT_RELCAIM_THRESHOLD_MB / PAGE_SIZE;
++	pg_mi_mempool->direct_reclaim_threshold = -1;
++	if (mi_dynamic_page_pools_create())
++		return -1;
++
++	if (!proc_node_init()) {
++		mi_mempool_sysfs_destory();
++		mi_dynamic_page_pools_destory();
++		pr_err("failed to init proc_node mem_cache.\n");
++		return -1;
++	}
++
++	pg_mi_mempool->refill_worker =  kthread_run(mi_mempool_refill_work, NULL,
++							"mi_mempool");
++	if (IS_ERR(pg_mi_mempool->refill_worker)) {
++		free_all_proc_nodes_and_caches();
++		mi_mempool_sysfs_destory();
++		mi_dynamic_page_pools_destory();
++		pr_err("failed to start mi_mempool thread\n");
++		return -1;
++	}
++
++	if (vendor_hook_register()) {
++		tracepoint_synchronize_unregister();
++		kthread_stop(pg_mi_mempool->refill_worker);
++		mi_mempool_sysfs_destory();
++		free_all_proc_nodes_and_caches();
++		mi_dynamic_page_pools_destory();
++		return -1;
++	}
++
++	pr_info("mi_mempool init ok\n");
++	return 0;
++}
++
++void __exit mi_mempool_exit(void)
++{
++	vendor_hook_unregister();
++	tracepoint_synchronize_unregister();
++	if (pg_mi_mempool->refill_worker)
++		kthread_stop(pg_mi_mempool->refill_worker);
++	mi_mempool_sysfs_destory();
++	free_all_proc_nodes_and_caches();
++	mi_dynamic_page_pools_destory();
++}
++
++module_init(mi_mempool_init);
++module_exit(mi_mempool_exit);
++MODULE_LICENSE("GPL");
++MODULE_AUTHOR("zhouwenhao");
++MODULE_DESCRIPTION("A moudle to preserve some pages for some core apps"
++	" or memory allocation failures.");
+diff --git a/xiaomi/opensource/mi-mempool/mi_mempool.config b/xiaomi/opensource/mi-mempool/mi_mempool.config
+new file mode 100644
+index 00000000..ea7b9a3b
+--- /dev/null
++++ b/xiaomi/opensource/mi-mempool/mi_mempool.config
+@@ -0,0 +1 @@
++CONFIG_MI_MEMPOOL=m
+diff --git a/xiaomi/opensource/mi-mempool/mi_mempool.h b/xiaomi/opensource/mi-mempool/mi_mempool.h
+new file mode 100644
+index 00000000..bba7fae4
+--- /dev/null
++++ b/xiaomi/opensource/mi-mempool/mi_mempool.h
+@@ -0,0 +1,160 @@
++#ifndef _MI_MEMPOOL_MODULE_H_
++#define _MI_MEMPOOL_MODULE_H_
++
++#include <linux/sched.h>
++#include <linux/mutex.h>
++#include <linux/types.h>
++#include <linux/kobject.h>
++
++/* Default refill mark for every page pool. */
++#define MI_DYNAMIC_POOL_LOW_MARK_PERCENT 80UL
++/* The minimum interval to awake the refill_worker. */
++#define MI_DYNAMIC_POOL_REFILL_MIN_INTERVAL_MS 300
++/*
++ * The minimum interval for refill_worker to check the watermark
++ * before memory allocation request.
++ */
++#define MI_DYNAMIC_POOL_REFILL_MIN_CHECK_INTERVAL_MS 10
++/* Nice value of the refill_worker. */
++#define MI_DYNAMIC_POOL_REFILL_WORKER_NICE_VAL 10
++/* Default threshold of the system to use the reserved memory. */
++#define MI_DYNAMIC_POOL_DEFAULT_DIRECT_RELCAIM_THRESHOLD_MB 11UL
++/* Default limit for every process to use the reserved memory. */
++#define MI_DYNAMIC_POOL_OOM_DEFAULT_LOW_PERCENT 7
++/* Default limit for the key threads of system_server. */
++#define MI_DYNAMIC_POOL_SYSTEM_SERVER_KEY_THREAD_LOW_PERCENT 15
++/* Cold start: every process may use the pool above this percent of the order-0 high mark. */
++#define MI_DYNAMIC_POOL_COLD_START_PERCENT 70
++/* Max retries for first refill. */
++#define MI_DYNAMIC_POOL_MAX_FIRST_REFILL_RETRIES 16
++
++#define BYTES_PER_MB (1024 * 1024)
++
++#define MI_MEMPOOL_ATTR_RO(_name)	\
++	struct kobj_attribute kobj_attr_##_name =	\
++		__ATTR(_name, 0440,	\
++		_name##_show, NULL)
++
++#define MI_MEMPOOL_ATTR_RW(_name)	\
++	struct kobj_attribute kobj_attr_##_name =	\
++		__ATTR(_name, 0660,	\
++		_name##_show, _name##_store)
++
++#define HIGH_ORDER_GFP  ((GFP_HIGHUSER | __GFP_ZERO | __GFP_NOWARN \
++				| __GFP_NORETRY) & ~__GFP_RECLAIM)
++#define LOW_ORDER_GFP (GFP_HIGHUSER | __GFP_ZERO | __GFP_NOWARN)
++
++struct oom_low_mark_policy {
++	int order;
++	int process_id; /* -1 indicates all processes in whitelist. */
++	int oom_low_mark_percent;
++};
++
++struct proc_node {
++	struct rb_node rb_node;
++	pid_t pid;
++	int process_id;
++};
++
++static gfp_t order_flags[] = {LOW_ORDER_GFP, HIGH_ORDER_GFP, HIGH_ORDER_GFP,
++	HIGH_ORDER_GFP};
++static const unsigned int orders[] = {0, 1, 4, 5}; /* Orders for mi_mempool to reserve. */
++static unsigned int high_mark_mb[] = {64, 1, 1, 1};/* Reserved upper limit */
++static const unsigned int direct_reclaim_mark_mb[] = {17, 1, 1, 1};
++static unsigned int order_map[NR_PAGE_ORDERS];
++static const unsigned int refill_limited_order[] = {4, 5};
++#define NUM_ORDERS ARRAY_SIZE(orders)
++#define NUM_LIMITED_ORDER ARRAY_SIZE(refill_limited_order)
++#define INVALID_ADJ -2000
++/* The comm of processes in  whitelist. */
++static char *comm_whitelist[] = {"composer", "surfaceflinger",
++		"com.miui.home", "ndroid.systemui", "system_server",
++		".globallauncher", "droid.bluetooth", "comm_direct_reclaim",
++		"app_main", NULL};
++#define COMM_WHITELIST_LEN (ARRAY_SIZE(comm_whitelist) - 1)
++static int comm_whitelist_sizes[COMM_WHITELIST_LEN];
++/* The oom_adj_score of processes in  whitelist. */
++static const int adj_whitelist[] = {-1000, -1000, INVALID_ADJ, INVALID_ADJ, -900,
++			INVALID_ADJ, INVALID_ADJ, -3000, INVALID_ADJ, INVALID_ADJ};
++/* Pids (written to the sysfs node "pids") which are in the whitelist as well. */
++#define PID_WHITELIST_LEN 5
++static int pid_whitelist[PID_WHITELIST_LEN];
++static bool invalid_pid_whitelist[PID_WHITELIST_LEN];
++#define WHITELIST_LEN (COMM_WHITELIST_LEN + PID_WHITELIST_LEN)
++static int system_server_id = -1;
++static int system_server_key_thread_low_mark = -1;
++/* Process use limit policy  */
++static struct oom_low_mark_policy oom_low_mark_policys[] = {{1, -1, 80},
++	{0, 4, 15}, {0, 7, 70}, {0, 8, 80}, {4, -1, 100}, {5, -1, 100}};
++
++enum mi_mempool_config {
++	NEED_PROCESS_USE_COUNT = 1,
++	DEBUG_LOG = 2,
++	DEBUG_WHITELIST_CHECK = 4,
++};
++
++enum process_use_count {
++	PROCESS_RECLAIM_SUCCESS,
++	PROCESS_RECLAIM_FAILED,
++	PROCESS_OOM_SUCCESS,
++	PROCESS_OOM_FAILED,
++	NR_PROCESS_COUNT_STATE
++};
++
++struct mi_dynamic_page_pool {
++	/* Used for protecting page list. */
++	spinlock_t lock;
++	gfp_t gfp_mask;
++	int order;
++	struct list_head list;
++	atomic_t count;
++	atomic_t reclaim_use_count;
++	atomic_t oom_use_count;
++	int low_mark;
++	int high_mark;
++	int direct_reclaim_mark;
++	ktime_t last_check_watermark_time;
++	int oom_low_mark[WHITELIST_LEN];
++	bool first_filled;
++	int first_fill_retries;
++	atomic_t process_use_counts[WHITELIST_LEN][NR_PROCESS_COUNT_STATE];
++};
++
++struct mi_mempool {
++	struct mi_dynamic_page_pool **pools;
++	struct task_struct *refill_worker;
++	atomic_long_t last_refill_time;
++	int last_refill_count;
++	int history_refill_count;
++	/* Below this free page count the whitelist may always use the pool. */
++	unsigned long try_to_free_pages_threshold;
++	/* -1: use max(try_to_free_pages_threshold, min watermark + 10MB). */
++	unsigned long direct_reclaim_threshold;
++	bool has_lowmark_pool;
++	bool refill_check_wakeup;
++	/* Used for protecting refill_worker_running. */
++	spinlock_t refill_wakeup_lock;
++	/*
++	 * Represent the status of refill_worker,
++	 * which helps to tell how the refill_worker are
++	 * awakened.
++	 */
++	bool refill_worker_running;
++	/*
++	 * Configuration for mi_mempool to output more
++	 * detail info:
++	 * 1 - enable statistics for per process in whitelist
++	 * 2 - enable debug log
++	 * 4 - enable statistics for whitelist check
++	 */
++	int config;
++	struct kobject *kobj;
++	atomic_t total_page_num;
++	atomic_t oom_use_failure_count[NR_PAGE_ORDERS];
++
++	atomic_t whitelist_check_num;
++	atomic_t proc_node_alloc_failure;
++	int proc_tree_size;
++};
++
++#endif
+diff --git a/xiaomi/opensource/mi-wq-dynamic-priority/Kconfig b/xiaomi/opensource/mi-wq-dynamic-priority/Kconfig
+new file mode 100644
+index 00000000..f2abe321
+--- /dev/null
++++ b/xiaomi/opensource/mi-wq-dynamic-priority/Kconfig
+@@ -0,0 +1,4 @@
++# SPDX-License-Identifier: GPL-2.0-only
++config MI_WQ_DYNAMIC_PRIORITY
++	tristate "Xiaomi block workqueue priority"
++	depends on ANDROID_VENDOR_HOOKS && ARM64 && KPROBES && PROC_FS
+diff --git a/xiaomi/opensource/mi-wq-dynamic-priority/Makefile b/xiaomi/opensource/mi-wq-dynamic-priority/Makefile
+new file mode 100644
+index 00000000..8a72991d
+--- /dev/null
++++ b/xiaomi/opensource/mi-wq-dynamic-priority/Makefile
+@@ -0,0 +1,2 @@
++# SPDX-License-Identifier: GPL-2.0-only
++obj-$(CONFIG_MI_WQ_DYNAMIC_PRIORITY) += mi_wq_dynamic_priority.o
+diff --git a/xiaomi/opensource/mi-wq-dynamic-priority/generate_layout.py b/xiaomi/opensource/mi-wq-dynamic-priority/generate_layout.py
+new file mode 100644
+index 00000000..323c71d0
+--- /dev/null
++++ b/xiaomi/opensource/mi-wq-dynamic-priority/generate_layout.py
+@@ -0,0 +1,25 @@
++#!/usr/bin/env python3
++# SPDX-License-Identifier: GPL-2.0-only
++"""Use the selected kernel's real private workqueue layout and flag definitions."""
++from pathlib import Path
++import re
++import sys
++
++source = Path(sys.argv[1]).read_text()
++public = Path(sys.argv[2]).read_text()
++body = re.search(r"struct workqueue_struct \{.*?^\};", source, re.M | re.S)
++width = re.search(r"\bWQ_NAME_LEN\s*=\s*(\d+)", source)
++if not body or not width:
++    raise SystemExit("The selected kernel has no supported workqueue declaration")
++flags = re.search(r"\bWQ_BH\s*=.*?__WQ_BH_ALLOWS\s*=([^,]+),", public, re.S)
++if not flags:
++    raise SystemExit("Review the selected kernel's workqueue flag definitions")
++names = re.findall(r"\b((?:__)?WQ_[A-Z0-9_]+)\s*=", flags[0])
++print("/* SPDX-License-Identifier: GPL-2.0-only */")
++print("/* Generated from the selected kernel/workqueue.c; do not edit. */")
++print("#ifndef MI_WQ_KERNEL_LAYOUT_H\n#define MI_WQ_KERNEL_LAYOUT_H")
++print("enum { WQ_NAME_LEN = " + width[1] + " };")
++print(body[0])
++print("static_assert(!((" + " | ".join(names) + ") & (1U << 14)),")
++print('              "Xiaomi WQ private bit conflicts with kernel flags");')
++print("#endif")
+diff --git a/xiaomi/opensource/mi-wq-dynamic-priority/mi_wq.config b/xiaomi/opensource/mi-wq-dynamic-priority/mi_wq.config
+new file mode 100644
+index 00000000..3e939ed7
+--- /dev/null
++++ b/xiaomi/opensource/mi-wq-dynamic-priority/mi_wq.config
+@@ -0,0 +1 @@
++CONFIG_MI_WQ_DYNAMIC_PRIORITY=m
+diff --git a/xiaomi/opensource/mi-wq-dynamic-priority/mi_wq_dynamic_priority.c b/xiaomi/opensource/mi-wq-dynamic-priority/mi_wq_dynamic_priority.c
+new file mode 100644
+index 00000000..53a7e0f8
+--- /dev/null
++++ b/xiaomi/opensource/mi-wq-dynamic-priority/mi_wq_dynamic_priority.c
+@@ -0,0 +1,279 @@
++#include <linux/module.h>
++#include <linux/kprobes.h>
++#include <linux/version.h>
++#include <linux/kernel.h>
++#include <linux/string.h>
++#include <linux/sched.h>
++#include <linux/blk-mq.h>
++#include <trace/hooks/wqlockup.h>
++#include <trace/hooks/blk.h>
++#include <linux/workqueue.h>
++#include <linux/proc_fs.h>
++#include <linux/seq_file.h>
++#include <linux/cgroup.h>
++
++#include "mi_wq_dynamic_priority.h"
++
++/* The bit offset is 14. It is necessary to check whether this bit conflicts after kernel version upgrades. */
++#define WQ_MI_HIPRI    (1 << 14)
++
++#define VIRTUAL_KWORKER_NICE (-1000)
++
++static bool mikblockd_enabled = true;
++
++#define DATA_LEN 64
++
++static struct workqueue_struct *mi_kblockd_workqueue;
++
++static bool is_vip_task(struct task_struct *tsk)
++{
++	if (rt_task(tsk))
++		return true;
++	return false;
++}
++
++static void sfi_delay_run_hw_queue(void *data, int cpu, struct blk_mq_hw_ctx *hctx,
++		unsigned long jif_delay, bool *skip)
++{
++	if (mikblockd_enabled && mi_kblockd_workqueue && !jif_delay &&
++			in_task() && is_vip_task(current)) {
++		*skip = queue_work_on(WORK_CPU_UNBOUND, mi_kblockd_workqueue, &hctx->run_work.work);
++	} else
++		*skip = false;
++}
++
++static void sfi_kick_requeue_list(void *data, struct request_queue *q,
++		unsigned long jif_delay, bool *skip)
++{
++	if (mikblockd_enabled && mi_kblockd_workqueue && !jif_delay &&
++			in_task() && is_vip_task(current)) {
++		*skip = queue_work_on(WORK_CPU_UNBOUND, mi_kblockd_workqueue, &q->requeue_work.work);
++	} else
++		*skip = false;
++}
++
++static void sfi_create_worker(void *data, struct task_struct *task,
++		struct workqueue_attrs *attrs)
++{
++	if (attrs->nice == VIRTUAL_KWORKER_NICE) {
++		sched_set_fifo_low(task);
++		set_user_nice(task, MIN_NICE);
++	}
++}
++
++static void sfi_alloc_and_link_pwqs(void *data, struct workqueue_struct *wq,
++		int *ret, bool *skip)
++{
++	if (wq && (wq->flags & WQ_MI_HIPRI)) {
++		struct workqueue_attrs *new_attrs;
++
++		new_attrs = alloc_workqueue_attrs();
++
++		if (!new_attrs) {
++			*skip = false;
++			pr_err("sfi_v3: alloc_workqueue_attrs failed.\n");
++			return;
++		}
++
++		new_attrs->nice = VIRTUAL_KWORKER_NICE;
++
++#if LINUX_VERSION_CODE >= KERNEL_VERSION(6,12,0)
++		*ret = apply_workqueue_attrs_locked(wq, new_attrs);
++#else
++		*ret = apply_workqueue_attrs(wq, new_attrs);
++#endif
++		*skip = true;
++		free_workqueue_attrs(new_attrs);
++	} else
++		*skip = false;
++}
++
++struct config_wq_flags {
++	char *target_str;
++	unsigned int new_flags;
++};
++
++static struct config_wq_flags mi_wq_config[] = {
++	{ "kverityd", WQ_MEM_RECLAIM | WQ_HIGHPRI | WQ_MI_HIPRI | WQ_UNBOUND },
++	{ NULL, 0 } /* Terminate array with NULL */
++};
++
++static int handler_alloc_workqueue_pre(struct kprobe *p, struct pt_regs *regs)
++{
++	const char *fmt = (const char *)regs->regs[0];
++	unsigned int flags = (unsigned int)regs->regs[1];
++
++	struct config_wq_flags *item = mi_wq_config;
++	if(fmt) {
++		while (item->target_str) {
++			if (!strncmp(fmt, item->target_str, strlen(item->target_str)) && (item->new_flags != flags)) {
++				regs->regs[1] = item->new_flags;
++				break;
++			}
++			item++;
++		}
++	}
++	return 0;
++}
++
++static struct kprobe mi_alloc_workqueue_kp = {
++	.symbol_name = "alloc_workqueue",
++	.pre_handler = handler_alloc_workqueue_pre,
++};
++
++static int register_mi_wq_dynprio_vendor_hooks(void)
++{
++	int ret = 0;
++
++	ret = register_trace_android_vh_blk_mq_delay_run_hw_queue(sfi_delay_run_hw_queue, NULL);
++	if (ret != 0) {
++		pr_err("register_trace_android_vh_blk_mq_delay_run_hw_queue failed! ret=%d\n", ret);
++		goto out;
++	}
++
++	ret = register_trace_android_vh_blk_mq_kick_requeue_list(sfi_kick_requeue_list, NULL);
++	if (ret != 0) {
++		pr_err("register_trace_android_vh_blk_mq_kick_requeue_list failed! ret=%d\n", ret);
++		unregister_trace_android_vh_blk_mq_delay_run_hw_queue(sfi_delay_run_hw_queue, NULL);
++		goto out;
++	}
++
++	ret = register_trace_android_rvh_create_worker(sfi_create_worker, NULL);
++	if (ret != 0) {
++		pr_err("register_trace_android_rvh_create_worker failed! ret=%d\n", ret);
++		unregister_trace_android_vh_blk_mq_delay_run_hw_queue(sfi_delay_run_hw_queue, NULL);
++		unregister_trace_android_vh_blk_mq_kick_requeue_list(sfi_kick_requeue_list, NULL);
++		goto out;
++	}
++
++	ret = register_trace_android_rvh_alloc_and_link_pwqs(sfi_alloc_and_link_pwqs, NULL);
++	if (ret != 0) {
++		pr_err("register_trace_android_rvh_alloc_and_link_pwqs failed! ret=%d\n", ret);
++		unregister_trace_android_vh_blk_mq_delay_run_hw_queue(sfi_delay_run_hw_queue, NULL);
++		unregister_trace_android_vh_blk_mq_kick_requeue_list(sfi_kick_requeue_list, NULL);
++		goto out;
++	}
++
++out:
++	return ret;
++}
++
++static void unregister_mi_wq_dynprio_vendor_hooks(void)
++{
++	unregister_trace_android_vh_blk_mq_delay_run_hw_queue(sfi_delay_run_hw_queue, NULL);
++	unregister_trace_android_vh_blk_mq_kick_requeue_list(sfi_kick_requeue_list, NULL);
++	/* rvh hook don't have unregister */
++	return;
++}
++
++static ssize_t
++mikblockd_enable_write(struct file *filp, const char *ubuf, size_t len, loff_t *data)
++{
++	int ret = 0;
++	u64 value = 0;
++	char buffer[DATA_LEN + 1] = {0};
++
++	len = (len > DATA_LEN) ? DATA_LEN : len;
++	if (copy_from_user(buffer, ubuf, len))
++	return -EFAULT;
++
++	buffer[len] = '\0';
++	ret = kstrtou64(buffer, 10, &value);
++
++	if (ret)
++		return ret;
++
++	if (value == 1) {
++		mikblockd_enabled = true;
++		pr_err("mikblockd_enabled is  true.\n");
++	} else {
++		mikblockd_enabled = false;
++		pr_err("mikblockd_enabled is false.\n");
++	}
++
++	return len;
++}
++
++static int mikblockd_enable_show(struct seq_file *m, void *v)
++{
++	if (!m) {
++		pr_err("seq_file is Null.\n");
++		return -EFAULT;
++	}
++
++	seq_printf(m, "%d\n", mikblockd_enabled);
++	return 0;
++}
++
++static int mikblockd_enable_open(struct inode *inode, struct file *file)
++{
++	return single_open(file, mikblockd_enable_show, inode->i_private);
++}
++
++static const struct proc_ops mikblockd_enable_fops = {
++	.proc_open = mikblockd_enable_open,
++	.proc_write = mikblockd_enable_write,
++	.proc_read = seq_read,
++	.proc_lseek = seq_lseek,
++	.proc_release = single_release,
++};
++
++static int __init mi_wq_dynprio_init(void)
++{
++	struct proc_dir_entry *pe;
++	int ret;
++
++	/* register hook must be front of alloc_workqueue */
++	ret = register_mi_wq_dynprio_vendor_hooks();
++	if (ret !=0 ) {
++		mikblockd_enabled = false;
++		pr_err("register_mi_wq_dynprio_vendor_hooks failed.\n");
++		return 0;
++	}
++
++	pe = proc_create("mikblockd_enable", 0664, NULL, &mikblockd_enable_fops);
++	if (!pe) {
++		mikblockd_enabled = false;
++		pr_err("fail to create file node\n");
++		unregister_mi_wq_dynprio_vendor_hooks();
++		return 0;
++	}
++
++	/* WQ_UNBOUND must be set, only unbound wq will contact to the workqueue_attrs */
++	mi_kblockd_workqueue = alloc_workqueue("mikblockd", WQ_MEM_RECLAIM | WQ_HIGHPRI | WQ_MI_HIPRI | WQ_UNBOUND, 0);
++
++	if (!mi_kblockd_workqueue) {
++		mikblockd_enabled = false;
++		pr_err("alloc  mi_kblockd_workqueue fail!\n");
++		remove_proc_entry("mikblockd_enable", NULL);
++		unregister_mi_wq_dynprio_vendor_hooks();
++		return 0;
++	}
++
++	ret = register_kprobe(&mi_alloc_workqueue_kp);
++	if (ret < 0) {
++		mikblockd_enabled = false;
++		pr_err("register_kprobe alloc_workqueue failed, returned %d\n", ret);
++		remove_proc_entry("mikblockd_enable", NULL);
++		unregister_mi_wq_dynprio_vendor_hooks();
++		destroy_workqueue(mi_kblockd_workqueue);
++		return 0;
++	}
++
++	return 0;
++}
++
++static void __exit mi_wq_dynprio_exit(void)
++{
++	unregister_mi_wq_dynprio_vendor_hooks();
++	unregister_kprobe(&mi_alloc_workqueue_kp);
++	if (mi_kblockd_workqueue) {
++		destroy_workqueue(mi_kblockd_workqueue);
++	}
++	remove_proc_entry("mikblockd_enable", NULL);
++}
++
++module_init(mi_wq_dynprio_init);
++module_exit(mi_wq_dynprio_exit);
++
++MODULE_LICENSE("GPL");
+diff --git a/xiaomi/opensource/mi-wq-dynamic-priority/mi_wq_dynamic_priority.h b/xiaomi/opensource/mi-wq-dynamic-priority/mi_wq_dynamic_priority.h
+new file mode 100644
+index 00000000..b9b6ff16
+--- /dev/null
++++ b/xiaomi/opensource/mi-wq-dynamic-priority/mi_wq_dynamic_priority.h
+@@ -0,0 +1,8 @@
++/* SPDX-License-Identifier: GPL-2.0-only */
++/* Copyright (C) 2024 Xiaomi. All rights reserved. */
++#ifndef _MI_WQ_DYNAMIC_PRIORITY_H_
++#define _MI_WQ_DYNAMIC_PRIORITY_H_
++
++#include "workqueue-layout.h"
++
++#endif

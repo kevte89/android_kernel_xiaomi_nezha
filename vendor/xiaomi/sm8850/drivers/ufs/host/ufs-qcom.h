@@ -725,4 +725,22 @@ static inline void ufs_qcom_ice_debug(struct ufs_qcom_host *host)
 }
 #endif /* !CONFIG_SCSI_UFS_CRYPTO */
 
+struct scsi_exec_args;
+
+int mi_scsi_execute_cmd(struct scsi_device *sdev, const unsigned char *cmd,
+		       blk_opf_t opf, void *buffer, unsigned int bufflen,
+		       int timeout, int ml_retries,
+		       const struct scsi_exec_args *args);
+int mi_ufshcd_query_descriptor_retry(struct ufs_hba *hba,
+				   enum query_opcode opcode,
+				   enum desc_idn idn, u8 index, u8 selector,
+				   u8 *desc_buf, int *buf_len);
+int mi_ufshcd_read_desc_param(struct ufs_hba *hba, enum desc_idn desc_id,
+			    int desc_index, u8 param_offset,
+			    u8 *param_read_buf, u8 param_size);
+int ufs_scsi_read_partition(struct scsi_device *sdev, void *buf,
+			    u32 lba, u32 blocks);
+int ufs_scsi_write_partition(struct scsi_device *sdev, void *buf,
+			     u32 lba, u32 blocks);
+
 #endif /* UFS_QCOM_H_ */

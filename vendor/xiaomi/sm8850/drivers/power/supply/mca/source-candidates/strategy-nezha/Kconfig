@@ -1,0 +1,7 @@
+config MCA_NEZHA_STRATEGY_SOURCE
+	bool "Nezha MCA strategy contracts"
+	depends on XM_POWER_SUPPLY != n
+	help
+	  Build the paired OS4.0.5.0 buck status and PPS policy interfaces.
+	  This source-only option is not selected by the Nezha ROM configuration.
+	  The complete MCA source cohort must be qualified before enabling it.

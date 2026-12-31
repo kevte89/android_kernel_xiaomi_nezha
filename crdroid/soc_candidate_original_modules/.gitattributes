@@ -1,0 +1,2 @@
+# Module.symvers keeps an empty namespace as its final tab-separated field.
+*.symvers whitespace=-blank-at-eol

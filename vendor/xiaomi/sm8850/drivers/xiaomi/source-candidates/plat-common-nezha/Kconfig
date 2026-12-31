@@ -1,0 +1,14 @@
+# SPDX-License-Identifier: GPL-2.0
+config NEZHA_OS_CPU_SOURCE
+	bool "Nezha paired scheduler source interfaces"
+	help
+	  Compile the private WALT/RTG interfaces as a single source cohort.
+	  This does not qualify the cohort for replacement of original modules.
+
+config NEZHA_PLAT_COMMON_SOURCE
+	tristate "Nezha platform callback dispatcher"
+	depends on NEZHA_OS_CPU_SOURCE
+
+config NEZHA_RTG_SOURCE
+	tristate "Nezha related-thread-group control"
+	depends on NEZHA_OS_CPU_SOURCE && GKI_DYNAMIC_TASK_STRUCT_SIZE

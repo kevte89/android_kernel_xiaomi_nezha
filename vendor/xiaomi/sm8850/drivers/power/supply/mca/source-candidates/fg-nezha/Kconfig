@@ -1,0 +1,16 @@
+# SPDX-License-Identifier: GPL-2.0
+config NEZHA_MCA_FG_CLASS_SOURCE
+	tristate "Nezha MCA fuel-gauge dispatch class"
+	depends on TREE_SRCU || TINY_SRCU
+	help
+	  Build the native 32-entry Nezha callback dispatcher independently of
+	  the optional source FG/VACC controller. Hardware producers remain
+	  unchanged until their own complete replacement contracts qualify.
+
+config MCA_NEZHA_FG_SOURCE
+	bool "Nezha MCA FG source contracts"
+	depends on MCA_NEZHA_STRATEGY_SOURCE
+	help
+	  Include the original Nezha FG dispatch and VACC work ownership.
+	  This source-only option is not selected by the Nezha ROM configuration.
+	  The full FG, platform-provider and MCA cohort require qualification.

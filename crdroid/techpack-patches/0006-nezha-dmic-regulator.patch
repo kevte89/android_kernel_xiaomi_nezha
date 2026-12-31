@@ -1,0 +1,67 @@
+diff --git a/qcom/opensource/audio-kernel/asoc/codecs/msm-cdc-pinctrl.c b/qcom/opensource/audio-kernel/asoc/codecs/msm-cdc-pinctrl.c
+--- a/qcom/opensource/audio-kernel/asoc/codecs/msm-cdc-pinctrl.c
++++ b/qcom/opensource/audio-kernel/asoc/codecs/msm-cdc-pinctrl.c
+@@ -18,6 +18,7 @@
+ #include <linux/pinctrl/consumer.h>
+ #include <asoc/msm-cdc-pinctrl.h>
+ #include <linux/version.h>
++#include <linux/regulator/consumer.h>
+ 
+ #define MAX_GPIOS 16
+ 
+@@ -35,6 +36,7 @@
+ 	u32 wakeup_reg_count;
+ 	bool wakeup_capable;
+ 	bool chip_wakeup_reg;
++	struct regulator *mic_vreg;
+ };
+ 
+ static struct msm_cdc_pinctrl_info *msm_cdc_pinctrl_get_gpiodata(
+@@ -83,6 +85,36 @@
+ 	return value;
+ }
+ EXPORT_SYMBOL(msm_cdc_get_gpio_state);
++
++int msm_cdc_pinctrl_enable_vreg_for_dmic(struct device_node *np)
++{
++	struct msm_cdc_pinctrl_info *gpio_data;
++	int ret;
++
++	gpio_data = msm_cdc_pinctrl_get_gpiodata(np);
++	if (!gpio_data)
++		return -EINVAL;
++	if (!gpio_data->mic_vreg) {
++		pr_err_ratelimited("%s: mic vreg is null\n", __func__);
++		return -EINVAL;
++	}
++
++	ret = regulator_set_voltage(gpio_data->mic_vreg, 1200000, 1200000);
++	if (ret) {
++		pr_err_ratelimited("%s: failed to set mic voltage: %d\n", __func__, ret);
++		return ret;
++	}
++	ret = regulator_set_load(gpio_data->mic_vreg, 900);
++	if (ret) {
++		pr_err_ratelimited("%s: failed to set mic load: %d\n", __func__, ret);
++		return ret;
++	}
++	ret = regulator_enable(gpio_data->mic_vreg);
++	if (ret)
++		pr_err_ratelimited("%s: failed to enable mic supply: %d\n", __func__, ret);
++	return ret;
++}
++EXPORT_SYMBOL(msm_cdc_pinctrl_enable_vreg_for_dmic);
+ 
+ /*
+  * msm_cdc_pinctrl_select_sleep_state: select pinctrl sleep state
+diff --git a/qcom/opensource/audio-kernel/include/asoc/msm-cdc-pinctrl.h b/qcom/opensource/audio-kernel/include/asoc/msm-cdc-pinctrl.h
+--- a/qcom/opensource/audio-kernel/include/asoc/msm-cdc-pinctrl.h
++++ b/qcom/opensource/audio-kernel/include/asoc/msm-cdc-pinctrl.h
+@@ -13,6 +13,7 @@
+ extern int msm_cdc_pinctrl_select_active_state(struct device_node *np);
+ extern int msm_cdc_pinctrl_select_alt_active_state(struct device_node *np);
+ extern int msm_cdc_pinctrl_get_state(struct device_node *np);
++extern int msm_cdc_pinctrl_enable_vreg_for_dmic(struct device_node *np);
+ extern int msm_cdc_get_gpio_state(struct device_node *np);
+ extern int msm_cdc_pinctrl_set_wakeup_capable(struct device_node *np,
+ 					      bool enable);

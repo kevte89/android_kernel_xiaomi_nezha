@@ -24,6 +24,7 @@
 #include "gdsc-debug.h"
 
 static struct clk_hw *measure;
+static struct clk_hw *mc_cc;
 static bool debug_suspend;
 static bool debug_suspend_atomic;
 static bool qcom_clk_debug_inited;
@@ -526,6 +527,55 @@ int devm_clk_register_debug_mux(struct device *pdev, struct clk_debug_mux *mux)
 }
 EXPORT_SYMBOL(devm_clk_register_debug_mux);
 
+int clk_debug_mc_cc_get(void *data, u64 *val)
+{
+	struct clk_debug_mux *meas;
+	struct clk_debug_mux *mux;
+	u32 period;
+	int ret;
+
+	if (!val || IS_ERR_OR_NULL(measure) || IS_ERR_OR_NULL(mc_cc))
+		return -EINVAL;
+	if (!clk_is_debug_mux(mc_cc))
+		return -EINVAL;
+
+	meas = to_clk_measure(measure);
+	ret = clk_runtime_get_debug_mux(meas);
+	if (ret)
+		return ret;
+
+	mutex_lock(&clk_debug_lock);
+	mux = to_clk_measure(mc_cc);
+	if (mux->mux_sels) {
+		ret = -EINVAL;
+		goto out;
+	}
+	ret = regmap_read(mux->regmap, mux->period_offset, &period);
+	if (ret)
+		goto out;
+	if (!period) {
+		ret = -EIO;
+		goto out;
+	}
+	*val = 1000000000000ULL;
+	do_div(*val, period);
+out:
+	mutex_unlock(&clk_debug_lock);
+	clk_runtime_put_debug_mux(meas);
+	return ret;
+}
+EXPORT_SYMBOL(clk_debug_mc_cc_get);
+
+int clk_mc_cc_debug_register(struct clk_hw *hw)
+{
+	if (IS_ERR_OR_NULL(hw) || !clk_is_debug_mux(hw))
+		return -EINVAL;
+	if (IS_ERR_OR_NULL(mc_cc))
+		mc_cc = hw;
+	return 0;
+}
+EXPORT_SYMBOL(clk_mc_cc_debug_register);
+
 int clk_debug_measure_register(struct clk_hw *hw)
 {
 	if (IS_ERR_OR_NULL(measure)) {
@@ -900,7 +950,7 @@ static int clock_debug_print_clock(struct hw_debug_clk *dclk, struct seq_file *s
 /*
  * clock_debug_print_enabled_clocks() - Print names of enabled clocks
  */
-static void clock_debug_print_enabled_clocks(struct seq_file *s)
+void clock_debug_print_enabled_clocks(struct seq_file *s)
 {
 	struct hw_debug_clk *dclk;
 	int cnt = 0;
@@ -916,6 +966,8 @@ static void clock_debug_print_enabled_clocks(struct seq_file *s)
 		clock_debug_output(s, "No clocks enabled.\n");
 
 }
+
+EXPORT_SYMBOL(clock_debug_print_enabled_clocks);
 
 static int enabled_clocks_show(struct seq_file *s, void *unused)
 {
@@ -1019,6 +1071,14 @@ static int clk_debug_suspend_enable_set(void *data, u64 val)
 DEFINE_DEBUGFS_ATTRIBUTE(clk_debug_suspend_enable_fops,
 	clk_debug_suspend_enable_get, clk_debug_suspend_enable_set, "%llu\n");
 
+
+int clk_debug_suspend_atomic_enable(u64 val)
+{
+	debug_suspend_atomic = !!val;
+	pr_err("%s val=%llu\n", __func__, val);
+	return 0;
+}
+EXPORT_SYMBOL(clk_debug_suspend_atomic_enable);
 
 static int clk_debug_suspend_atomic_enable_get(void *data, u64 *val)
 {

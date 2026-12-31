@@ -1,0 +1,3 @@
+0xe9c68825	fsa4480_reg_notifier	fsa4480_i2c	EXPORT_SYMBOL_GPL	
+0x69e78252	fsa4480_switch_event	fsa4480_i2c	EXPORT_SYMBOL_GPL	
+0xe9c68825	fsa4480_unreg_notifier	fsa4480_i2c	EXPORT_SYMBOL_GPL	

@@ -1,0 +1,6 @@
+# SPDX-License-Identifier: GPL-2.0
+config NEZHA_UNFAIRMEM_SOURCE
+	tristate "Nezha scene memory policy"
+	depends on MMU && PROC_FS && ANDROID_VENDOR_HOOKS
+	help
+	  Scene-aware allocation watermarks and slab-reclaim vendor hooks.

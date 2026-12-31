@@ -848,6 +848,118 @@ config QCOM_MINIDUMP_CLK
 
 endif
 
+config SM_CAMCC_CHORA
+	tristate "Chora Camera Clock Controller"
+	depends on SM_GCC_CHORA
+	help
+	  Support for the camera clock controller on Qualcomm Technologies, Inc
+	  Chora devices.
+	  Say Y if you want to support camera devices and functionality such as
+	  capturing pictures.
+
+config SM_CAMCC_4450
+	tristate "SM4450 Camera Clock Controller"
+	depends on ARM64 || COMPILE_TEST
+	select SM_GCC_4450
+	help
+	  Support for the camera clock controller on Qualcomm Technologies, Inc.
+	  SM4450 devices.
+	  Say Y if you want to support camera devices and functionality such as
+	  capturing photos.
+
+config SM_DEBUGCC_CHORA
+	tristate "Chora Debug Clock Controller"
+	depends on COMMON_CLK_QCOM
+	help
+	  Support for the debug clock controller on Qualcomm Technologies, Inc
+	  Chora devices.
+	  Say Y if you want to support the debug clocks such as clock
+	  measurement functionality.
+
+config SM_DEBUGCC_4450
+	tristate "SM4450 Debug Clock Controller"
+	depends on SM_GCC_4450
+	help
+	  Support for the debug clock controller on Qualcomm Technologies, Inc.
+	  SM4450 devices.
+	  Say Y if you want to support the debug clocks such as clock measurement
+	  functionality.
+
+config SM_DISPCC_CHORA
+	tristate "CHORA Display Clock Controller"
+	depends on SM_GCC_CHORA
+	help
+	  Support for the display clock controller on Qualcomm Technologies, Inc
+	  Chora devices.
+	  Say Y if you want to support display devices and functionality such as
+	  splash screen.
+
+config SM_DISPCC_4450
+	tristate "SM4450 Display Clock Controller"
+	depends on ARM64 || COMPILE_TEST
+	depends on SM_GCC_4450
+	help
+	  Support for the display clock controller on Qualcomm Technologies, Inc
+	  SM4450 devices.
+	  Say Y if you want to support display devices and functionality such as
+	  splash screen
+
+config SM_GCC_CHORA
+        tristate "CHORA Global Clock Controller"
+	depends on COMMON_CLK_QCOM
+        help
+	  Support for the global clock controller on Qualcomm Technologies, Inc
+	  Chora devices.
+	  Say Y if you want to use peripheral devices such as UART, SPI, I2C, USB,
+	  SD/UFS, PCIe etc.
+
+config SM_GCC_4450
+	tristate "SM4450 Global Clock Controller"
+	depends on ARM64 || COMPILE_TEST
+	select QCOM_GDSC
+	help
+	  Support for the global clock controller on Qualcomm Technologies, Inc
+	  SM4450 devices.
+	  Say Y if you want to use peripheral devices such as UART, SPI, I2C,
+	  USB, UFS, SD/eMMC, PCIe, Video, etc.
+
+config SM_GPUCC_CHORA
+	tristate "CHORA Graphics Clock Controller"
+	depends on SM_GCC_CHORA
+	help
+	  Support for the graphics clock controller on Qualcomm Technologies, Inc
+	  Chora devices.
+	  Say Y if you want to support graphics controller devices and
+	  functionality such as 3D graphics.
+
+config SM_GPUCC_4450
+	tristate "SM4450 Graphics Clock Controller"
+	depends on ARM64 || COMPILE_TEST
+	select SM_GCC_4450
+	help
+	  Support for the graphics clock controller on Qualcomm Technologies, Inc.
+	  SM4450 devices.
+	  Say Y if you want to support graphics controller devices and
+	  functionality such as 3D-graphics.
+
+config SM_TCSRCC_CHORA
+	tristate "CHORA Top-Level CSR Clock Controller"
+	depends on SM_GCC_CHORA
+	help
+	  Support for the TCSR clock controller on Qualcomm Technologies, Inc
+	  CHORA devices.
+	  Say Y if you want to support miscellaneous top-level clocks
+	  such as for the PHY references.
+
+config SM_VIDEOCC_CHORA
+	tristate "CHORA Video Clock Controller"
+	depends on SM_GCC_CHORA
+	help
+	  Support for the video clock controller on Qualcomm Technologies, Inc
+	  Chora devices.
+	  Say Y if you want to support video devices and functionality such as
+	  video encode/decode.
+
 
 # SPDX-License-Identifier: GPL-2.0-only
 #
@@ -986,6 +1098,14 @@ config QCOM_DMABUF_HEAPS_SYSTEM
 	  heap. This heap combines the built-in system heap
 	  along with other optimizatons. If in doubt, say Y
 	  here.
+
+config MI_DMABUF_DIO
+	tristate "XIAOMI DMA-BUF Dio"
+	depends on QCOM_DMABUF_HEAPS_SYSTEM
+	help
+	  Choose this option to build the XIAOMI DMA-BUF dio.
+	  If in doubt, say M here.
+
 
 config QCOM_DMABUF_HEAPS_PAGE_POOL_REFILL
 	bool "QCOM DMA-BUF Page Pool Refill"
@@ -2342,6 +2462,32 @@ config INTERCONNECT_QCOM_DEBUG
 	  Qualcomm Technologies, Inc. interconnect drivers. These features
 	  include optionally printing all enabled interconnect votes when
 	  entering suspend.
+
+config INTERCONNECT_QCOM_CHORA
+	tristate "CHORA interconnect driver"
+	depends on INTERCONNECT_QCOM
+	depends on OF
+	select INTERCONNECT_QCOM_BCM_VOTER
+	select INTERCONNECT_QCOM_RPMH
+	select INTERCONNECT_QCOM_QOS
+	help
+	  This is a driver for the Qualcomm Technologies, Inc. Network-on-Chip
+	  on Chora-based platforms. Interconnect driver provides interfaces
+	  for setting bandwidth between two endpoints (path). It also used to
+	  configure NOC QoS settings (Quality of Service).
+
+config INTERCONNECT_QCOM_RAVELIN
+	tristate "RAVELIN interconnect driver"
+	depends on INTERCONNECT_QCOM
+	depends on QCOM_RPMH && QCOM_COMMAND_DB && OF
+	select INTERCONNECT_QCOM_BCM_VOTER
+	select INTERCONNECT_QCOM_RPMH
+	select INTERCONNECT_QCOM_QOS
+	help
+	  This is a driver for the Qualcomm Technologies, Inc. Network-on-Chip
+	  on Ravelin-based platforms. Interconnect driver provides interfaces
+	  for setting bandwidth between two endpoints (path). It also used to
+	  configure NOC QoS settings (Quality of Service).
 
 
 endif
@@ -5072,6 +5218,13 @@ config LKDTM
 
 endmenu
 
+# SPDX-License-Identifier: GPL-2.0-only
+config TANGO32
+	tristate "Tango binary-translator compatibility ioctls"
+	depends on COMPAT
+	default n
+
+
 
 # SPDX-License-Identifier: GPL-2.0-only
 #
@@ -5504,6 +5657,15 @@ config PHY_QCOM_QMP_COMBO
 	  required for the USB controller to communicate with the USB host
 	  in Super-Speed mode.
 
+config PHY_QCOM_UFS_V4_CROW
+	tristate "Qualcomm Technologies, Inc. UFS Crow Phy Driver"
+	depends on PHY_QCOM_UFS
+	help
+	  This configuration option adds support for the UFS
+	  PHY present on QCOM Crow chipsets.
+	  This is required to enable UFS on crow, volcano, chora chipsets.
+	  To compile this driver as a module, choose M here.
+
 
 # SPDX-License-Identifier: GPL-2.0-only
 if (ARCH_QCOM || COMPILE_TEST)
@@ -5652,6 +5814,18 @@ config PINCTRL_SA8797P
 
 endif
 
+config PINCTRL_RAVELIN
+	tristate "Qualcomm Technologies Inc RAVELIN pin controller driver"
+	depends on GPIOLIB && OF
+	select PINCTRL_MSM
+	help
+	  This is the pinctrl, pinmux, pinconf and gpiolib driver for the
+	  Qualcomm Technologies Inc TLMM block found on the Qualcomm
+	  Technologies Inc SM4450 (Ravelin) platform.
+
+	  If you compile this driver as a module, it will be called
+	  pinctrl-ravelin.
+
 
 # SPDX-License-Identifier: GPL-2.0-only
 if POWER_RESET
@@ -5750,6 +5924,76 @@ config  XM_POWER_SUPPLY
 endif # POWER_SUPPLY
 
 
+config XM_POWER_SUPPLY
+	tristate "Xiaomi MCA power supply framework"
+	help
+	  Xiaomi Multi Charge Architecture (MCA) power-supply framework.
+
+if XM_POWER_SUPPLY
+
+# Protocol layer
+config MCA_PROTOCOL_PD
+	tristate "MCA USB Power Delivery protocol support"
+
+config MCA_PROTOCOL_QC
+	tristate "MCA Qualcomm QuickCharge protocol support"
+
+# External hardware IC drivers
+config MCA_EXTERNAL_FG
+	tristate "MCA external fuel gauge IC support"
+
+config MCA_EXTERNAL_CP
+	tristate "MCA external charge pump IC support"
+
+config MCA_EXTERNAL_CP_SC8541
+	tristate "MCA SC8541 charge pump IC support"
+
+config MCA_EXTERNAL_WIRELESS
+	tristate "MCA external wireless charging IC support"
+
+config MCA_EXTERNAL_WIRELESS_SC96281
+	tristate "MCA SC96281 wireless charging IC support"
+
+config MCA_EXTERNAL_WIRELESS_NU1671
+	tristate "MCA Nuvolta NU1671 wireless charging IC support"
+
+config MCA_EXTERNAL_LOADSWITCH
+	tristate "MCA external load switch IC support"
+
+config MCA_EXTERNAL_BOOST
+	tristate "MCA external boost IC support"
+
+# Qualcomm platform glue
+config MCA_QCOM_SUBPMIC
+	tristate "MCA Qualcomm sub-PMIC proxy support"
+
+config MCA_QCOM_ADSP
+	tristate "MCA Qualcomm ADSP glink support"
+
+config MCA_QCOM_SYSFS
+	tristate "MCA Qualcomm sysfs support"
+
+config MCA_QCOM_SMEM
+	tristate "MCA Qualcomm shared memory support"
+
+config MCA_QCOM_PANEL
+	tristate "MCA Qualcomm panel notifier support"
+
+# Shared memory
+config CHARGER_PARTITION
+	tristate "MCA charger partition (shared-memory charging state)"
+	default XM_POWER_SUPPLY
+	help
+	  Shared-memory charging state exchanged between LK/UEFI/ABL/ADSP,
+	  the kernel and the charging HAL. Core MCA component referenced
+	  unconditionally by the business/strategy layers; keep enabled with
+	  the framework.
+
+# Test
+config MCA_UT_TEST
+	tristate "MCA unit test module"
+
+endif # XM_POWER_SUPPLY
 
 
 # SPDX-License-Identifier: GPL-2.0-only
@@ -7800,6 +8044,14 @@ config QCOM_LPM_MONITOR
 	  for each clock.
 endmenu
 
+config MSM_CORE_HANG_DETECT
+        tristate "MSM Core Hang Detection Support"
+        help
+          This enables the core hang detection module. It causes SoC
+          reset on core hang detection and collects the core context
+          for hang. By using sysfs entries core hang detection can be
+          enabled or disabled dynamically.
+
 
 # SPDX-License-Identifier: GPL-2.0-only
 
@@ -8336,6 +8588,11 @@ config USB_F_QDSS
 config USB_F_GSI
 	tristate
 
+config XM_USB_PRI_INTERFACE
+	tristate "Xiaomi Screen Share"
+	help
+	  Xiaomi device shared screen with pc or pad
+
 config USB_F_FS_IPC_LOGGING
         tristate "Enable IPC logging for FunctionFS via f_fs_ipc_log"
 	depends on IPC_LOGGING
@@ -8543,6 +8800,11 @@ config USB_F_QDSS
 
 config USB_F_GSI
 	tristate
+
+config XM_USB_PRI_INTERFACE
+	tristate "Xiaomi Screen Share"
+	help
+	  Xiaomi device shared screen with pc or pad
 
 config USB_F_FS_IPC_LOGGING
         tristate "Enable IPC logging for FunctionFS via f_fs_ipc_log"
@@ -9398,6 +9660,54 @@ endmenu
 
 endif   # if NET
 
+# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-License-Identifier: GPL-2.0-only
+#
+# FTUN configuration
+#
+config FTUN
+	tristate "Transport Layer Security support"
+	depends on INET
+	select CRYPTO
+	select CRYPTO_AES
+	select CRYPTO_GCM
+	select STREAM_PARSER
+	select NET_SOCK_MSG
+	default n
+	help
+	Enable kernel support for TLS protocol. This allows symmetric
+	encryption handling of the TLS protocol to be done in-kernel.
+
+	If unsure, say N.
+
+menuconfig NET_MIICMPFILTER
+    tristate "MiIcmpFilter driver support"
+    default n
+    help
+      xiaomi network engine.
+
+      To compile this driver as a module, choose M here: the module
+      will be called miicmpfilter.
+
+      if unsure, say N.
+
+# SPDX-License-Identifier: GPL-2.0-only
+#
+# MINET feature configuration
+#
+config NET_MINET
+	tristate "MiNet driver support"
+	default n
+	help
+	  xiaomi network engine.
+
+	  To compile this driver as a module, choose M here: the module
+	  will be called minet.
+
+	  if unsure, say N.
+
+
+
 
 # SPDX-License-Identifier: GPL-2.0-only
 # ALSA USB drivers
@@ -9416,6 +9726,19 @@ config SND_USB_AUDIO_QMI
 endif	# SND_USB
 
 
+config MI_HARDWARE_ID
+	tristate "Xiaomi hardware identification module"
+	default n
+	help
+	  This adds support for mi hwid.
+
+
+config MIEV
+	tristate "Xiaomi misight event (miev) log channel"
+	help
+	  Xiaomi MiSight event log char device. Provides the cdev_tevent_*
+	  kernel API used by charge/haptic/usb drivers to report fault and
+	  telemetry events to the misight userspace daemon via /dev/miev.
 
 
 # SPDX-License-Identifier: GPL-2.0
@@ -9691,6 +10014,19 @@ config MI_BOOT_MONITOR
 	help
 	This adds support for mi boot monitor.
 
+config MI_QMI_TRACE
+tristate "Xiaomi QMI Tracing"
+default n
+help
+This option enables tracing of QMI messages in Xiaomi devices.
+
+
+# SPDX-License-Identifier: GPL-2.0-only
+config MI_NODE_CACHE
+	tristate "Xiaomi compressed F2FS node cache"
+	depends on F2FS_FS && LZ4_COMPRESS && LZ4_DECOMPRESS && ZSMALLOC
+	default n
+
 
 
 config IR_SPI
@@ -9950,4 +10286,233 @@ config ZSMALLOC_NO_ZONE_NORMAL
 
 
 
+config MILLET_CGROUP
+	tristate "frozen framework cgroup"
+	default n
+	help
+	  Mi frozen function
+
+config MILLET_SIG
+	tristate "frozen framework signal"
+	default n
+	help
+	  Mi frozen function
+
+config MILLET_BINDER
+	tristate "frozen framework binder"
+	default n
+	help
+	  Mi frozen function
+
+config MILLET_PKG
+	tristate "frozen framework pkg"
+	default n
+	help
+	  Mi frozen function
+
+config MILLET_BINDER_GKI
+	tristate "frozen framework binder gki"
+	default n
+	help
+	  Mi frozen function
+
+config MILLET_CORE
+	tristate "frozen framework core"
+	default n
+	help
+	  Mi frozen function
+
+config MILLET_HS
+	tristate "frozen framework hs"
+	default n
+	help
+	  Mi frozen function
+
+config MI_POWER_SAVE
+    tristate "power save mode 2.0"
+    default n
+    help
+      Power Save Mode 2.0
+config MI_TASK_ATTRIBUTE
+    tristate "MI Task Attribute Scheduler"
+    default n
+    depends on  SCHED_WALT
+    help
+      MI Task Attribute Scheduler for power enhancement features
+
+
+# SPDX-License-Identifier: GPL-2.0-only
+config MI_CAMERAMSGER
+	tristate "Xiaomi camera message and resource coordination"
+	depends on ARM64 && ANDROID_VENDOR_HOOKS
+	help
+	  Xiaomi camera messaging, scheduler, memory and filesystem coordination.
+
 endmenu
+
+# SPDX-License-Identifier: GPL-2.0-only
+# Copyright (c) Qualcomm Technologies, Inc. and/or its subsidiaries.
+
+config EOM_MSM
+	tristate "Eye Opening Monitor (EOM) framework support"
+	help
+	  This option enables support for the Eye Opening Monitor (EOM) framework,
+	  which provides a generic interface for controlling and collecting EOM data
+	  from various hardware subsystems. The EOM framework is typically used to
+	  monitor signal integrity and eye diagrams in high-speed interfaces.
+
+	  Enable this option if your platform includes hardware that supports EOM
+	  and you need to collect or analyze signal quality metrics.
+
+
+config USB_MSM_EOM
+	tristate "MSM USB EOM driver"
+	depends on EOM_MSM
+	help
+	  This option enables the Eye Opening Monitor (EOM) driver for USB PHYs
+	  on Qualcomm MSM platforms. It allows monitoring of signal quality and
+	  eye diagram characteristics specific to USB interfaces.
+
+	  Enable this option if your MSM-based system uses USB PHYs that support
+	  EOM and you need to collect signal integrity data for diagnostics or tuning
+
+# SPDX-License-Identifier: GPL-2.0-only
+# Copyright (c) Qualcomm Technologies, Inc. and/or its subsidiaries.
+
+config PCI_MSM_EOM
+	tristate "MSM PCIE EOM driver"
+	depends on PCI_MSM && EOM_MSM
+	help
+	  This option enables the EOM for PCIe for MSM platforms.
+	  This will enable the pcie phy access driver which is a
+	  interface to access PCIe PHYs through the EOM framework.
+	  Enable this if you are using EOM for PCIe PHY.
+
+
+config MI_T1_CHIP
+	tristate "Xiaomi T1 Surge chip GPIO control"
+	default n
+	help
+	  Driver for Xiaomi T1 Surge chip GPIO control.
+
+
+# SPDX-License-Identifier: GPL-2.0-only
+#
+# Xiaomi MiTEE
+#
+
+config MITEE
+	tristate "Xiaomi MiTEE driver"
+	depends on GH_MSGQ && GH_RM_DRV && QCOM_SCM && QCOM_SECURE_BUFFER
+	default n
+	help
+	  Driver for the Xiaomi MiTEE trusted execution environment. MiTEE
+	  runs in a Gunyah VM and is reached over a Gunyah message queue.
+	  It provides /dev/tee0 and /dev/teepriv0 for tee-supplicant and
+	  its clients.
+
+config MITEE_BENCHMARK
+	bool "MiTEE call benchmarking"
+	depends on MITEE
+	default n
+	help
+	  Record PMU cycle counter timestamps for calls into MiTEE in a
+	  buffer shared with the TEE.
+
+
+# SPDX-License-Identifier: GPL-2.0-only
+#
+# Xiaomi thermal drivers configuration
+#
+
+config MI_THERMAL_INTERFACE
+	tristate "xiaomi thermal control interface"
+	depends on THERMAL
+	default n
+	help
+	  This is xiaomi thermal control interface.
+
+config MI_THERMAL_MULTI_CHARGE
+	tristate "enable multi charge themral interface"
+	help
+	  Enable multi charge function in kernel, add two sysfs nodes in
+	  thermal_message.
+
+config MI_THERMAL_ATC_ENABLE
+	tristate "enable atc enable themral interface"
+	help
+	  Enable atc enable function in kernel, add two sysfs nodes in
+	  thermal_message.
+
+config HAVE_MULTI_SCREEN
+	bool "Have multi screen"
+	default n
+	help
+		Enable register two screen in driver
+
+
+# SPDX-License-Identifier: GPL-2.0
+#
+# P1 NTN driver configuration
+#
+
+menu "NTN device driver"
+
+        config ET5907MV_REGULATOR
+            tristate "et5907mv regulator driver"
+            default n
+            help
+            This adds support for et5907mv regulator.
+
+        config HL7603_REGULATOR
+            tristate "HL7603 regulator driver"
+            default n
+            help
+            This adds support for hl7603 regulator.
+
+        config GPIO_TIANTONG_DXS702
+            tristate "Tiantong DXS702 Modem driver"
+            default n
+            help
+            This adds support for Tiantong DXS702 modem.
+
+endmenu
+
+# SPDX-License-Identifier: GPL-2.0-only
+
+config FOCUS_RING_BRIDGE
+	tristate "Xiaomi focus ring bridge driver"
+	depends on OF && INPUT
+	help
+	  Support for the Xiaomi focus ring SMP2P-to-input bridge driver.
+
+
+config FAULT_REPORT
+       tristate "F2FS fault reporting"
+       default n
+       help
+       Support F2FS fault reporting.
+
+
+config XM_MIMON
+    tristate "CPU monitoring"
+    default n
+    help
+      Enable CPU monitoring functionality including
+      cpu netlink communication and cpu load notification.
+
+
+# SPDX-License-Identifier: GPL-2.0-only
+config XIAOMI_CAMERALOG
+	tristate "Xiaomi camera log character device"
+	help
+	  Build the original camlog character device and its ioctl interface.
+
+
+# SPDX-License-Identifier: GPL-2.0-only
+config MI_CAM_WALT
+	bool "Camera scheduler hooks"
+	depends on SCHED_WALT
+	help
+	  Lets the camera scheduler module adjust the next CPU frequency and
+	  the measured CPU cycles.

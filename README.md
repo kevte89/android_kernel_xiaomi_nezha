@@ -1,43 +1,48 @@
 # Xiaomi 17 Ultra kernel
 
-Linux **6.12.122**, Android 16 GKI, **KMI6**, ARM64, **4 KiB** pages.
-Used by crDroid 13.2 for Xiaomi 17 Ultra (`nezha`, SM8850).
-
-Based on Android Common Kernel and Xiaomi's official `nezha-w-oss` sources.
-Upstream revisions are listed in `UPSTREAMS.json`. The changes in `patches/`
-are already applied. `configs/nezha_gki.config` contains the resolved kernel
-configuration; Kleaf uses the configuration fragments in `crdroid/`.
+Linux 6.12.122, Android GKI/KMI6, ARM64 with 4 KiB pages for Xiaomi 17 Ultra
+(`nezha`, SM8850). Used by crDroid 13.2 / Android 17 with HyperOS
+OS4.0.5.0.XPACNXM firmware. Maintained by kevte89.
 
 ## Build
 
-Requires a Linux x86-64 host with Git, Repo, Python 3, Bash and `flock`.
-From a new workspace:
+Use an x86-64 Linux host with Git, Repo, Python 3, Bash, Make and standard Android
+kernel build prerequisites. The manifest pins the toolchains and dependencies.
 
 ```sh
-repo init -u https://github.com/kevte89/android_kernel_xiaomi_nezha.git -b main -m manifests/default.xml
-repo sync -c
+mkdir nezha-kernel && cd nezha-kernel
+repo init -u https://github.com/kevte89/android_kernel_xiaomi_nezha \
+    -b refs/tags/crdroid-13.2-20261229 -m manifests/default.xml --depth=1
+repo sync -c -j8
 cd kernel
-./build.sh --oem-modules /path/to/OS4.0.5.0/original-modules
+./build.sh --stock /path/to/OS4.0.5.0-modules
 ```
 
-Supply the original Nezha OS4.0.5.0 provider modules separately:
-`clk-qcom.ko`, `debug-regulator.ko`, `panel_event_notifier.ko`, `qcom-dcvs.ko`,
-`qcom_dma_heaps.ko` and `ufshcd-crypto-qti.ko`. Their symbol/order metadata is
-included. The proprietary binaries, other unpublished hardware modules,
-firmware and device trees are not included.
+The stock input directory must contain the original `vendor_ramdisk/lib/modules`,
+`vendor_dlkm/lib/modules` and `system_dlkm/lib/modules` trees. Required provider
+and firmware-extraction inputs are listed in `configs/oem-link-inputs.json`.
+Original modules and firmware payloads are not included in this repository.
 
-Build outputs go to `out/nezha-kernel/dist/`. Use `--out DIR` to change this.
-The script keeps incremental caches and schedules work according to available
-RAM. The standalone build wrapper has not yet been tested. Boot-image and ROM
-packaging remain in the device tree.
+Outputs are written to `out/nezha-kernel/{dist,staged}`. Use `--out DIR` for a
+separate disk-backed output directory, or `--check` for Bazel analysis without
+compilation. The build does not generate or flash an Android ROM.
 
-The local version suffix is `kevte89-nezha-4k`. SCM stamping uses this
-repository's history, so its release string may differ from the ROM build.
+## Sources and licences
 
-## Credits
+Canonical source revisions are recorded in `configs/source-revisions.json`;
+public dependencies are pinned in `manifests/default.xml`. Driver origins and
+original authored patches are retained in `source-origins.json`, `history/` and
+`crdroid/`.
 
-Linux contributors, the Android Open Source Project, Qualcomm and Xiaomi/MiCode.
-Nezha integration and maintenance: **kevte89**.
+Linux is licensed under GPL-2.0-only with the syscall exception in `COPYING`.
+Individual files retain their copyright, author, SPDX, exception and dual-licence
+notices. Kleaf and build helpers retain their Apache-2.0 or per-file licences.
+See `LICENSES/` and the licence files in each dependency.
 
-Original copyright notices and licenses are preserved. See `COPYING`,
-`LICENSES/`, `build/kernel/LICENSE` and the individual source files.
+Exact corresponding source has not been established for all 76 retained
+original GPL-marked modules in this release. Their names and declared licences
+are recorded in [source-gaps.json](releases/crdroid-13.2-20261229/source-gaps.json)
+and [modules.json](releases/crdroid-13.2-20261229/modules.json).
+The original Nezha DTB/DTBO source mapping and redistribution terms for required
+firmware data also remain unresolved. Complete GPL source coverage for the
+distributed kernel and module set is not established.

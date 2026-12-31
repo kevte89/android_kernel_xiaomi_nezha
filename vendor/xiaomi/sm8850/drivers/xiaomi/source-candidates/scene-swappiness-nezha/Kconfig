@@ -1,0 +1,7 @@
+# SPDX-License-Identifier: GPL-2.0
+config NEZHA_SCENE_SWAPPINESS_SOURCE
+	tristate "Nezha scene swappiness source candidate"
+	depends on SWAP && PROC_FS && ANDROID_VENDOR_HOOKS
+	help
+	  Xiaomi reclaim swappiness policy using the native vmscan vendor hook.
+	  The candidate does not change the kernel's page flags or VM layout.

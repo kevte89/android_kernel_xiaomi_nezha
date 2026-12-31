@@ -1,0 +1,9 @@
+# SPDX-License-Identifier: Apache-2.0
+package(default_visibility = ["//visibility:public"])
+
+# Keep private MIST headers outside the global SoC header closure.
+exports_files([
+    "Kconfig",
+    "mist_dflt.c", "mist_gflt.c", "mist_lc.c",
+    "mist_dflt.h", "mist_gflt.h", "mist_lc.h", "mi_soc.h",
+])

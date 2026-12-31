@@ -1,0 +1,12 @@
+# SPDX-License-Identifier: GPL-2.0-only
+config NEZHA_MIST_SOURCE
+	tristate "Nezha Xiaomi frame-load tuner source candidate"
+	depends on ARM64
+
+config MI_SOC_DFLT
+	bool "Xiaomi DDR frame-load tracking"
+	depends on NEZHA_MIST_SOURCE
+
+config MI_SOC_GFLT
+	bool "Xiaomi GPU frame-load tracking"
+	depends on NEZHA_MIST_SOURCE

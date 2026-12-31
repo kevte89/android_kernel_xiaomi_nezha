@@ -38,13 +38,16 @@
 #include <linux/kthread.h>
 #include <linux/delay.h>
 #include <linux/list.h>
+#include <linux/memcontrol.h>
+#include <linux/miscdevice.h>
 
 #include "zram_drv.h"
+#include "internal.h"
 #include "../../soc/qcom/qpace/qpace.h"
 
-static DEFINE_IDR(zram_index_idr);
+DEFINE_IDR(zram_index_idr);
 /* idr index must be protected */
-static DEFINE_MUTEX(zram_index_mutex);
+DEFINE_MUTEX(zram_index_mutex);
 
 static int zram_major;
 static const char *default_compressor = CONFIG_ZRAM_DEF_COMP;
@@ -63,22 +66,22 @@ static void zram_free_page(struct zram *zram, size_t index);
 static int zram_read_page(struct zram *zram, struct page *page, u32 index,
 			  struct bio *parent);
 
-static int zram_slot_trylock(struct zram *zram, u32 index)
+int zram_slot_trylock(struct zram *zram, u32 index)
 {
 	return spin_trylock(&zram->table[index].lock);
 }
 
-static void zram_slot_lock(struct zram *zram, u32 index)
+void zram_slot_lock(struct zram *zram, u32 index)
 {
 	spin_lock(&zram->table[index].lock);
 }
 
-static void zram_slot_unlock(struct zram *zram, u32 index)
+void zram_slot_unlock(struct zram *zram, u32 index)
 {
 	spin_unlock(&zram->table[index].lock);
 }
 
-static inline bool init_done(struct zram *zram)
+bool init_done(struct zram *zram)
 {
 	return zram->disksize;
 }
@@ -88,30 +91,63 @@ static inline struct zram *dev_to_zram(struct device *dev)
 	return (struct zram *)dev_to_disk(dev)->private_data;
 }
 
-static unsigned long zram_get_handle(struct zram *zram, u32 index)
+#ifdef CONFIG_NEZHA_ZRAM_GROUP
+static ssize_t zgroup_enable_show(struct device *dev,
+				 struct device_attribute *attr, char *buf)
+{
+	struct zram *zram = dev_to_zram(dev);
+	bool enabled;
+
+	down_read(&zram->init_lock);
+	enabled = zram->zgroup_enable;
+	up_read(&zram->init_lock);
+	return sysfs_emit(buf, "%d\n", enabled);
+}
+
+static ssize_t zgroup_enable_store(struct device *dev,
+				  struct device_attribute *attr,
+				  const char *buf, size_t count)
+{
+	struct zram *zram = dev_to_zram(dev);
+	unsigned long long value;
+
+	if (kstrtoull(buf, 10, &value))
+		return -EINVAL;
+	down_write(&zram->init_lock);
+	if (init_done(zram)) {
+		up_write(&zram->init_lock);
+		return -EBUSY;
+	}
+	zram->zgroup_enable = value != 0;
+	up_write(&zram->init_lock);
+	return count;
+}
+#endif
+
+unsigned long zram_get_handle(struct zram *zram, u32 index)
 {
 	return zram->table[index].handle;
 }
 
-static void zram_set_handle(struct zram *zram, u32 index, unsigned long handle)
+void zram_set_handle(struct zram *zram, u32 index, unsigned long handle)
 {
 	zram->table[index].handle = handle;
 }
 
 /* flag operations require table entry bit_spin_lock() being held */
-static bool zram_test_flag(struct zram *zram, u32 index,
+bool zram_test_flag(struct zram *zram, u32 index,
 			enum zram_pageflags flag)
 {
 	return zram->table[index].flags & BIT(flag);
 }
 
-static void zram_set_flag(struct zram *zram, u32 index,
+void zram_set_flag(struct zram *zram, u32 index,
 			enum zram_pageflags flag)
 {
 	zram->table[index].flags |= BIT(flag);
 }
 
-static void zram_clear_flag(struct zram *zram, u32 index,
+void zram_clear_flag(struct zram *zram, u32 index,
 			enum zram_pageflags flag)
 {
 	zram->table[index].flags &= ~BIT(flag);
@@ -128,18 +164,32 @@ static unsigned long zram_get_element(struct zram *zram, u32 index)
 	return zram->table[index].element;
 }
 
-static size_t zram_get_obj_size(struct zram *zram, u32 index)
+size_t zram_get_obj_size(struct zram *zram, u32 index)
 {
-	return zram->table[index].flags & (BIT(ZRAM_FLAG_SHIFT) - 1);
+	return zram->table[index].flags & ZRAM_OBJ_SIZE_MASK;
 }
 
-static void zram_set_obj_size(struct zram *zram,
+void zram_set_obj_size(struct zram *zram,
 					u32 index, size_t size)
 {
-	unsigned long flags = zram->table[index].flags >> ZRAM_FLAG_SHIFT;
-
-	zram->table[index].flags = (flags << ZRAM_FLAG_SHIFT) | size;
+	zram->table[index].flags =
+		(zram->table[index].flags & ~ZRAM_OBJ_SIZE_MASK) | size;
 }
+
+#ifdef CONFIG_NEZHA_ZRAM_GROUP
+u16 zram_get_memcg_id(struct zram *zram, u32 index)
+{
+	return zram->table[index].flags >> ZRAM_MEMCG_ID_SHIFT;
+}
+
+void zram_set_memcg_id(struct zram *zram, u32 index, u16 gid)
+{
+	unsigned long mask = ZRAM_MEMCG_ID_MASK << ZRAM_MEMCG_ID_SHIFT;
+
+	zram->table[index].flags = (zram->table[index].flags & ~mask) |
+		((unsigned long)gid << ZRAM_MEMCG_ID_SHIFT);
+}
+#endif
 
 static inline bool zram_allocated(struct zram *zram, u32 index)
 {
@@ -1207,9 +1257,18 @@ static void zram_meta_free(struct zram *zram, u64 disksize)
 	size_t num_pages = disksize >> PAGE_SHIFT;
 	size_t index;
 
-	/* Free all pages that are still in this zram device */
-	for (index = 0; index < num_pages; index++)
+	/* Stop group writeback before destroying any slot or allocator state. */
+#ifdef CONFIG_NEZHA_ZRAM_GROUP
+	zgroup_quiesce(zram);
+#endif
+	for (index = 0; index < num_pages; index++) {
+		zram_slot_lock(zram, index);
 		zram_free_page(zram, index);
+		zram_slot_unlock(zram, index);
+	}
+#ifdef CONFIG_NEZHA_ZRAM_GROUP
+	zgroup_free(zram);
+#endif
 
 	zs_destroy_pool(zram->mem_pool);
 	vfree(zram->table);
@@ -1236,6 +1295,15 @@ static bool zram_meta_alloc(struct zram *zram, u64 disksize)
 
 	for (index = 0; index < num_pages; index++)
 		spin_lock_init(&zram->table[index].lock);
+#ifdef CONFIG_NEZHA_ZRAM_GROUP
+	if (zgroup_alloc(zram, num_pages)) {
+		zs_destroy_pool(zram->mem_pool);
+		vfree(zram->table);
+		zram->mem_pool = NULL;
+		zram->table = NULL;
+		return false;
+	}
+#endif
 	return true;
 }
 
@@ -1248,6 +1316,9 @@ static void zram_free_page(struct zram *zram, size_t index)
 {
 	unsigned long handle;
 
+#ifdef CONFIG_NEZHA_ZRAM_GROUP
+	zgroup_untrack_obj(zram, index);
+#endif
 #ifdef CONFIG_ZRAM_TRACK_ENTRY_ACTIME
 	zram->table[index].ac_time = 0;
 #endif
@@ -1369,6 +1440,16 @@ static int zram_read_page(struct zram *zram, struct page *page, u32 index,
 
 	zram_slot_lock(zram, index);
 
+#ifdef CONFIG_NEZHA_ZRAM_GROUP
+	ret = zgroup_track_obj_fault(zram, index);
+	if (ret != 1) {
+		zram_slot_unlock(zram, index);
+		/* This caller passes no asynchronous batch or destination owner. */
+		if (WARN_ON_ONCE(ret == 0))
+			ret = -EIO;
+		return ret;
+	}
+#endif
 	if (!zram_test_flag(zram, index, ZRAM_WB)) {
 		/* Slot should be locked through out the function call */
 		ret = zram_read_from_zspool(zram, page, index);
@@ -1469,7 +1550,7 @@ compress_again:
 	 * from the slow path and handle has already been allocated.
 	 */
 	if (IS_ERR_VALUE(handle))
-		handle = zs_malloc(zram->mem_pool, comp_len,
+		handle = zs_malloc(NULL, zram->mem_pool, comp_len,
 				__GFP_KSWAPD_RECLAIM |
 				__GFP_NOWARN |
 				__GFP_HIGHMEM |
@@ -1477,7 +1558,7 @@ compress_again:
 	if (IS_ERR_VALUE(handle)) {
 		zcomp_stream_put(zram->comps[ZRAM_PRIMARY_COMP]);
 		atomic64_inc(&zram->stats.writestall);
-		handle = zs_malloc(zram->mem_pool, comp_len,
+		handle = zs_malloc(NULL, zram->mem_pool, comp_len,
 				GFP_NOIO | __GFP_HIGHMEM |
 				__GFP_MOVABLE);
 		if (IS_ERR_VALUE(handle))
@@ -1538,6 +1619,11 @@ out:
 		zram_set_handle(zram, index, handle);
 		zram_set_obj_size(zram, index, comp_len);
 	}
+#ifdef CONFIG_NEZHA_ZRAM_GROUP
+	rcu_read_lock();
+	zgroup_track_obj(zram, index, folio_memcg(page_folio(page)));
+	rcu_read_unlock();
+#endif
 	zram_slot_unlock(zram, index);
 
 	/* Update stats */
@@ -1589,7 +1675,8 @@ struct qpace_control {
 	struct list_head queue_overflow_list;
 	struct mutex queue_overflow_list_lock;
 	struct qpace_request_queue *output_queue;
-	struct completion work_available;
+	wait_queue_head_t work_available;
+	atomic_t work_pending;
 	spinlock_t work_available_lock;
 	struct timer_list work_available_timer;
 };
@@ -1622,7 +1709,8 @@ struct qpace_control comp_control = {
 	.queue_overflow_list = LIST_HEAD_INIT(comp_control.queue_overflow_list),
 	.queue_overflow_list_lock = __MUTEX_INITIALIZER(comp_control.queue_overflow_list_lock),
 	.output_queue = &comp_out_queue,
-	.work_available = COMPLETION_INITIALIZER(comp_control.work_available),
+	.work_available = __WAIT_QUEUE_HEAD_INITIALIZER(comp_control.work_available),
+	.work_pending = ATOMIC_INIT(0),
 	.work_available_lock = __SPIN_LOCK_UNLOCKED(comp_control.work_available_lock),
 	.work_available_timer = __TIMER_INITIALIZER(signal_comp_work_available, 0),
 };
@@ -1680,6 +1768,11 @@ static int zram_write_finish(struct qpace_request_data *zdata,
 	}
 
 	zram_accessed(zram, index);
+#ifdef CONFIG_NEZHA_ZRAM_GROUP
+	rcu_read_lock();
+	zgroup_track_obj(zram, index, folio_memcg(page_folio(zdata->page)));
+	rcu_read_unlock();
+#endif
 	zram_slot_unlock(zram, index);
 
 	/* Update stats */
@@ -1709,7 +1802,8 @@ static inline void _signal_work_available(struct qpace_control *qpace_ctl)
 	timer_delete(&qpace_ctl->work_available_timer);
 	if (READ_ONCE(qpace_ctl->queue_non_empty)) {
 		WRITE_ONCE(qpace_ctl->queue_non_empty, false);
-		complete(&qpace_ctl->work_available);
+		atomic_inc(&qpace_ctl->work_pending);
+		wake_up(&qpace_ctl->work_available);
 	}
 }
 
@@ -1879,14 +1973,14 @@ static void zram_compress_success_handler(struct qpace_event_descriptor *ed, int
 	} else {
 		comp_source = ed->out_addr;
 	}
-	handle = zs_malloc(zmeta->zram->mem_pool, comp_len,
+	handle = zs_malloc(NULL, zmeta->zram->mem_pool, comp_len,
 			   __GFP_KSWAPD_RECLAIM |
 			   __GFP_NOWARN |
 			   __GFP_HIGHMEM |
 			   __GFP_MOVABLE);
 	if (IS_ERR_VALUE(handle)) {
 		atomic64_inc(&zmeta->zram->stats.writestall);
-		handle = zs_malloc(zmeta->zram->mem_pool, comp_len,
+		handle = zs_malloc(NULL, zmeta->zram->mem_pool, comp_len,
 				   GFP_NOIO | __GFP_HIGHMEM |
 				   __GFP_MOVABLE);
 		if (IS_ERR_VALUE(handle)) {
@@ -1959,7 +2053,12 @@ static int zram_qpace_comp(void *unused)
 
 	while (!kthread_should_stop()) {
 		pr_debug("waiting for comp work\n");
-		wait_for_completion(&comp_control.work_available);
+		wait_event(comp_control.work_available,
+			   kthread_should_stop() ||
+			   atomic_read(&comp_control.work_pending));
+		if (kthread_should_stop())
+			break;
+		atomic_dec(&comp_control.work_pending);
 
 		get_qpace();
 		pr_debug("kthread: about to kick off compression\n");
@@ -2224,7 +2323,7 @@ static int zram_recompress(struct zram *zram, u32 index, struct page *page,
 	 * alloc memory for recompressed object then we bail out and
 	 * simply keep the old (existing) object in zsmalloc.
 	 */
-	handle_new = zs_malloc(zram->mem_pool, comp_len_new,
+	handle_new = zs_malloc(NULL, zram->mem_pool, comp_len_new,
 			       __GFP_KSWAPD_RECLAIM |
 			       __GFP_NOWARN |
 			       __GFP_HIGHMEM |
@@ -2558,6 +2657,9 @@ static void zram_reset_device(struct zram *zram)
 	zram->limit_pages = 0;
 
 	if (!init_done(zram)) {
+#ifdef CONFIG_NEZHA_ZRAM_GROUP_WRITEBACK
+		zgroup_reset_bdev(zram);
+#endif
 		up_write(&zram->init_lock);
 		return;
 	}
@@ -2571,6 +2673,9 @@ static void zram_reset_device(struct zram *zram)
 	zram_destroy_comps(zram);
 	memset(&zram->stats, 0, sizeof(zram->stats));
 	reset_bdev(zram);
+#ifdef CONFIG_NEZHA_ZRAM_GROUP_WRITEBACK
+	zgroup_reset_bdev(zram);
+#endif
 
 	comp_algorithm_set(zram, ZRAM_PRIMARY_COMP, default_compressor);
 	up_write(&zram->init_lock);
@@ -2699,6 +2804,9 @@ static DEVICE_ATTR_WO(mem_used_max);
 static DEVICE_ATTR_WO(idle);
 static DEVICE_ATTR_RW(max_comp_streams);
 static DEVICE_ATTR_RW(comp_algorithm);
+#ifdef CONFIG_NEZHA_ZRAM_GROUP
+static DEVICE_ATTR_RW(zgroup_enable);
+#endif
 #ifdef CONFIG_ZRAM_WRITEBACK
 static DEVICE_ATTR_RW(backing_dev);
 static DEVICE_ATTR_WO(writeback);
@@ -2720,6 +2828,9 @@ static struct attribute *zram_disk_attrs[] = {
 	&dev_attr_idle.attr,
 	&dev_attr_max_comp_streams.attr,
 	&dev_attr_comp_algorithm.attr,
+#ifdef CONFIG_NEZHA_ZRAM_GROUP
+	&dev_attr_zgroup_enable.attr,
+#endif
 #ifdef CONFIG_ZRAM_WRITEBACK
 	&dev_attr_backing_dev.attr,
 	&dev_attr_writeback.attr,
@@ -3009,6 +3120,88 @@ free_pages:
 	return -ENOMEM;
 }
 
+#ifdef CONFIG_NEZHA_ZRAM_GROUP_WRITEBACK
+static const struct file_operations zram_ctl_fops = {
+	.owner = THIS_MODULE,
+	.unlocked_ioctl = zram_control_ioctl,
+};
+
+static struct miscdevice zram_misc = {
+	.minor = MISC_DYNAMIC_MINOR,
+	.name = "zram-control",
+	.fops = &zram_ctl_fops,
+};
+#endif
+
+#ifdef CONFIG_NEZHA_ZRAM_GROUP
+static int zram_group_init(void)
+{
+	int ret;
+
+	ret = mctrl_init();
+	if (ret)
+		return ret;
+#ifdef CONFIG_NEZHA_ZRAM_GROUP_WRITEBACK
+	ret = zgroup_wb_init();
+	if (ret)
+		goto err_writeback;
+#endif
+#ifdef CONFIG_NEZHA_ZRAM_XSWAPD
+	ret = xswapd_init();
+	if (ret)
+		goto err_xswapd;
+#endif
+#ifdef CONFIG_NEZHA_ZRAM_SMART_CACHE
+	ret = smart_cache_init();
+	if (ret)
+		goto err_cache;
+#endif
+	return 0;
+
+#ifdef CONFIG_NEZHA_ZRAM_SMART_CACHE
+err_cache:
+#ifdef CONFIG_NEZHA_ZRAM_XSWAPD
+	xswapd_exit();
+#endif
+#endif
+#ifdef CONFIG_NEZHA_ZRAM_XSWAPD
+err_xswapd:
+#endif
+#ifdef CONFIG_NEZHA_ZRAM_GROUP_WRITEBACK
+	zgroup_wb_exit();
+err_writeback:
+#endif
+	mctrl_exit();
+	return ret;
+}
+
+static void zram_group_stop_consumers(void)
+{
+#ifdef CONFIG_NEZHA_ZRAM_SMART_CACHE
+	smart_cache_exit();
+#endif
+#ifdef CONFIG_NEZHA_ZRAM_XSWAPD
+	xswapd_exit();
+#endif
+}
+
+static void zram_group_free_providers(void)
+{
+#ifdef CONFIG_NEZHA_ZRAM_GROUP_WRITEBACK
+	zgroup_wb_exit();
+#endif
+	mctrl_exit();
+}
+#endif
+
+static void zram_stop_compress_queue(void)
+{
+	timer_shutdown_sync(&comp_control.work_available_timer);
+	kthread_stop(comp_thread);
+	comp_thread = NULL;
+	zram_delete_compress_queue(DESCRIPTORS_PER_RING - 1);
+}
+
 static int __init zram_init(void)
 {
 	int ret;
@@ -3020,21 +3213,33 @@ static int __init zram_init(void)
 	if (ret < 0)
 		return ret;
 
-	ret = class_register(&zram_control_class);
-	if (ret) {
-		pr_err("Unable to register zram-control class\n");
-		cpuhp_remove_multi_state(CPUHP_ZCOMP_PREPARE);
-		return ret;
+#ifdef CONFIG_NEZHA_ZRAM_GROUP
+	ret = zram_group_init();
+	if (ret)
+		goto err_cpuhp;
+#endif
+	ret = zram_init_compress_queue();
+	if (ret)
+		goto err_group;
+
+	comp_thread = kthread_run(zram_qpace_comp, NULL, "zram_comp");
+	if (IS_ERR(comp_thread)) {
+		ret = PTR_ERR(comp_thread);
+		comp_thread = NULL;
+		zram_delete_compress_queue(DESCRIPTORS_PER_RING - 1);
+		goto err_group;
 	}
 
-	zram_debugfs_create();
 	zram_major = register_blkdev(0, "zram");
 	if (zram_major <= 0) {
 		pr_err("Unable to get major number\n");
-		class_unregister(&zram_control_class);
-		cpuhp_remove_multi_state(CPUHP_ZCOMP_PREPARE);
-		return -EBUSY;
+		ret = zram_major ? zram_major : -EBUSY;
+		goto err_compress;
 	}
+	zram_debugfs_create();
+	ret = class_register(&zram_control_class);
+	if (ret)
+		goto err_class;
 
 	while (num_devices != 0) {
 		mutex_lock(&zram_index_mutex);
@@ -3045,27 +3250,52 @@ static int __init zram_init(void)
 		num_devices--;
 	}
 
-	ret = zram_init_compress_queue();
+#ifdef CONFIG_NEZHA_ZRAM_GROUP_WRITEBACK
+	ret = misc_register(&zram_misc);
 	if (ret)
 		goto out_error;
-
-	comp_thread = kthread_run(zram_qpace_comp, NULL, "zram_comp");
-	if (!comp_thread)
-		goto delete_comp_queue;
-
+#endif
 	return 0;
 
-delete_comp_queue:
-	zram_delete_compress_queue(DESCRIPTORS_PER_RING - 1);
-
 out_error:
+#ifdef CONFIG_NEZHA_ZRAM_GROUP
+	zram_group_stop_consumers();
+#endif
 	destroy_devices();
+	zram_stop_compress_queue();
+#ifdef CONFIG_NEZHA_ZRAM_GROUP
+	zram_group_free_providers();
+#endif
+	return ret;
+
+err_class:
+	zram_debugfs_destroy();
+	unregister_blkdev(zram_major, "zram");
+err_compress:
+	zram_stop_compress_queue();
+err_group:
+#ifdef CONFIG_NEZHA_ZRAM_GROUP
+	zram_group_stop_consumers();
+	zram_group_free_providers();
+err_cpuhp:
+#endif
+	cpuhp_remove_multi_state(CPUHP_ZCOMP_PREPARE);
 	return ret;
 }
 
 static void __exit zram_exit(void)
 {
+#ifdef CONFIG_NEZHA_ZRAM_GROUP_WRITEBACK
+	misc_deregister(&zram_misc);
+#endif
+#ifdef CONFIG_NEZHA_ZRAM_GROUP
+	zram_group_stop_consumers();
+#endif
 	destroy_devices();
+	zram_stop_compress_queue();
+#ifdef CONFIG_NEZHA_ZRAM_GROUP
+	zram_group_free_providers();
+#endif
 }
 
 module_init(zram_init);

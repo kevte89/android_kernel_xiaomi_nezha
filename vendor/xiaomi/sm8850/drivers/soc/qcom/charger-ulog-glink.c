@@ -220,34 +220,31 @@ static void handle_adsp_log(struct chg_ulog_glink_dev *cd,
 				void *data,	size_t len)
 {
 	struct get_adsp_log_msg *log_msg = data;
-	int totol_len = log_msg->cur_pos;
-	int cur_pos = 0;
+	size_t total_len, cur_pos = 0;
 	char buf[MAX_LOG_PR_SIZE + 1] = { 0 };
-	char *temp = NULL;
-	int count = SINGLE_LOG_SIZE;
+	size_t count, remaining;
+
+	if (len < sizeof(*log_msg) || log_msg->cur_pos < 0 ||
+	    log_msg->cur_pos > sizeof(log_msg->log_info)) {
+		pr_err("Invalid ADSP log length: %zu\n", len);
+		return;
+	}
+	total_len = log_msg->cur_pos;
 
 	pr_info("adsp_cur_time=%llu\n", log_msg->cur_time);
-	pr_info("totol_len=%d\n", totol_len);
-	while (totol_len) {
-		if (totol_len < SINGLE_LOG_SIZE) {
-			memcpy(buf, log_msg->log_info + cur_pos, totol_len);
-			buf[totol_len] = '\0';
-			pr_info("%s", buf);
-			break;
-		}
-
-		temp = log_msg->log_info + cur_pos + SINGLE_LOG_SIZE;
-		while(*temp != '\n' && *temp != '\0' && count < MAX_LOG_PR_SIZE - 1) {
-			temp++;
+	pr_info("total_len=%zu\n", total_len);
+	while (cur_pos < total_len) {
+		remaining = total_len - cur_pos;
+		count = min_t(size_t, remaining, SINGLE_LOG_SIZE);
+		while (count < remaining && count < MAX_LOG_PR_SIZE - 1 &&
+		       log_msg->log_info[cur_pos + count] != '\n' &&
+		       log_msg->log_info[cur_pos + count] != '\0')
 			count++;
-		}
-		if (count < MAX_LOG_PR_SIZE - 1)
+		if (count < remaining && count < MAX_LOG_PR_SIZE - 1)
 			count++;
 		memcpy(buf, log_msg->log_info + cur_pos, count);
 		buf[count] = '\0';
-		totol_len -= count;
 		cur_pos += count;
-		count = SINGLE_LOG_SIZE;
 		mca_log_info("%s", buf);
 	}
 }
@@ -257,6 +254,9 @@ static int chg_ulog_callback(void *priv, void *data, size_t len)
 	struct pmic_glink_hdr *hdr = data;
 	struct chg_ulog_glink_dev *cd = priv;
 	struct adsp_realtime_log_msg *rt_log = data;
+
+	if (!data || len < sizeof(*hdr))
+		return -EINVAL;
 
 	pr_debug("owner: %u type: %u opcode: %#x len: %zu\n", hdr->owner,
 		hdr->type, hdr->opcode, len);
@@ -274,7 +274,9 @@ static int chg_ulog_callback(void *priv, void *data, size_t len)
 		handle_adsp_log(cd, data, len);
 		break;
 	case GET_MCA_REALTIME_LOG_REQ:
-		mca_log_info("%s", rt_log->log_info);
+		if (len < sizeof(*rt_log))
+			return -EINVAL;
+		mca_log_info("%.*s", (int)sizeof(rt_log->log_info), rt_log->log_info);
 		break;
 	default:
 		pr_err("Unknown opcode %u\n", hdr->opcode);
@@ -413,7 +415,7 @@ static int dump_adsp_log_get(void *data, u64 *val)
 {
 	struct chg_ulog_glink_dev *cd = data;
 
-	schedule_work(&cd->adsp_dump_log_work);
+	*val = schedule_work(&cd->adsp_dump_log_work);
 
 	return 0;
 }
@@ -442,7 +444,7 @@ static int chg_ulog_add_debugfs(struct chg_ulog_glink_dev *cd)
 		return rc;
 	}
 
-	file = debugfs_create_file_unsafe("category", 0600, dir, cd,
+	file = debugfs_create_file("category", 0600, dir, cd,
 					&ulog_cat_fops);
 	if (IS_ERR(file)) {
 		rc = PTR_ERR(file);
@@ -450,7 +452,7 @@ static int chg_ulog_add_debugfs(struct chg_ulog_glink_dev *cd)
 		goto out;
 	}
 
-	file = debugfs_create_file_unsafe("level", 0600, dir, cd,
+	file = debugfs_create_file("level", 0600, dir, cd,
 					&ulog_level_fops);
 	if (IS_ERR(file)) {
 		rc = PTR_ERR(file);
@@ -458,7 +460,7 @@ static int chg_ulog_add_debugfs(struct chg_ulog_glink_dev *cd)
 		goto out;
 	}
 
-	file = debugfs_create_file_unsafe("enable", 0600, dir, cd,
+	file = debugfs_create_file("enable", 0600, dir, cd,
 					&ulog_en_fops);
 	if (IS_ERR(file)) {
 		rc = PTR_ERR(file);
@@ -466,7 +468,7 @@ static int chg_ulog_add_debugfs(struct chg_ulog_glink_dev *cd)
 		goto out;
 	}
 
-	file = debugfs_create_file_unsafe("time_ms", 0600, dir, cd,
+	file = debugfs_create_file("time_ms", 0600, dir, cd,
 					&ulog_time_fops);
 	if (IS_ERR(file)) {
 		rc = PTR_ERR(file);
@@ -474,7 +476,7 @@ static int chg_ulog_add_debugfs(struct chg_ulog_glink_dev *cd)
 		goto out;
 	}
 
-	file = debugfs_create_file_unsafe("dump_adsp_log", 0600, dir, cd,
+	file = debugfs_create_file("dump_adsp_log", 0600, dir, cd,
 					&dump_adsp_log_fops);
 	if (IS_ERR(file)) {
 		rc = PTR_ERR(file);
@@ -549,6 +551,7 @@ static void chg_ulog_remove(struct platform_device *pdev)
 
 	debugfs_remove_recursive(cd->debugfs_dir);
 	cancel_delayed_work_sync(&cd->ulog_work);
+	cancel_work_sync(&cd->adsp_dump_log_work);
 
 	rc = pmic_glink_unregister_client(cd->client);
 	if (rc < 0)

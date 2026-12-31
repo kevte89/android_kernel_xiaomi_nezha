@@ -36,6 +36,7 @@ struct dcvs_freq {
 };
 
 #if IS_ENABLED(CONFIG_QCOM_DCVS)
+u32 get_ddr_freq(void);
 int qcom_dcvs_register_voter(const char *name, enum dcvs_hw_type hw_type,
 			enum dcvs_path_type path_type);
 int qcom_dcvs_unregister_voter(const char *name, enum dcvs_hw_type hw_type,

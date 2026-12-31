@@ -6,6 +6,7 @@
  *             http://www.samsung.com/
  */
 #include <linux/fs.h>
+#include <linux/f2fs_node_cache.h>
 #include <linux/f2fs_fs.h>
 #include <linux/mpage.h>
 #include <linux/sched/mm.h>
@@ -25,6 +26,61 @@
 static struct kmem_cache *nat_entry_slab;
 static struct kmem_cache *free_nid_slab;
 static struct kmem_cache *nat_entry_set_slab;
+
+#if IS_ENABLED(CONFIG_MI_F2FS_NODE_CACHE)
+static DEFINE_MUTEX(cache_ops_lock);
+static const struct f2fs_node_cache_ops __rcu *node_cache_ops;
+
+int f2fs_register_node_cache(const struct f2fs_node_cache_ops *ops)
+{
+	int ret = 0;
+
+	if (!ops || !ops->restore || !ops->invalidate)
+		return -EINVAL;
+
+	mutex_lock(&cache_ops_lock);
+	if (rcu_access_pointer(node_cache_ops))
+		ret = -EBUSY;
+	else
+		rcu_assign_pointer(node_cache_ops, ops);
+	mutex_unlock(&cache_ops_lock);
+	return ret;
+}
+EXPORT_SYMBOL_GPL(f2fs_register_node_cache);
+
+void f2fs_unregister_node_cache(const struct f2fs_node_cache_ops *ops)
+{
+	mutex_lock(&cache_ops_lock);
+	if (rcu_access_pointer(node_cache_ops) == ops)
+		RCU_INIT_POINTER(node_cache_ops, NULL);
+	mutex_unlock(&cache_ops_lock);
+	synchronize_rcu();
+}
+EXPORT_SYMBOL_GPL(f2fs_unregister_node_cache);
+
+static bool restore_cached_node(struct page *page)
+{
+	const struct f2fs_node_cache_ops *ops;
+	bool restored;
+
+	rcu_read_lock();
+	ops = rcu_dereference(node_cache_ops);
+	restored = ops && ops->restore(page);
+	rcu_read_unlock();
+	return restored;
+}
+
+static void invalidate_cached_node(struct super_block *sb, nid_t nid)
+{
+	const struct f2fs_node_cache_ops *ops;
+
+	rcu_read_lock();
+	ops = rcu_dereference(node_cache_ops);
+	if (ops)
+		ops->invalidate(sb, nid);
+	rcu_read_unlock();
+}
+#endif
 static struct kmem_cache *fsync_node_entry_slab;
 
 static inline bool is_invalid_nid(struct f2fs_sb_info *sbi, nid_t nid)
@@ -466,6 +522,10 @@ static void set_node_addr(struct f2fs_sb_info *sbi, struct node_info *ni,
 	struct f2fs_nm_info *nm_i = NM_I(sbi);
 	struct nat_entry *e;
 	struct nat_entry *new = __alloc_nat_entry(sbi, ni->nid, true);
+
+#if IS_ENABLED(CONFIG_MI_F2FS_NODE_CACHE)
+	invalidate_cached_node(sbi->sb, ni->nid);
+#endif
 
 	f2fs_down_write(&nm_i->nat_tree_lock);
 	e = __lookup_nat_cache(nm_i, ni->nid);
@@ -1449,6 +1509,13 @@ static int read_node_page(struct page *page, blk_opf_t op_flags)
 		folio_clear_uptodate(folio);
 		return -ENOENT;
 	}
+
+#if IS_ENABLED(CONFIG_MI_F2FS_NODE_CACHE)
+	if (restore_cached_node(page) && f2fs_inode_chksum_verify(sbi, page)) {
+		folio_mark_uptodate(folio);
+		return LOCKED_PAGE;
+	}
+#endif
 
 	fio.new_blkaddr = fio.old_blkaddr = ni.blk_addr;
 

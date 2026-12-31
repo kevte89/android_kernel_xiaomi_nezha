@@ -68,6 +68,10 @@ struct walt_related_thread_group {
 	u64			last_update;
 	u64			downmigrate_ts;
 	u64			start_ktime_ts;
+#ifdef CONFIG_NEZHA_OS_CPU_SOURCE
+	cpumask_t		rtg_prefer_cpus;
+	u64			rtg_util;
+#endif
 };
 
 struct walt_task_struct {

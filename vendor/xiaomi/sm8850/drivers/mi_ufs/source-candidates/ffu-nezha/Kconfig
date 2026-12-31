@@ -1,0 +1,10 @@
+# SPDX-License-Identifier: GPL-2.0
+config NEZHA_UFS_FFU_SOURCE_CANDIDATE
+	tristate "Nezha UFS firmware update source candidate"
+	depends on SCSI && OF
+	default n
+	help
+	  Source replacement candidate for the original OS4.0.5.0 Nezha FFU
+	  module. Requires its exact firmware payloads and the Nezha UFS and
+	  reboot-reason providers. The private DDK target supplies this
+	  configuration; qualification and device testing remain required.

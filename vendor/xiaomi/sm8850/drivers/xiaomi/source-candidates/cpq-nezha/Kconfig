@@ -1,0 +1,8 @@
+# SPDX-License-Identifier: GPL-2.0
+config NEZHA_CPQ_SOURCE
+	tristate "Nezha CPQ source candidate"
+	depends on BLOCK && BLK_CGROUP && CPUSETS
+	help
+	  Five-level CPQ elevator and its block-cgroup policy. Qualification
+	  requires the matching Xiaomi task-QoS provider and native 6.12 block
+	  headers. The isolated DDK profile supplies these dependencies.

@@ -284,9 +284,7 @@ def register_modules(registry):
             "drivers/virt/gunyah/gunyah_trace.h",
             "drivers/virt/gunyah/hcall_trace.h",
         ],
-        deps = [
-            # do not sort
-            "drivers/virt/gunyah/gunyah",
-            "arch/arm64/gunyah/gunyah_hypercall",
-        ],
+        # GUNYAH_HYPERCALLS builds the real core provider into vmlinux.
+        # Trace-management hypercalls are implemented in hcall_trace.h.
+        deps = [],
     )

@@ -187,5 +187,3 @@ sphinx_*/
 
 git_fetch_and_checkout.sh
 
-# xiaomi hwid
-drivers/misc/hwid

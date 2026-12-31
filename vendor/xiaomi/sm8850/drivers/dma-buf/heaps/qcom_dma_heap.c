@@ -19,6 +19,11 @@
 #include "qcom_dma_heap_priv.h"
 #include "qcom_system_movable_heap.h"
 
+#if IS_ENABLED(CONFIG_MI_LOW_LAT_MEM)
+#define CREATE_TRACE_POINTS
+#include <trace/events/mi_low_lat_mem.h>
+#endif
+
 /*
  * We cache the file ops used by DMA-BUFs so that a user with a struct file
  * pointer can determine if that file is for a DMA-BUF. We can't initialize

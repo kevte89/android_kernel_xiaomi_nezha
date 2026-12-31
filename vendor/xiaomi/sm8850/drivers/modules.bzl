@@ -1,3 +1,10 @@
+load(":drivers/mimon/modules.bzl", register_mimon = "register_modules")
+load(":drivers/ntn/modules.bzl", register_ntn = "register_modules")
+load(":drivers/thermal/xiaomi/modules.bzl", register_thermal_xiaomi = "register_modules")
+load(":drivers/tee/mitee/modules.bzl", register_mitee = "register_modules")
+load(":drivers/gpio/modules.bzl", register_gpio_mi_t1 = "register_modules")
+load(":drivers/eom/modules.bzl", register_eom = "register_modules")
+
 load(":drivers/base/regmap/modules.bzl", register_base_regmap = "register_modules")
 load(":drivers/block/modules.bzl", register_block = "register_modules")
 load(":drivers/bus/modules.bzl", register_bus = "register_modules")
@@ -63,6 +70,11 @@ load(":drivers/stmvl53l5/modules.bzl", register_stmvl53l5 = "register_modules")
 load(":drivers/mihw/modules.bzl", register_mihw = "register_modules")
 
 def register_modules(registry):
+    register_mimon(registry)
+    register_thermal_xiaomi(registry)
+    register_mitee(registry)
+    register_gpio_mi_t1(registry)
+    register_eom(registry)
     register_base_regmap(registry)
     register_block(registry)
     register_bus(registry)
@@ -126,3 +138,4 @@ def register_modules(registry):
     register_stmvl53l5(registry)
     register_mihw(registry)
     register_powerinsight(registry)
+    register_ntn(registry)

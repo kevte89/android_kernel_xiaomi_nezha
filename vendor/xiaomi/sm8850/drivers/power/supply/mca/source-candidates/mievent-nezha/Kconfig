@@ -1,0 +1,7 @@
+# SPDX-License-Identifier: GPL-2.0
+config NEZHA_MCA_REPORT_SOURCE
+	tristate "Nezha MCA charge event source"
+	depends on XM_POWER_SUPPLY && MIEV
+	help
+	  Nezha charge-event metadata and reporting for the paired MCA source cohort.
+	  Requires the real Xiaomi MIEV backend and the matching consumer header.

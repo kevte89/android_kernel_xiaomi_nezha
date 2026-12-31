@@ -1,0 +1,6 @@
+# SPDX-License-Identifier: GPL-2.0-only
+config NEZHA_MI_PROC_EXIT_SOURCE
+	tristate "Nezha process-exit memory cleanup policy"
+	depends on MMU && ANDROID_VENDOR_HOOKS
+	help
+	  Xiaomi process-exit policy using the matching mmput vendor hook.

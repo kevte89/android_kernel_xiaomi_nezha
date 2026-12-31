@@ -1,0 +1,5 @@
+# SPDX-License-Identifier: GPL-2.0-only
+config XIAOMI_CAMERALOG
+	tristate "Xiaomi camera log character device"
+	help
+	  Build the original camlog character device and its ioctl interface.

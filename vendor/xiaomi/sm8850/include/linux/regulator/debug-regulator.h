@@ -16,6 +16,7 @@ void regulator_debug_unregister(struct regulator_dev *rdev);
 int devm_regulator_debug_register(struct device *dev,
 				  struct regulator_dev *rdev);
 void devm_regulator_debug_unregister(struct regulator_dev *rdev);
+void regulator_debug_print_enable_regulators(void);
 
 #else
 

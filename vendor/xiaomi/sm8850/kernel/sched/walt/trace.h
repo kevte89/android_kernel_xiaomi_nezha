@@ -2203,6 +2203,35 @@ TRACE_EVENT(walt_obet,
 		__entry->big_task_pid)
 );
 
+TRACE_EVENT(sched_assi_init_new_task_load,
+	TP_PROTO(struct task_struct *p),
+	TP_ARGS(p),
+	TP_STRUCT__entry(
+		__field(pid_t, pid)
+	),
+	TP_fast_assign(
+		__entry->pid = p->pid;
+	),
+	TP_printk("pid=%d", __entry->pid)
+);
+
+TRACE_EVENT(sched_assi_select_cpu_fastpath,
+	TP_PROTO(struct task_struct *p, int start_cpu, int *cpu),
+	TP_ARGS(p, start_cpu, cpu),
+	TP_STRUCT__entry(
+		__field(pid_t, pid)
+		__field(int, start_cpu)
+		__field(int, cpu)
+	),
+	TP_fast_assign(
+		__entry->pid = p->pid;
+		__entry->start_cpu = start_cpu;
+		__entry->cpu = *cpu;
+	),
+	TP_printk("pid=%d start_cpu=%d cpu=%d", __entry->pid,
+		  __entry->start_cpu, __entry->cpu)
+);
+
 #endif /* _TRACE_WALT_H */
 
 #undef TRACE_INCLUDE_PATH

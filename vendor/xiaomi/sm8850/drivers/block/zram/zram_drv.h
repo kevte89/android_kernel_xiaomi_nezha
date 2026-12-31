@@ -18,8 +18,14 @@
 #include <linux/rwsem.h>
 #include <linux/zsmalloc.h>
 #include <linux/crypto.h>
+#include <linux/bits.h>
+#include <linux/idr.h>
+#include <linux/mutex.h>
 
 #include "zcomp.h"
+
+struct zram_group;
+struct zgroup_bdev;
 
 #define SECTORS_PER_PAGE_SHIFT	(PAGE_SHIFT - SECTOR_SHIFT)
 #define SECTORS_PER_PAGE	(1 << SECTORS_PER_PAGE_SHIFT)
@@ -32,13 +38,24 @@
 /*
  * ZRAM is mainly used for memory efficiency so we want to keep memory
  * footprint small and thus squeeze size and zram pageflags into a flags
- * member. The lower ZRAM_FLAG_SHIFT bits is for object size (excluding
- * header), which cannot be larger than PAGE_SIZE (requiring PAGE_SHIFT
- * bits), the higher bits are for zram_pageflags.
+ * member. The low ZRAM_OBJ_SIZE_SHIFT bits hold object size, including a
+ * PAGE_SIZE-sized object. Group mode places the memcg ID immediately above
+ * object size; flags start at ZRAM_FLAG_SHIFT in either configuration.
  *
  * We use BUILD_BUG_ON() to make sure that zram pageflags don't overflow.
  */
-#define ZRAM_FLAG_SHIFT (PAGE_SHIFT + 1)
+#define ZRAM_OBJ_SIZE_SHIFT (PAGE_SHIFT + 1)
+#define ZRAM_OBJ_SIZE_MASK (BIT(ZRAM_OBJ_SIZE_SHIFT) - 1)
+
+#ifdef CONFIG_NEZHA_ZRAM_GROUP
+/* Nezha stores a 16-bit memcg ID between object size and page flags. */
+#define ZRAM_MEMCG_ID_SHIFT ZRAM_OBJ_SIZE_SHIFT
+#define ZRAM_MEMCG_ID_BITS 16
+#define ZRAM_MEMCG_ID_MASK GENMASK(ZRAM_MEMCG_ID_BITS - 1, 0)
+#define ZRAM_FLAG_SHIFT (ZRAM_OBJ_SIZE_SHIFT + ZRAM_MEMCG_ID_BITS)
+#else
+#define ZRAM_FLAG_SHIFT ZRAM_OBJ_SIZE_SHIFT
+#endif
 
 /* Only 2 bits are allowed for comp priority index */
 #define ZRAM_COMP_PRIORITY_MASK	0x3
@@ -51,6 +68,11 @@ enum zram_pageflags {
 	ZRAM_HUGE,	/* Incompressible page */
 	ZRAM_IDLE,	/* not accessed page since last idle marking */
 	ZRAM_INCOMPRESSIBLE, /* none of the algorithms could compress it */
+
+#ifdef CONFIG_NEZHA_ZRAM_GROUP
+	ZRAM_GROUP_WB,
+	ZRAM_GROUP_FAULT,
+#endif
 
 	ZRAM_COMP_PRIORITY_BIT1, /* First bit of comp priority index */
 	ZRAM_COMP_PRIORITY_BIT2, /* Second bit of comp priority index */
@@ -127,6 +149,11 @@ struct zram {
 	 */
 	bool claim; /* Protected by disk->open_mutex */
 	bool qpace;
+#ifdef CONFIG_NEZHA_ZRAM_GROUP
+	struct zram_group *zgroup;
+	bool zgroup_enable;
+	struct zgroup_bdev *zgroup_bdev;
+#endif
 #ifdef CONFIG_ZRAM_WRITEBACK
 	struct file *backing_dev;
 	spinlock_t wb_limit_lock;
@@ -140,5 +167,24 @@ struct zram {
 	struct dentry *debugfs_dir;
 #endif
 };
+
+int zram_slot_trylock(struct zram *zram, u32 index);
+extern struct idr zram_index_idr;
+extern struct mutex zram_index_mutex;
+bool init_done(struct zram *zram);
+void zram_slot_lock(struct zram *zram, u32 index);
+void zram_slot_unlock(struct zram *zram, u32 index);
+bool zram_test_flag(struct zram *zram, u32 index, enum zram_pageflags flag);
+void zram_set_flag(struct zram *zram, u32 index, enum zram_pageflags flag);
+void zram_clear_flag(struct zram *zram, u32 index, enum zram_pageflags flag);
+unsigned long zram_get_handle(struct zram *zram, u32 index);
+void zram_set_handle(struct zram *zram, u32 index, unsigned long handle);
+size_t zram_get_obj_size(struct zram *zram, u32 index);
+void zram_set_obj_size(struct zram *zram, u32 index, size_t size);
+
+#ifdef CONFIG_NEZHA_ZRAM_GROUP
+u16 zram_get_memcg_id(struct zram *zram, u32 index);
+void zram_set_memcg_id(struct zram *zram, u32 index, u16 gid);
+#endif
 
 #endif

@@ -193,3 +193,12 @@ nezha_local_repository(
     source = "vendor/xiaomi/sm8850",
     build_file = "//crdroid:soc.BUILD.bazel",
 )
+
+# Optional source candidates are separate from the shipping gki_dist closure.
+nezha_techpack_repository = use_repo_rule("//crdroid:techpack_repository.bzl", "nezha_techpacks_repository")
+nezha_techpack_repository(
+    name = "nezha_techpacks",
+    source = "vendor/xiaomi/sm8850-techpacks",
+    camera_source = "vendor/xiaomi/nezha-camera-kernel",
+    overlays = "//crdroid:techpack-overlays.json",
+)

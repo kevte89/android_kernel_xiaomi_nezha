@@ -553,6 +553,18 @@ int qcom_cc_probe_by_index(struct platform_device *pdev, int index,
 }
 EXPORT_SYMBOL_GPL(qcom_cc_probe_by_index);
 
+void gdsc_genpd_pm_restore(struct device *dev)
+{
+	const struct qcom_cc_desc *desc = dev_get_drvdata(dev);
+	size_t i;
+
+	if (!desc || !desc->gdscs)
+		return;
+	for (i = 0; i < desc->num_gdscs; i++)
+		gdsc_pm_restore(desc->gdscs[i]);
+}
+EXPORT_SYMBOL_GPL(gdsc_genpd_pm_restore);
+
 void qcom_cc_sync_state(struct device *dev, const struct qcom_cc_desc *desc)
 {
 	dev_info(dev, "sync_state\n");

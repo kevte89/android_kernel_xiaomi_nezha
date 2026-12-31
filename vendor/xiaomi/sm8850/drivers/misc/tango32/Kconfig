@@ -1,0 +1,5 @@
+# SPDX-License-Identifier: GPL-2.0-only
+config TANGO32
+	tristate "Tango binary-translator compatibility ioctls"
+	depends on COMPAT
+	default n

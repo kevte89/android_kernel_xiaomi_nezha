@@ -1,8 +1,5 @@
 <?xml version='1.0' encoding='utf-8'?>
 <manifest>
-  <remote name="aosp" fetch="https://android.googlesource.com/" />
-  <remote name="github" fetch="https://github.com/" />
-  <project name="kevte89/android_kernel_xiaomi_nezha" path="kernel" remote="github" revision="main" />
   <project path="kernel/common-modules/wonder" name="kernel/common-modules/wonder" revision="45977ff0bb27e608bdf6357438d69ccaccddf2d8" upstream="45977ff0bb27e608bdf6357438d69ccaccddf2d8" dest-branch="45977ff0bb27e608bdf6357438d69ccaccddf2d8" remote="aosp" clone-depth="1" />
   <project path="kernel/common-modules/trusty" name="kernel/common-modules/trusty" remote="aosp" revision="d1c60c99a537f9d2c3a10258b2c29fbf59c7393d" clone-depth="1" upstream="main-kernel-2025" dest-branch="main-kernel-2025" />
   <project path="kernel/common-modules/virtio-media" name="platform/external/virtio-media" remote="aosp" revision="00277701203bdfb6c5255afcc0948d29fe3e0248" clone-depth="1" upstream="main-kernel-2025" dest-branch="main-kernel-2025" />
@@ -37,4 +34,9 @@
   <project path="kernel/external/dtc" name="platform/external/dtc" remote="aosp" revision="edd020ac81db8c68a7dfd38d5993001aeadedd5e" clone-depth="1" upstream="main-kernel-2025" dest-branch="main-kernel-2025" />
   <project path="kernel/external/libufdt" name="platform/system/libufdt" remote="aosp" revision="1601937b4c0e9246c28026f981443a7915899ead" clone-depth="1" upstream="main-kernel-2025" dest-branch="main-kernel-2025" />
   <project path="kernel/external/elfutils" name="platform/external/elfutils" remote="aosp" revision="f881b3cc4b93cf3eff6ff9d97adee8921b21c58a" clone-depth="1" upstream="main-kernel-2025" dest-branch="main-kernel-2025" />
+  <remote name="aosp" fetch="https://android.googlesource.com/" />
+  <remote name="github" fetch="https://github.com/" />
+  <project name="kevte89/android_kernel_xiaomi_nezha" path="kernel" remote="github" revision="refs/tags/crdroid-13.2-20261229" />
+  <project name="lolipuru/android_kernel_xiaomi_sm8850-modules" path="kernel/vendor/xiaomi/sm8850-techpacks" remote="github" revision="da005d08671a43fd21593cdc44bdfba7f8a5063e" clone-depth="1" />
+  <project name="MiCode/vendor_qcom_opensource_camera-kernel" path="kernel/vendor/xiaomi/nezha-camera-kernel" remote="github" revision="4422f9b31c69ca633cb4ea48ba22f0203487ea74" clone-depth="1" />
 </manifest>

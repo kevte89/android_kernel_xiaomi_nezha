@@ -1,12 +1,63 @@
 # SPDX-License-Identifier: Apache-2.0
 load("@rules_pkg//pkg:install.bzl", "pkg_install")
 load("@rules_pkg//pkg:mappings.bzl", "pkg_files", "strip_prefix")
+load("@rules_pkg//pkg:tar.bzl", "pkg_tar")
 load("@bazel_skylib//rules:copy_file.bzl", "copy_file")
 load("//build/kernel/kleaf:kernel.bzl", "system_dlkm_image", "vendor_dlkm_image")
+load("//build/kernel/kleaf:hermetic_tools.bzl", "hermetic_genrule")
 load(":artifacts.bzl", "selected_artifacts")
+load(":source_candidates.bzl", "SOURCE_CANDIDATE_MODULES")
+load(":soc_candidates.bzl", "SOC_CANDIDATES")
+load(":source_ports.bzl", "SOURCE_PORTS")
 
 exports_files(["nezha-perf.config", "soc.Kconfig", "branding.config"], visibility = ["//visibility:public"])
 exports_files(glob(["original_modules/*"]), visibility = ["//visibility:public"])
+exports_files(glob(["techpack_original_modules/*", "techpack-overlays/**/*.BUILD", "soc_candidate_original_modules/*"]) + ["techpack-overlays.json", "soc-candidates.config"], visibility = ["//visibility:public"])
+exports_files(glob(["techpack-patches/*.patch"]), visibility = ["//visibility:public"])
+exports_files(["source-ports.config"] + glob(["source_port_original_modules/*"]), visibility = ["//visibility:public"])
+exports_files(["source-mca.config"] + glob(["source_mca_original_modules/*"]), visibility = ["//visibility:public"])
+exports_files(["source-amp.config"], visibility = ["//visibility:public"])
+
+exports_files(["source-ffu.config"] + glob(["source_ffu_original_modules/*"]), visibility = ["//visibility:public"])
+
+exports_files(["source-monitor.config"], visibility = ["//visibility:public"])
+exports_files(["source-mist.config"], visibility = ["//visibility:public"])
+
+exports_files(["source-fg.config"], visibility = ["//visibility:public"])
+exports_files(["source-os-cpu.config"], visibility = ["//visibility:public"])
+exports_files(["source-radio.config"], visibility = ["//visibility:public"])
+exports_files(["source-usb.config"], visibility = ["//visibility:public"])
+
+selected_artifacts(
+    name = "source_port_payloads",
+    srcs = ["@nezha_soc//:" + spec.get("target", "source_port/" + spec["name"]) for spec in SOURCE_PORTS],
+    basenames = [spec["out"] for spec in SOURCE_PORTS],
+)
+
+pkg_files(
+    name = "source_port_files",
+    srcs = [":source_port_payloads"],
+    strip_prefix = strip_prefix.files_only(),
+)
+
+pkg_tar(
+    name = "source_port_archive",
+    srcs = [":source_port_files"],
+    out = "source_port_modules.tar.gz",
+    extension = "tar.gz",
+    mode = "0644",
+)
+
+filegroup(
+    name = "techpack_candidates",
+    srcs = ["@nezha_techpacks//:nezha_candidates", "@nezha_soc//:hwid_source_candidate"] +
+           ["@nezha_soc//:" + spec["name"] for spec in SOURCE_CANDIDATE_MODULES + SOC_CANDIDATES
+            if spec["out"] != "mca_strategy_fg_class.ko"] +
+           ["@nezha_soc//:source_mca/mca_strategy_fg_class",
+            "@nezha_soc//:source_monitor/mem_fault_events",
+            "@nezha_soc//:source_os_cpu/plat_common",
+            "@nezha_soc//:source_os_cpu/rtg", ":source_port_payloads"],
+)
 
 # The perf target in Xiaomi's release also uses //common:kernel_aarch64 as its
 # base GKI. Keep its KMI enforcement, Clang selection, 4K pages and protections.
@@ -61,9 +112,22 @@ selected_artifacts(
     ],
 )
 
+selected_artifacts(
+    name = "linked_kernel",
+    srcs = ["//common:kernel_aarch64"],
+    basenames = ["vmlinux"],
+)
+
+hermetic_genrule(
+    name = "module_loader_policy",
+    srcs = [":linked_kernel", "module_policy.py"],
+    outs = ["module-loader-policy.json"],
+    cmd = "python3 $(location module_policy.py) --vmlinux $(location :linked_kernel) --out $@",
+)
+
 pkg_files(
     name = "rom_files",
-    srcs = [":rom_artifacts", ":vendor_source_archive"],
+    srcs = [":rom_artifacts", ":vendor_source_archive", ":module_loader_policy", ":source_port_archive"],
     strip_prefix = strip_prefix.files_only(),
 )
 

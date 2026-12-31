@@ -11,6 +11,7 @@
 #define pr_fmt(fmt) KBUILD_MODNAME ": " fmt
 
 #include <linux/kthread.h>
+#include <linux/rcupdate.h>
 #include <trace/events/power.h>
 
 #include "walt.h"
@@ -28,7 +29,7 @@ DEFINE_PER_CPU(struct waltgov_cam_cpu, waltgov_cam_cpu);
 EXPORT_PER_CPU_SYMBOL_GPL(waltgov_cam_cpu);
 typedef void (*cam_set_next_freq_f)(unsigned long driving_util, unsigned int driving_cpu, unsigned long driving_freq,
 		unsigned long *next_freq, struct cpufreq_policy *policy, bool *need_freq_update);
-static cam_set_next_freq_f cam_set_freq_hook = NULL;
+static cam_set_next_freq_f __rcu cam_set_freq_hook;
 #endif
 // END Camera_CamSched
 
@@ -227,13 +228,14 @@ unsigned long walt_map_util_freq(unsigned long util,
 void register_cam_freq_hook(cam_set_next_freq_f f)
 {
 	if (likely(f))
-		cam_set_freq_hook = f;
+		rcu_assign_pointer(cam_set_freq_hook, f);
 }
 EXPORT_SYMBOL_GPL(register_cam_freq_hook);
 
 void unregister_cam_freq_hook(void)
 {
-	cam_set_freq_hook = NULL;
+	rcu_assign_pointer(cam_set_freq_hook, NULL);
+	synchronize_rcu();
 }
 EXPORT_SYMBOL_GPL(unregister_cam_freq_hook);
 #endif
@@ -336,6 +338,7 @@ static unsigned int get_next_freq(struct waltgov_policy *wg_policy,
 
 #ifdef CONFIG_MI_CAM_WALT
 	unsigned long cam_freq;
+	cam_set_next_freq_f cam_set_freq;
 #endif
 
 	if (soc_feat(SOC_ENABLE_THERMAL_HALT_LOW_FREQ_BIT)) {
@@ -452,9 +455,12 @@ static unsigned int get_next_freq(struct waltgov_policy *wg_policy,
 #ifdef CONFIG_MI_CAM_WALT
 	if (sysctl_sched_freq_cam_cpu02_pressure_enable) {
 		cam_freq = freq;
-		if (cam_set_freq_hook) {
-			cam_set_freq_hook(util, wg_policy->driving_cpu, freq, &cam_freq, policy, &wg_policy->need_freq_update);
-		}
+		rcu_read_lock();
+		cam_set_freq = rcu_dereference(cam_set_freq_hook);
+		if (cam_set_freq)
+			cam_set_freq(util, wg_policy->driving_cpu, freq, &cam_freq,
+				     policy, &wg_policy->need_freq_update);
+		rcu_read_unlock();
 		freq = cam_freq;
 	}
 #endif

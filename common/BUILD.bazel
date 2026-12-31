@@ -1921,6 +1921,13 @@ filegroup(
 # - be removed without notice
 # - be moved into all_headers
 ddk_headers(
+    name = "nezha_block_headers",
+    hdrs = glob(["block/*.h"]),
+    includes = ["block"],
+    visibility = ["//visibility:public"],
+)
+
+ddk_headers(
     name = "all_headers_unsafe",
     hdrs = [
         "arch/arm64/kvm/hyp/include/nvhe/alloc_mgt.h",

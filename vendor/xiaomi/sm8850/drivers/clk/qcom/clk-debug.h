@@ -89,8 +89,13 @@ struct clk_debug_mux {
 #define to_clk_measure(_hw) container_of((_hw), struct clk_debug_mux, hw)
 
 extern const struct clk_ops clk_debug_mux_ops;
+struct seq_file;
 
 int clk_debug_measure_register(struct clk_hw *hw);
+int clk_mc_cc_debug_register(struct clk_hw *hw);
+int clk_debug_mc_cc_get(void *data, u64 *val);
+void clock_debug_print_enabled_clocks(struct seq_file *s);
+int clk_debug_suspend_atomic_enable(u64 val);
 int devm_clk_register_debug_mux(struct device *pdev, struct clk_debug_mux *mux);
 void clk_debug_measure_add(struct clk_hw *hw, struct dentry *dentry);
 int map_debug_bases(struct platform_device *pdev, const char *base,

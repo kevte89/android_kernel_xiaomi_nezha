@@ -1,16 +1,15 @@
-# Downloaded build dependencies (pinned in manifests/default.xml).
-/prebuilts/
-/external/
-/common-modules/
-/tools/mkbootimg/
-# Local build results, signing material and separately supplied OEM modules.
 /out/
+/oem-modules/
+/common-modules/
+/external/
+/prebuilts/
+/tools/mkbootimg/
+/vendor/xiaomi/sm8850-techpacks/
+/vendor/xiaomi/nezha-camera-kernel/
+/common/workspace_status.json
+/vendor/xiaomi/sm8850/workspace_status.json
+/build/kernel/workspace_status.json
 /bazel-*
 /MODULE.bazel.lock
-/crdroid/original_modules/*.ko
-*.pyc
 __pycache__/
-*.pem
-*.key
-*.p12
-*.pfx
+*.pyc

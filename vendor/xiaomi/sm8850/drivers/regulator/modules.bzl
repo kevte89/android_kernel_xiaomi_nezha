@@ -6,6 +6,7 @@ def register_modules(registry):
         srcs = [
             # do not sort
             "drivers/regulator/debug-regulator.c",
+            "include/linux/regulator/debug-regulator.h",
         ],
     )
 

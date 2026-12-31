@@ -13,3 +13,5 @@ source "$(KCONFIG_EXT_PREFIX)net/qmsgq/Kconfig"
 endmenu
 
 endif   # if NET
+
+source "net/xiaomi/Kconfig"

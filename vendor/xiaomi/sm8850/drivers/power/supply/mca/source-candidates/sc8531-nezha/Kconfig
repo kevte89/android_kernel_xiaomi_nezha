@@ -1,0 +1,8 @@
+# SPDX-License-Identifier: GPL-2.0
+config NEZHA_SC8531_SOURCE
+	tristate "Nezha SC8531 MCA source driver"
+	depends on I2C && OF && GPIOLIB && NEZHA_MCA_CP_SOURCE
+	depends on NEZHA_MCA_REPORT_SOURCE
+	help
+	  Source candidate for the original Nezha SC8531 charge-pump integration.
+	  Requires the paired Nezha MCA charge-pump class and shared MCA services.

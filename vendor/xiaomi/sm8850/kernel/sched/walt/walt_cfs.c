@@ -15,6 +15,7 @@
 #include "drivers/android/binder_internal.h"
 #include "drivers/android/binder_trace.h"
 
+EXPORT_TRACEPOINT_SYMBOL_GPL(sched_assi_select_cpu_fastpath);
 
 static void create_freq_to_cost_pd(struct em_perf_domain *pd)
 {
@@ -239,6 +240,7 @@ enum fastpaths {
 	CLUSTER_PACKING_FASTPATH,
 	PIPELINE_FASTPATH,
 	YIELD_FASTPATH,
+	SCHED_ASSI_FASTPATH,
 
 };
 
@@ -339,6 +341,7 @@ static void walt_find_best_target(struct sched_domain *sd,
 	cpumask_t visit_cpus;
 	struct walt_task_struct *wts = (struct walt_task_struct *)android_task_vendor_data(p);
 	int packing_cpu, cpu;
+	int sched_assi_cpu = -1;
 	unsigned int search_sibling_cluster = 0;
 	bool visited_clusters[MAX_CLUSTERS] = {[0 ... (MAX_CLUSTERS-1)] = false};
 
@@ -357,6 +360,13 @@ static void walt_find_best_target(struct sched_domain *sd,
 	if (fbt_env->strict_max) {
 		stop_index = 0;
 		most_spare_wake_cap = LONG_MIN;
+	}
+
+	trace_sched_assi_select_cpu_fastpath(p, start_cpu, &sched_assi_cpu);
+	if (sched_assi_cpu >= 0) {
+		fbt_env->fastpath = SCHED_ASSI_FASTPATH;
+		cpumask_set_cpu(sched_assi_cpu, candidates);
+		goto out;
 	}
 
 	/* fast path for packing_cpu */

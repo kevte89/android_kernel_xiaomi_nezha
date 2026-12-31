@@ -366,7 +366,7 @@ static void zs_zpool_destroy(void *pool)
 static int zs_zpool_malloc(void *pool, size_t size, gfp_t gfp,
 			unsigned long *handle)
 {
-	*handle = zs_malloc(pool, size, gfp);
+	*handle = zs_malloc(NULL, pool, size, gfp);
 
 	if (IS_ERR_VALUE(*handle))
 		return PTR_ERR((void *)*handle);
@@ -1379,6 +1379,7 @@ static unsigned long obj_malloc(struct zs_pool *pool,
 
 /**
  * zs_malloc - Allocate block of given size from pool.
+ * @zpool: optional vendor group context, unused by this allocator
  * @pool: pool to allocate from
  * @size: size of block to allocate
  * @gfp: gfp flags when allocating object
@@ -1387,7 +1388,8 @@ static unsigned long obj_malloc(struct zs_pool *pool,
  * otherwise an ERR_PTR().
  * Allocation requests with size > ZS_MAX_ALLOC_SIZE will fail.
  */
-unsigned long zs_malloc(struct zs_pool *pool, size_t size, gfp_t gfp)
+unsigned long zs_malloc(struct zgroup_pool *zpool, struct zs_pool *pool,
+			size_t size, gfp_t gfp)
 {
 	unsigned long handle;
 	struct size_class *class;

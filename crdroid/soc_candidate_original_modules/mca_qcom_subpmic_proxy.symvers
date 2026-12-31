@@ -1,0 +1,2 @@
+0xf089e77c	mca_subpmic_proxy_get_otg_wls_mutex	mca_qcom_subpmic_proxy	EXPORT_SYMBOL	
+0x5bb16547	qti_battery_charger_get_prop	mca_qcom_subpmic_proxy	EXPORT_SYMBOL	

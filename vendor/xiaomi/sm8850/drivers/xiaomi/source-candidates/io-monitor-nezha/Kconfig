@@ -1,0 +1,10 @@
+# SPDX-License-Identifier: GPL-2.0
+config NEZHA_IO_MONITOR_SOURCE
+	tristate "Nezha IO monitor source candidate"
+	depends on BLOCK && SCSI_UFSHCD && F2FS_FS && PROC_FS
+	depends on TASK_IO_ACCOUNTING && TRACEPOINTS
+	depends on ANDROID_VENDOR_HOOKS
+	help
+	  Block, F2FS, UFS and per-task IO diagnostic monitor. Requires the
+	  matching native filemap and UFS vendor tracepoints. Selected only by
+	  the isolated DDK profile.

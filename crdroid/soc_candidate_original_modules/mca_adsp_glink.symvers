@@ -1,0 +1,3 @@
+0x9d15b440	mca_adsp_glink_read_prop	mca_adsp_glink	EXPORT_SYMBOL	
+0x439d3030	mca_adsp_glink_resister_ops	mca_adsp_glink	EXPORT_SYMBOL	
+0x9d15b440	mca_adsp_glink_write_prop	mca_adsp_glink	EXPORT_SYMBOL	

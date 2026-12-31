@@ -1,0 +1,9 @@
+# SPDX-License-Identifier: GPL-2.0
+config NEZHA_MI_DAMON_SOURCE
+	tristate "Nezha memory access monitor source candidate"
+	depends on MMU && SYSFS
+	help
+	  Source-owned Xiaomi DAMON monitor with its separate mi_damon sysfs
+	  hierarchy. Samples real page-table accessed bits and MMU notifiers;
+	  uses shared idle flags only when the kernel already supports them.
+	  Does not select page flags or change the native kernel memory layout.

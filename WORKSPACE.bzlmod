@@ -1,1 +1,1 @@
-# Kernel-only workspace. Dependencies are declared in MODULE.bazel.
+build/kernel/kleaf/bzlmod/bazel.WORKSPACE.bzlmod

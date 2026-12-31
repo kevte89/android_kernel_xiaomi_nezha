@@ -1,3 +1,5 @@
+load(":drivers/xiaomi/fault_report/modules.bzl", register_fault_report = "register_modules")
+load(":drivers/xiaomi/mi_qmi_trace/modules.bzl", register_qmi_trace = "register_modules")
 load(":drivers/xiaomi/memcheck/modules.bzl", register_memcheck = "register_modules")
 load(":drivers/xiaomi/hypsys_netlink/modules.bzl", register_hypsys_netlink = "register_modules")
 load(":drivers/xiaomi/swinfo/modules.bzl", register_swinfo = "register_modules")
@@ -13,6 +15,8 @@ load(":drivers/xiaomi/mi_ubt/test/modules.bzl", register_mi_ubt_test = "register
 load(":drivers/xiaomi/bootmonitor/modules.bzl", register_bootmonitor = "register_modules")
 
 def register_modules(registry):
+    register_fault_report(registry)
+    register_qmi_trace(registry)
     register_memcheck(registry)
     register_swinfo(registry)
     register_hypsys_netlink(registry)

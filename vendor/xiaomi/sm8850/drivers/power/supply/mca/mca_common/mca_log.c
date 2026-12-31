@@ -1,0 +1,567 @@
+// SPDX-License-Identifier: GPL-2.0
+/*
+ *mca_log.c
+ *
+ * mca log buffer driver
+ *
+ * Copyright (c) 2024-2024 Xiaomi Technologies Co., Ltd.
+ *
+ * This software is licensed under the terms of the GNU General Public
+ * License version 2, as published by the Free Software Foundation, and
+ * may be copied, distributed, and modified under those terms.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+ * GNU General Public License for more details.
+ *
+ */
+#include <linux/module.h>
+#include <linux/stat.h>
+#include <linux/init.h>
+#include <linux/ctype.h>
+#include <linux/err.h>
+#include <linux/slab.h>
+#include <linux/kernel.h>
+#include <linux/device.h>
+#include <linux/mutex.h>
+//#include <linux/stdarg.h>
+#include <linux/of.h>
+#include <linux/of_address.h>
+#include <linux/of_device.h>
+#include <linux/platform_device.h>
+#include <linux/rtc.h>
+#include <linux/time64.h>
+#include <linux/timekeeping.h>
+#include <mca/common/mca_sysfs.h>
+#include <mca/common/mca_event.h>
+#include <mca/common/mca_log.h>
+
+#define MCA_LOG_SINGLE_LOG_MAX_LEN 256
+#define MCA_LOG_BUFF_COUNT 40
+#define MCA_LOG_BUFF_DEFAULT_COUNT 4
+
+static uint charge_boot_mode;
+
+module_param(charge_boot_mode, uint, 0444);
+MODULE_PARM_DESC(charge_boot_mode, "charge_boot_mode");
+
+enum mca_log_level {
+	MCA_LOG_LEVEL_ERROR = 0,
+	MCA_LOG_LEVEL_INFO,
+	MCA_LOG_LEVEL_DEBUG,
+	MCA_LOG_MAX_LEVEL,
+};
+
+struct mca_log_buf_info {
+	struct device *dev;
+	int init_flag;
+	int log_level;
+	int console_level;
+	int enable;
+	int index;
+	int count;
+	int lastest_cache;
+	int cache_num;
+	int max_cache_num;
+	int time_offset;
+	char *log_buff_cache[MCA_LOG_BUFF_COUNT];
+	char *log_buff;
+	int info_level_flag;
+};
+
+struct mca_cur_time {
+	struct rtc_time tm;
+	long cur_ms;
+};
+
+struct mca_charge_log_ops_data {
+	struct mca_log_charge_log_ops *ops;
+	void *data;
+};
+
+enum mca_log_sysfs_type {
+	MCA_LOG_ATTR_LOG_LEVEL = 0,
+	MCA_LOG_ATTR_LOG_ENABLE,
+	MCA_LOG_ATTR_LOG_INDEX,
+	MCA_LOG_ATTR_LOG_CUR_BUFF,
+	MCA_LOG_ATTR_LOG_MAX_BUFF_NUM,
+	MCA_LOG_ATTR_DUMP_BUFFER_LOG,
+	MCA_LOG_ATTR_DUMP_CHARGE_LOG_HEAD,
+	MCA_LOG_ATTR_DUMP_CHARGE_LOG_INFO,
+	MCA_LOG_ATTR_CONSOLE_LOG_LEVEL,
+	MCA_LOG_ATTR_WRITE_LOG,
+	MCA_LOG_ATTR_TIME_OFFSET,
+};
+
+static struct mca_log_buf_info g_mca_log_info;
+static DEFINE_SPINLOCK(g_mca_log_lock);
+
+static struct mca_charge_log_ops_data
+	g_mca_charge_log_data[MCA_CHARGE_LOG_ID_MAX];
+
+static void mca_log_get_cur_time(struct mca_cur_time *tm)
+{
+	struct timespec64 now = { 0 };
+
+	ktime_get_real_ts64(&now);
+	now.tv_sec -= sys_tz.tz_minuteswest * 60;
+	now.tv_sec += g_mca_log_info.time_offset;
+	rtc_time64_to_tm(now.tv_sec, &tm->tm);
+	tm->cur_ms = now.tv_nsec / 1000000;
+}
+
+void mca_log_get_rtc_time(struct rtc_time *tm)
+{
+	struct timespec64 now = { 0 };
+
+	ktime_get_real_ts64(&now);
+	now.tv_sec -= sys_tz.tz_minuteswest * 60;
+	now.tv_sec += g_mca_log_info.time_offset;
+	rtc_time64_to_tm(now.tv_sec, tm);
+}
+EXPORT_SYMBOL(mca_log_get_rtc_time);
+
+static void mca_log_proc_log_info(char *buff, int len,
+				  struct mca_log_buf_info *info)
+{
+	struct mca_event_notify_data n_data = { 0 };
+	static int full_num;
+	bool send_uevent = false;
+	char *next;
+	unsigned long flags;
+
+	if (len <= 0)
+		return;
+	len = min(len, MCA_LOG_SINGLE_LOG_MAX_LEN - 2);
+	if (buff[len - 1] != '\n')
+		buff[len++] = '\n';
+	buff[len] = '\0';
+
+	spin_lock_irqsave(&g_mca_log_lock, flags);
+	if (!info->init_flag || !info->log_buff)
+		goto unlock;
+	if (len + info->count >= PAGE_SIZE - 1) {
+		next = kzalloc(PAGE_SIZE, GFP_ATOMIC);
+		if (!next)
+			goto unlock;
+		if (!info->log_buff_cache[info->lastest_cache])
+			info->cache_num++;
+		kfree(info->log_buff_cache[info->lastest_cache]);
+		info->log_buff_cache[info->lastest_cache] = info->log_buff;
+		info->lastest_cache = (info->lastest_cache + 1) %
+				     info->max_cache_num;
+		info->log_buff = next;
+		info->count = 0;
+		full_num++;
+	}
+	memcpy(info->log_buff + info->count, buff, len);
+	info->count += len;
+	if (full_num >= MCA_LOG_BUFF_DEFAULT_COUNT && !in_interrupt()) {
+		full_num = 0;
+		send_uevent = info->enable;
+	}
+unlock:
+	spin_unlock_irqrestore(&g_mca_log_lock, flags);
+	if (send_uevent) {
+		n_data.event = "MCA_LOG_FULL_EVENT";
+		n_data.event_len = 18;
+		mca_event_report_uevent(&n_data);
+	}
+}
+
+int mca_log_get_charge_boot_mode(void)
+{
+	return charge_boot_mode;
+}
+EXPORT_SYMBOL(mca_log_get_charge_boot_mode);
+
+void __mca_log_err(const char *format, ...)
+{
+	struct mca_cur_time cur_time = { 0 };
+	va_list args;
+	int len;
+	char buff[MCA_LOG_SINGLE_LOG_MAX_LEN] = { 0 };
+	struct mca_log_buf_info *info = &g_mca_log_info;
+
+	if (!info->info_level_flag)
+		return;
+
+	if (!info->init_flag) {
+		va_start(args, format);
+		len = vscnprintf(buff, MCA_LOG_SINGLE_LOG_MAX_LEN - 1, format,
+				args);
+		va_end(args);
+		buff[MCA_LOG_SINGLE_LOG_MAX_LEN - 1] = '\0';
+		pr_err("%s\n", buff);
+		return;
+	}
+
+	mca_log_get_cur_time(&cur_time);
+	len = scnprintf(buff, MCA_LOG_SINGLE_LOG_MAX_LEN - 1,
+		       "[%02d:%02d:%02d:%03ld-E]", cur_time.tm.tm_hour,
+		       cur_time.tm.tm_min, cur_time.tm.tm_sec, cur_time.cur_ms);
+	va_start(args, format);
+	len += vscnprintf(buff + len, MCA_LOG_SINGLE_LOG_MAX_LEN - 1 - len,
+			 format, args);
+	va_end(args);
+	pr_err("%s", buff);
+	mca_log_proc_log_info(buff, len, info);
+}
+EXPORT_SYMBOL(__mca_log_err);
+
+void __mca_log_info(const char *format, ...)
+{
+	struct mca_cur_time cur_time = { 0 };
+	va_list args;
+	int len;
+	char buff[MCA_LOG_SINGLE_LOG_MAX_LEN] = { 0 };
+	struct mca_log_buf_info *info = &g_mca_log_info;
+
+	if (!info->info_level_flag)
+		return;
+
+	if (!info->init_flag)
+		return;
+
+	mca_log_get_cur_time(&cur_time);
+	len = scnprintf(buff, MCA_LOG_SINGLE_LOG_MAX_LEN - 1,
+		       "[%02d:%02d:%02d:%03ld-I]", cur_time.tm.tm_hour,
+		       cur_time.tm.tm_min, cur_time.tm.tm_sec, cur_time.cur_ms);
+	va_start(args, format);
+	len += vscnprintf(buff + len, MCA_LOG_SINGLE_LOG_MAX_LEN - 1 - len,
+			 format, args);
+	va_end(args);
+
+	if (info->console_level >= MCA_LOG_LEVEL_INFO || charge_boot_mode)
+		pr_info("%s", buff);
+
+	if (info->log_level < MCA_LOG_LEVEL_INFO)
+		return;
+
+	mca_log_proc_log_info(buff, len, info);
+}
+EXPORT_SYMBOL(__mca_log_info);
+
+void __mca_log_debug(const char *format, ...)
+{
+	struct mca_cur_time cur_time = { 0 };
+	va_list args;
+	int len;
+	char buff[MCA_LOG_SINGLE_LOG_MAX_LEN] = { 0 };
+	struct mca_log_buf_info *info = &g_mca_log_info;
+
+	if (!info->init_flag || info->log_level < MCA_LOG_LEVEL_DEBUG)
+		return;
+
+	mca_log_get_cur_time(&cur_time);
+	len = scnprintf(buff, MCA_LOG_SINGLE_LOG_MAX_LEN - 1,
+		       "[%02d:%02d:%02d:%03ld-D]", cur_time.tm.tm_hour,
+		       cur_time.tm.tm_min, cur_time.tm.tm_sec, cur_time.cur_ms);
+	va_start(args, format);
+	len += vscnprintf(buff + len, MCA_LOG_SINGLE_LOG_MAX_LEN - 1 - len,
+			 format, args);
+	va_end(args);
+	if (info->console_level == MCA_LOG_LEVEL_DEBUG)
+		pr_info("%s", buff);
+
+	if (info->log_level < MCA_LOG_LEVEL_DEBUG)
+		return;
+
+	mca_log_proc_log_info(buff, len, info);
+}
+EXPORT_SYMBOL(__mca_log_debug);
+
+void mca_log_charge_log_register(enum mca_charge_log_id_ele type,
+				 struct mca_log_charge_log_ops *ops, void *data)
+{
+	if (type < 0 || type >= MCA_CHARGE_LOG_ID_MAX)
+		return;
+
+	g_mca_charge_log_data[type].ops = ops;
+	g_mca_charge_log_data[type].data = data;
+}
+EXPORT_SYMBOL(mca_log_charge_log_register);
+
+#ifdef CONFIG_SYSFS
+static ssize_t mca_log_sysfs_show(struct device *dev,
+				  struct device_attribute *attr, char *buf);
+static ssize_t mca_log_sysfs_store(struct device *dev,
+				   struct device_attribute *attr,
+				   const char *buf, size_t count);
+
+static struct mca_sysfs_attr_info mca_log_sysfs_field_tbl[] = {
+	mca_sysfs_attr_rw(mca_log_sysfs, 0660, MCA_LOG_ATTR_LOG_LEVEL,
+			  log_level),
+	mca_sysfs_attr_rw(mca_log_sysfs, 0660, MCA_LOG_ATTR_LOG_ENABLE,
+			  log_enable),
+	mca_sysfs_attr_wo(mca_log_sysfs, 0220, MCA_LOG_ATTR_LOG_INDEX,
+			  log_index),
+	mca_sysfs_attr_ro(mca_log_sysfs, 0440, MCA_LOG_ATTR_LOG_CUR_BUFF,
+			  cur_buff),
+	mca_sysfs_attr_ro(mca_log_sysfs, 0440, MCA_LOG_ATTR_LOG_MAX_BUFF_NUM,
+			  max_buffer_num),
+	mca_sysfs_attr_ro(mca_log_sysfs, 0440, MCA_LOG_ATTR_DUMP_BUFFER_LOG,
+			  dump_log_buff),
+	mca_sysfs_attr_ro(mca_log_sysfs, 0440,
+			  MCA_LOG_ATTR_DUMP_CHARGE_LOG_HEAD, charge_log_head),
+	mca_sysfs_attr_ro(mca_log_sysfs, 0440,
+			  MCA_LOG_ATTR_DUMP_CHARGE_LOG_INFO, charge_log_info),
+	mca_sysfs_attr_rw(mca_log_sysfs, 0660, MCA_LOG_ATTR_CONSOLE_LOG_LEVEL,
+			  console_log_level),
+	mca_sysfs_attr_wo(mca_log_sysfs, 0220, MCA_LOG_ATTR_WRITE_LOG,
+			  write_log),
+	mca_sysfs_attr_rw(mca_log_sysfs, 0660, MCA_LOG_ATTR_TIME_OFFSET,
+			  time_offset),
+};
+
+#define MCA_LOG_SYSFS_ATTRS_SIZE ARRAY_SIZE(mca_log_sysfs_field_tbl)
+
+static struct attribute *mca_log_sysfs_attrs[MCA_LOG_SYSFS_ATTRS_SIZE + 1];
+
+static const struct attribute_group mca_log_sysfs_attr_group = {
+	.attrs = mca_log_sysfs_attrs,
+};
+
+static inline struct mca_charge_log_ops_data *
+mca_log_get_charge_log_ops(unsigned int type)
+{
+	return &g_mca_charge_log_data[type];
+}
+
+static int mca_log_charge_log_dump(char *buf, bool header)
+{
+	struct mca_charge_log_ops_data *ops_data;
+	int (*dump)(void *data, char *buf, int size);
+	int i, ret, len = 0;
+
+	for (i = 0; i < MCA_CHARGE_LOG_ID_MAX && len < PAGE_SIZE - 1; i++) {
+		ops_data = mca_log_get_charge_log_ops(i);
+		if (!ops_data->ops)
+			continue;
+		dump = header ? ops_data->ops->dump_log_head :
+				ops_data->ops->dump_log_context;
+		if (!dump)
+			continue;
+		ret = dump(ops_data->data, buf + len, PAGE_SIZE - len);
+		if (ret < 0)
+			return ret;
+		len += min(ret, (int)PAGE_SIZE - 1 - len);
+	}
+	if (len == PAGE_SIZE - 1)
+		buf[len - 1] = '\n';
+	else
+		buf[len++] = '\n';
+	buf[len] = '\0';
+	return len;
+}
+
+static ssize_t mca_log_sysfs_store(struct device *dev,
+				   struct device_attribute *attr,
+				   const char *buf, size_t count)
+{
+	struct mca_sysfs_attr_info *info = NULL;
+	struct mca_log_buf_info *log_info = &g_mca_log_info;
+	int value = 0;
+	unsigned long flags;
+
+	info = mca_sysfs_lookup_attr(attr->attr.name, mca_log_sysfs_field_tbl,
+				     MCA_LOG_SYSFS_ATTRS_SIZE);
+
+	if (!info)
+		return -EINVAL;
+
+	if (info->sysfs_attr_name != MCA_LOG_ATTR_WRITE_LOG &&
+	    kstrtoint(buf, 0, &value))
+		return -EINVAL;
+
+	switch (info->sysfs_attr_name) {
+	case MCA_LOG_ATTR_LOG_LEVEL:
+		log_info->log_level = value;
+		break;
+	case MCA_LOG_ATTR_LOG_ENABLE:
+		spin_lock_irqsave(&g_mca_log_lock, flags);
+		log_info->enable = value;
+		spin_unlock_irqrestore(&g_mca_log_lock, flags);
+		break;
+	case MCA_LOG_ATTR_LOG_INDEX:
+		if (value > MCA_LOG_BUFF_COUNT || value < 0)
+			return -EINVAL;
+		WRITE_ONCE(log_info->index, value);
+		break;
+	case MCA_LOG_ATTR_CONSOLE_LOG_LEVEL:
+		log_info->console_level = value;
+		pr_err("console level is %d\n", log_info->console_level);
+		break;
+	case MCA_LOG_ATTR_WRITE_LOG:
+		__mca_log_info("[write_log] %.*s", (int)count, buf);
+		break;
+	case MCA_LOG_ATTR_TIME_OFFSET:
+		__mca_log_err("update time offset: %s", buf);
+		log_info->time_offset = value;
+		break;
+	default:
+		break;
+	}
+
+	return count;
+}
+
+static ssize_t mca_log_sysfs_show(struct device *dev,
+				  struct device_attribute *attr, char *buf)
+{
+	struct mca_sysfs_attr_info *info = NULL;
+	struct mca_log_buf_info *log_info = &g_mca_log_info;
+	int len = 0;
+	int index;
+	unsigned long flags;
+
+	info = mca_sysfs_lookup_attr(attr->attr.name, mca_log_sysfs_field_tbl,
+				     MCA_LOG_SYSFS_ATTRS_SIZE);
+
+	if (!info)
+		return -EINVAL;
+
+	switch (info->sysfs_attr_name) {
+	case MCA_LOG_ATTR_LOG_LEVEL:
+		len = snprintf(buf, PAGE_SIZE, "%d\n", log_info->log_level);
+		break;
+	case MCA_LOG_ATTR_LOG_ENABLE:
+		len = snprintf(buf, PAGE_SIZE, "%d\n", log_info->enable);
+		break;
+	case MCA_LOG_ATTR_LOG_CUR_BUFF:
+		len = snprintf(buf, PAGE_SIZE, "%d\n", log_info->lastest_cache);
+		break;
+	case MCA_LOG_ATTR_LOG_MAX_BUFF_NUM:
+		len = snprintf(buf, PAGE_SIZE, "%d\n", log_info->max_cache_num);
+		break;
+	case MCA_LOG_ATTR_DUMP_BUFFER_LOG:
+		spin_lock_irqsave(&g_mca_log_lock, flags);
+		if (!log_info->log_buff) {
+			spin_unlock_irqrestore(&g_mca_log_lock, flags);
+			return 0;
+		}
+		index = READ_ONCE(log_info->index);
+		if (index == MCA_LOG_BUFF_COUNT) {
+			len = strnlen(log_info->log_buff, PAGE_SIZE - 1);
+			memcpy(buf, log_info->log_buff, len);
+			buf[len] = '\0';
+			memset(log_info->log_buff, 0, PAGE_SIZE);
+			log_info->count = 0;
+			spin_unlock_irqrestore(&g_mca_log_lock, flags);
+			return len;
+		}
+		if (!log_info->log_buff_cache[index]) {
+			spin_unlock_irqrestore(&g_mca_log_lock, flags);
+			return 0;
+		}
+		log_info->cache_num--;
+		if (log_info->cache_num < 0)
+			log_info->cache_num = 0;
+		len = strnlen(log_info->log_buff_cache[index], PAGE_SIZE - 1);
+		memcpy(buf, log_info->log_buff_cache[index], len);
+		buf[len] = '\0';
+		kfree(log_info->log_buff_cache[index]);
+		log_info->log_buff_cache[index] = NULL;
+		spin_unlock_irqrestore(&g_mca_log_lock, flags);
+		break;
+	case MCA_LOG_ATTR_DUMP_CHARGE_LOG_HEAD:
+		len = mca_log_charge_log_dump(buf, true);
+		break;
+	case MCA_LOG_ATTR_DUMP_CHARGE_LOG_INFO:
+		len = mca_log_charge_log_dump(buf, false);
+		break;
+	case MCA_LOG_ATTR_CONSOLE_LOG_LEVEL:
+		len = snprintf(buf, PAGE_SIZE, "%d\n", log_info->console_level);
+		break;
+	case MCA_LOG_ATTR_TIME_OFFSET:
+		len = snprintf(buf, PAGE_SIZE, "%d\n", log_info->time_offset);
+		break;
+	default:
+		break;
+	}
+
+	return len;
+}
+
+static int mca_log_sysfs_create_group(struct mca_log_buf_info *info)
+{
+	mca_sysfs_init_attrs(mca_log_sysfs_attrs, mca_log_sysfs_field_tbl,
+			     MCA_LOG_SYSFS_ATTRS_SIZE);
+
+	info->dev = mca_sysfs_create_group("xm_power", "charge_log",
+					   &mca_log_sysfs_attr_group);
+	if (IS_ERR_OR_NULL(info->dev))
+		return info->dev ? PTR_ERR(info->dev) : -ENODEV;
+	return 0;
+}
+
+static void mca_log_sysfs_remove_group(struct mca_log_buf_info *info)
+{
+	mca_sysfs_remove_group("xm_power", info->dev,
+			       &mca_log_sysfs_attr_group);
+}
+
+#else
+static int mca_log_sysfs_create_group(struct mca_log_buf_info *info)
+{
+	return 0;
+}
+
+static void mca_log_sysfs_remove_group(struct mca_log_buf_info *info)
+{
+}
+#endif /* CONFIG_SYSFS */
+
+static int __init mca_log_init(void)
+{
+	struct mca_log_buf_info *info = &g_mca_log_info;
+	int ret;
+
+	info->log_buff = kzalloc(PAGE_SIZE, GFP_KERNEL);
+	if (!info->log_buff)
+		return -ENOMEM;
+	info->max_cache_num = MCA_LOG_BUFF_COUNT;
+	info->enable = 1;
+	info->log_level = MCA_LOG_LEVEL_INFO;
+	info->console_level = MCA_LOG_LEVEL_ERROR;
+	ret = mca_log_sysfs_create_group(info);
+	if (ret) {
+		pr_err("mca_log create group failed: %d\n", ret);
+		kfree(info->log_buff);
+		info->log_buff = NULL;
+		return ret;
+	}
+	WRITE_ONCE(info->init_flag, 1);
+	pr_info("charge_boot_mode %u\n", charge_boot_mode);
+	WRITE_ONCE(info->info_level_flag, 1);
+	return 0;
+}
+
+module_init(mca_log_init);
+
+static void __exit mca_log_exit(void)
+{
+	struct mca_log_buf_info *info = &g_mca_log_info;
+	unsigned long flags;
+	int i;
+
+	spin_lock_irqsave(&g_mca_log_lock, flags);
+	info->init_flag = 0;
+	spin_unlock_irqrestore(&g_mca_log_lock, flags);
+	mca_log_sysfs_remove_group(info);
+	spin_lock_irqsave(&g_mca_log_lock, flags);
+	for (i = 0; i < MCA_LOG_BUFF_COUNT; i++) {
+		kfree(info->log_buff_cache[i]);
+		info->log_buff_cache[i] = NULL;
+	}
+	kfree(info->log_buff);
+	info->log_buff = NULL;
+	spin_unlock_irqrestore(&g_mca_log_lock, flags);
+}
+
+module_exit(mca_log_exit);
+
+MODULE_DESCRIPTION("Xiaomi MCA charge log buffer");
+MODULE_AUTHOR("liyuze1@xiaomi.com");
+MODULE_LICENSE("GPL v2");

@@ -1,0 +1,5 @@
+0xdc75740d	mca_event_block_notify	mca_event	EXPORT_SYMBOL	
+0x0bab0071	mca_event_block_notify_register	mca_event	EXPORT_SYMBOL	
+0x0bab0071	mca_event_block_notify_unregister	mca_event	EXPORT_SYMBOL	
+0xf2b88af8	mca_event_report_multiple_uevent	mca_event	EXPORT_SYMBOL	
+0xd291bccf	mca_event_report_uevent	mca_event	EXPORT_SYMBOL	

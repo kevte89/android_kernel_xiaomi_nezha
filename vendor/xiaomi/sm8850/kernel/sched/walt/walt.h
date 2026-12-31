@@ -15,11 +15,28 @@
 #include <linux/jump_label.h>
 
 #include <linux/cgroup.h>
+#ifdef CONFIG_NEZHA_OS_CPU_SOURCE
+int __sched_set_group_id_rtg(struct task_struct *p, unsigned int group_id);
+#endif
 
 #include <uapi/linux/sched/types.h>
 #include <linux/cpuidle.h>
 #include <linux/sched/clock.h>
 #include <trace/hooks/cgroup.h>
+
+typedef unsigned long (*task_attr_cpu_util_fn)(int cpu);
+typedef unsigned long (*task_attr_capacity_fn)(int cpu);
+typedef unsigned long (*task_attr_task_util_fn)(struct task_struct *p);
+typedef unsigned long (*task_attr_freq_capacity_fn)(int cpu);
+typedef int (*miui_cluster_packing_fn)(int packing_cpu, int cluster_id,
+			int num_sched_clusters,
+			const struct cpumask *unhalted_cpus,
+			struct task_struct *p,
+			task_attr_cpu_util_fn get_cpu_util,
+			task_attr_capacity_fn get_capacity_orig_of,
+			task_attr_task_util_fn get_task_util,
+			task_attr_freq_capacity_fn get_freq_capacity);
+extern miui_cluster_packing_fn __rcu miui_cluster_packing_callback;
 
 #define MSEC_TO_NSEC (1000 * 1000)
 
@@ -744,6 +761,9 @@ extern void walt_lb_init(void);
 extern bool walt_rotation_enabled;
 
 extern bool walt_is_idle_task(struct task_struct *p);
+bool is_new_task(struct task_struct *p);
+u64 get_scale_exec_time(u64 delta, int cpu);
+unsigned long get_capacity_orig_of(int cpu);
 
 static inline unsigned long capacity_orig_of(int cpu)
 {
@@ -777,6 +797,26 @@ static inline unsigned long cpu_util(int cpu)
 	u64 walt_cpu_util = wrq->walt_stats.cumulative_runnable_avg_scaled;
 
 	return min_t(unsigned long, walt_cpu_util, capacity_orig_of(cpu));
+}
+
+static inline unsigned long walt_get_cpu_util(int cpu)
+{
+	return cpu_util(cpu);
+}
+
+static inline unsigned long walt_get_capacity_orig_of(int cpu)
+{
+	return capacity_orig_of(cpu);
+}
+
+static inline unsigned long walt_get_task_util(struct task_struct *p)
+{
+	return task_util(p);
+}
+
+static inline unsigned long walt_get_freq_capacity(int cpu)
+{
+	return arch_scale_freq_capacity(cpu);
 }
 
 static inline unsigned long cpu_util_cum(int cpu)
@@ -1461,18 +1501,22 @@ static inline bool task_reject_partialhalt_cpu(struct task_struct *p, int cpu)
 		cpumask_and(&unhalted_cpus, &unhalted_cpus, system_32bit_el0_cpumask());
 	/* return the first found unhalted, active cpu, in this cluster */
 	packing_cpu = cpumask_first(&unhalted_cpus);
-//MIUI ADD: Task_Attribute_Sched
-	if(miui_power_enhance_feat(MIUI_POWER_ENHANCE_CLUSTER_PACKING) && cluster->id < (num_sched_clusters - 1))
 	{
-		int second_cpu =  cpumask_next(packing_cpu, &unhalted_cpus);
-		if (task_util(p) >= (sysctl_sched_idle_enough_clust[cluster->id]/2))
-		return -1;
-		if ((second_cpu < nr_cpu_ids) && (cpumask_test_cpu(second_cpu, p->cpus_ptr)) && (cpu_util(second_cpu) < cpu_util(packing_cpu)))
-		{
-			packing_cpu = second_cpu;
-		}
+		int ret = packing_cpu;
+		miui_cluster_packing_fn fn;
+
+		rcu_read_lock();
+		fn = rcu_dereference(miui_cluster_packing_callback);
+		if (fn)
+			ret = fn(packing_cpu, cluster->id, num_sched_clusters,
+				 &unhalted_cpus, p, walt_get_cpu_util,
+				 walt_get_capacity_orig_of, walt_get_task_util,
+				 walt_get_freq_capacity);
+		rcu_read_unlock();
+		if (ret == -1)
+			return -1;
+		packing_cpu = ret;
 	}
-//END Task_Attribute_Sched
  
 	/* packing cpu must be a valid cpu for runqueue lookup */
 	if (packing_cpu >= nr_cpu_ids)

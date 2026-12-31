@@ -737,3 +737,25 @@ __traceiter_android_vh_sort_folio_protect
 __tracepoint_android_rvh_swap_writepage_bdev_sync
 __traceiter_android_rvh_swap_writepage_bdev_sync
 
+
+# Source-built F2FS compressed-node cache provider interface
+f2fs_register_node_cache
+f2fs_unregister_node_cache
+# Source-built Nezha MIBBR uses the registered TCP congestion-control API.
+tcp_set_congestion_control
+tcp_register_congestion_control
+tcp_unregister_congestion_control
+minmax_running_max
+# Source-built Nezha memory monitoring retains secondary-MMU notifications.
+__mmu_notifier_clear_young
+# Source IO monitoring subscribes through the normal tracepoint API.
+__tracepoint_f2fs_gc_begin
+__traceiter_f2fs_gc_begin
+__tracepoint_f2fs_gc_end
+__traceiter_f2fs_gc_end
+__tracepoint_f2fs_write_checkpoint
+__traceiter_f2fs_write_checkpoint
+__tracepoint_f2fs_sync_file_enter
+__traceiter_f2fs_sync_file_enter
+__tracepoint_f2fs_sync_file_exit
+__traceiter_f2fs_sync_file_exit

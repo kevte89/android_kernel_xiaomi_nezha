@@ -1,29 +1,34 @@
 {
-  "kernel_version": "6.12.122",
-  "android_gki": "android16",
-  "kmi_generation": 6,
-  "page_size": 4096,
-  "projects": [
-    {
-      "path": "common",
-      "url": "https://android.googlesource.com/kernel/common",
-      "base_revision": "e8f0748eedc3c7ed262c04ed4bb4d6610d5c2f56",
-      "upstream_ref": "android16-6.12.122_r00",
-      "local_changes": "Already applied; see patches/common.patch"
-    },
-    {
-      "path": "vendor/xiaomi/sm8850",
-      "url": "https://github.com/MiCode/Xiaomi_Kernel_OpenSource",
-      "base_revision": "823bd8f905ead167227e5d79ed5c40070b6e3a68",
-      "upstream_ref": "nezha-w-oss",
-      "local_changes": "Already applied; see patches/vendor-xiaomi-sm8850.patch"
-    },
-    {
-      "path": "build/kernel",
-      "url": "https://android.googlesource.com/kernel/build",
-      "base_revision": "49c23544dbfb75daa8adef329cb0d01b84d2a6ab",
-      "upstream_ref": "main-kernel-2025",
-      "local_changes": "Already applied; see patches/build-kernel.patch"
-    }
-  ]
+  "kernel": {
+    "repository": "https://android.googlesource.com/kernel/common",
+    "base": "e8f0748eedc3c7ed262c04ed4bb4d6610d5c2f56",
+    "tag": "android16-6.12.122_r00",
+    "maintained_revision": "145223e478afb7ca5ea1dbcaf9d0dbbcaa061b23",
+    "licence": "GPL-2.0; original file exceptions retained"
+  },
+  "soc": {
+    "repository": "https://github.com/MiCode/Xiaomi_Kernel_OpenSource",
+    "branch": "nezha-w-oss",
+    "base": "823bd8f905ead167227e5d79ed5c40070b6e3a68",
+    "maintained_revision": "4693dbcc8cd0be17d7e1eb8c8c1a4e6d093097c7",
+    "licence": "Original SPDX and copyright notices; source-origins.json records additional driver origins"
+  },
+  "kleaf": {
+    "repository": "https://android.googlesource.com/kernel/build",
+    "base": "49c23544dbfb75daa8adef329cb0d01b84d2a6ab",
+    "changes": "Complete pinned Kleaf source snapshot under build/kernel/ plus the actual external generated-source path fix recorded in patches/",
+    "licence": "Apache-2.0; original file notices retained"
+  },
+  "techpacks": {
+    "repository": "https://github.com/lolipuru/android_kernel_xiaomi_sm8850-modules",
+    "revision": "da005d08671a43fd21593cdc44bdfba7f8a5063e",
+    "changes": "crdroid/techpack-source-patches.json records the actual release patches and per-port provenance",
+    "licence": "Original per-file licences"
+  },
+  "camera_source_dependency": {
+    "repository": "https://github.com/MiCode/vendor_qcom_opensource_camera-kernel",
+    "revision": "4422f9b31c69ca633cb4ea48ba22f0203487ea74",
+    "licence": "Original per-file licences",
+    "release_camera_module": "Original firmware module; the subsequent source camera replacement is not part of this release"
+  }
 }

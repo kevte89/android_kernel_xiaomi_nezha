@@ -1,0 +1,8 @@
+# SPDX-License-Identifier: GPL-2.0
+config NEZHA_MIBBR_SOURCE
+	tristate "Nezha MIBBR source candidate"
+	depends on INET && IPV6 && NETFILTER && SYSCTL && PROC_FS
+	help
+	  Xiaomi BBR-derived congestion control and UID-selective output hooks.
+	  Requires a normal typed export of tcp_set_congestion_control from
+	  the matching source kernel. Selected only by the isolated DDK profile.

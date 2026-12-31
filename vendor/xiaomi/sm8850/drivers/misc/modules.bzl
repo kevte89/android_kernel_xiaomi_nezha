@@ -1,12 +1,20 @@
+load(":drivers/misc/mi_cam/modules.bzl", register_mi_cam = "register_modules")
+load(":drivers/misc/cameralog/modules.bzl", register_cameralog = "register_modules")
+load(":drivers/misc/focus_ring_bridge/modules.bzl", register_focus_ring = "register_modules")
 load(":drivers/misc/lkdtm/modules.bzl", register_lkdtm = "register_modules")
 load(":drivers/misc/hwid/modules.bzl", register_hwid = "register_modules")
 load(":drivers/misc/dio_dma_mapper/modules.bzl", register_dio_dma_mapper= "register_modules")
 load(":drivers/misc/miev/modules.bzl", register_miev = "register_modules")
+load(":drivers/misc/cameramsger/modules.bzl", register_cameramsger = "register_modules")
 def register_modules(registry):
+    register_mi_cam(registry)
+    register_cameralog(registry)
+    register_focus_ring(registry)
     register_lkdtm(registry)
     register_hwid(registry)
     register_dio_dma_mapper(registry)
     register_miev(registry)
+    register_cameramsger(registry)
     registry.register(
         name = "drivers/misc/qseecom_proxy",
         out = "qseecom_proxy.ko",
