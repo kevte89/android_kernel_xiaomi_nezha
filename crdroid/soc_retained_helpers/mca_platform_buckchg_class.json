@@ -1,0 +1,16 @@
+{
+  "repository": "kevte89/android_device_xiaomi_nezha-kernel",
+  "revision": "054c2814bc2aec0a69de9d5eccf51a51587a4ee8",
+  "source_path": "vendor_ramdisk/lib/modules/mca_platform_buckchg_class.ko",
+  "firmware": "OS4.0.5.0.XPACNXM",
+  "status": "Actual unchanged original runtime provider; DDK build dependency only. Not a source replacement.",
+  "metadata": "Exports, classes and namespaces extracted from this original ELF. No ELF, CRC, vermagic or signature modification.",
+  "validated_client_calls": [
+    "platform_class_buckchg_ops_get_pack_ibat"
+  ],
+  "contract": "Actual Nezha caller uses role0 in w0 and a zeroed 32-bit current output in x1; callee forwards its private data as x0 and preserves that output pointer as x1, returning integer status. Client never dereferences or registers provider callbacks.",
+  "source_counted": false,
+  "consumers": [
+    "mca_qcom_sysfs.ko"
+  ]
+}

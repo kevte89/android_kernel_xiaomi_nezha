@@ -38,6 +38,8 @@
 #include <linux/bitops.h>
 #include <linux/math64.h>
 #include <linux/version.h>
+#include <linux/mutex.h>
+#include <linux/workqueue.h>
 
 #define CONFIG1 0x01
 
@@ -50,14 +52,41 @@
 
 #define STATUS 0x05
 
+#define HL7603_DEVICE_ID 0x00
+#define HL7606_FSW_REG 0x04
+#define HL7606_FSW_CFG 0x2b
+#define HL7606_OCP_CFG 0x08
+#define HL7606_VOUT_REG_BASE 2700
+#define HL7606_POWER_GOOD BIT(0)
+#define HL7606_MODE_REG 0x65
+#define HL7606_MODE_ACCESS_REG 0xa7
+#define HL7606_MODE_UNLOCK 0xf9
+#define HL7606_MODE_LOCK 0x9f
+#define HL7606_MODE_BYPASS 0x01
+#define HL7606_MODE_AUTO 0x09
+
+enum hl7603_chip_type {
+	HL7603,
+	HL7606,
+	HL7606_ID06,
+};
+
 struct boost_bypass_dev {
 	struct device *dev;
 	struct i2c_client *client;
 	struct notifier_block panel_nb;
+	struct delayed_work power_good_work;
+	struct mutex io_lock;
 
 	bool suport_hbm;
 	u32 vout_threshold;
 	u32 hbm_vout_threshold;
+	enum hl7603_chip_type chip_type;
+	bool support_get_sts;
+	bool screen_on;
+	bool debugfs_registered;
+	u32 debug_address;
+	u32 debug_count;
 };
 
 #endif /* __HL7603_H */

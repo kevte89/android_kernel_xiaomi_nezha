@@ -1,4 +1,5 @@
 #include <linux/module.h>
+#include <linux/soc/qcom/battery_charger.h>
 #include <linux/kernel.h>
 #include <linux/platform_device.h>
 #include <linux/of.h>
@@ -172,7 +173,8 @@ int mca_subpmic_proxy_get_otg_wls_mutex(void *data, bool *enabled)
 EXPORT_SYMBOL(mca_subpmic_proxy_get_otg_wls_mutex);
 
 
-int qti_battery_charger_get_prop(const char *name, int prop_id, int *val)
+int qti_battery_charger_get_prop(const char *name,
+				enum battery_charger_prop prop_id, int *val)
 {
 	if (!val)
 		return -EINVAL;
@@ -1125,7 +1127,7 @@ static void qcom_subpmic_report_uevent(const char *fmt, int val)
 	mca_event_report_uevent(&n_data);
 }
 
-static void qcom_subpmic_notify_cb(u32 notify_type, void *data, u32 len,
+static void qcom_subpmic_notify_cb(int notify_type, void *data, int len,
 				   void *priv)
 {
 	struct qcom_subpmic *sc = priv;
@@ -1202,10 +1204,10 @@ static void qcom_subpmic_notify_cb(u32 notify_type, void *data, u32 len,
 	}
 }
 
-static struct mca_adsp_glink_ops g_qcom_subpmic_glink_cb = {
-	.glink_state_down = qcom_subpmic_glink_down_cb,
-	.glink_state_up = qcom_subpmic_sync_cb,
-	.notification = qcom_subpmic_notify_cb,
+static struct mca_adsp_call_back g_qcom_subpmic_glink_cb = {
+	.glink_down_cb = qcom_subpmic_glink_down_cb,
+	.sync_data_cb = qcom_subpmic_sync_cb,
+	.notify_cb = qcom_subpmic_notify_cb,
 };
 
 static int qcom_subpmic_ship_mode(struct notifier_block *nb,

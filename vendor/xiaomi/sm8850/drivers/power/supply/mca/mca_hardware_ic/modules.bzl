@@ -15,6 +15,7 @@ def register_modules(registry):
             "drivers/power/supply/mca/mca_common/mca_event",
             "drivers/power/supply/mca/mca_common/mca_parse_dts",
             "drivers/power/supply/mca/mca_common/mca_sysfs",
+            "drivers/power/supply/mca/mca_common/mca_workqueue",
         ],
     )
 

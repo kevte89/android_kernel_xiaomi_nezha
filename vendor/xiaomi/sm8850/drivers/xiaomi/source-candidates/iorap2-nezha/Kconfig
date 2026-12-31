@@ -1,0 +1,4 @@
+# SPDX-License-Identifier: GPL-2.0-only
+config NEZHA_IORAP2_SOURCE
+	tristate "Nezha IORAP3 launch record and prefetch service"
+	depends on MMU && PROC_FS && CPUSETS && ANDROID_VENDOR_HOOKS

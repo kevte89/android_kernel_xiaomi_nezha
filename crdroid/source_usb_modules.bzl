@@ -5,13 +5,12 @@ def define_source_usb_candidates():
     ddk_config(
         name = "source_usb_config",
         kernel_build = "@kleaf//common:kernel_aarch64",
-        deps = [":nezha_config"],
+        deps = [":soc_candidate_config"],
         defconfig = "@kleaf//crdroid:source-usb.config",
     )
     common = [":soc_headers", "@kleaf//common:all_headers"]
-    # These are the exports of the same original DWC3 provider retained in
-    # the final payload, not a second USB controller or substitute callbacks.
-    dwc3 = ":techpack_ref/drivers/usb/dwc3/dwc3-msm"
+    # Build the gadget clients against the selected source controller.
+    dwc3 = ":soc_candidate/drivers/usb/dwc3/dwc3-msm"
     gadget = "drivers/usb/gadget/function/"
     trace = "drivers/hwtracing/coresight/"
     for name, root, files, deps in [

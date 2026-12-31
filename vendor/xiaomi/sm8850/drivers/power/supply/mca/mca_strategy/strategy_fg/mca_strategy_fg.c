@@ -3470,7 +3470,6 @@ static int strategy_fg_ops_get_soc_decimal(void *data, int *soc_decimal,
 	return 0;
 }
 
-#ifdef CONFIG_MCA_NEZHA_FG_SOURCE
 static int strategy_fg_ops_get_charging_done(void *data, bool *charging_done)
 {
 	struct strategy_fg *fg = data;
@@ -3480,17 +3479,6 @@ static int strategy_fg_ops_get_charging_done(void *data, bool *charging_done)
 	*charging_done = READ_ONCE(fg->charging_done);
 	return 0;
 }
-#else
-static bool strategy_fg_ops_get_charging_done(void *data)
-{
-	struct strategy_fg *fg = (struct strategy_fg *)data;
-
-	if (!fg || !fg->fg_init_flag)
-		return -1;
-
-	return fg->charging_done;
-}
-#endif
 
 static int strategy_fg_ops_set_charging_done(void *data, bool charging_done)
 {

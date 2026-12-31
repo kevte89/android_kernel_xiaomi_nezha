@@ -27,6 +27,10 @@ exports_files(["source-fg.config"], visibility = ["//visibility:public"])
 exports_files(["source-os-cpu.config"], visibility = ["//visibility:public"])
 exports_files(["source-radio.config"], visibility = ["//visibility:public"])
 exports_files(["source-usb.config"], visibility = ["//visibility:public"])
+exports_files(["source-iorap.config"], visibility = ["//visibility:public"])
+exports_files(["source-debug.config"], visibility = ["//visibility:public"])
+
+exports_files(glob(["soc_retained_helpers/*"]), visibility = ["//visibility:public"])
 
 selected_artifacts(
     name = "source_port_payloads",

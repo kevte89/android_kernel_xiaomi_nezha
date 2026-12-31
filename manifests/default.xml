@@ -36,7 +36,7 @@
   <project path="kernel/external/elfutils" name="platform/external/elfutils" remote="aosp" revision="f881b3cc4b93cf3eff6ff9d97adee8921b21c58a" clone-depth="1" upstream="main-kernel-2025" dest-branch="main-kernel-2025" />
   <remote name="aosp" fetch="https://android.googlesource.com/" />
   <remote name="github" fetch="https://github.com/" />
-  <project name="kevte89/android_kernel_xiaomi_nezha" path="kernel" remote="github" revision="refs/tags/crdroid-13.2-20261229" />
+  <project name="kevte89/android_kernel_xiaomi_nezha" path="kernel" remote="github" revision="refs/tags/crdroid-13.2-20261230" />
   <project name="lolipuru/android_kernel_xiaomi_sm8850-modules" path="kernel/vendor/xiaomi/sm8850-techpacks" remote="github" revision="da005d08671a43fd21593cdc44bdfba7f8a5063e" clone-depth="1" />
   <project name="MiCode/vendor_qcom_opensource_camera-kernel" path="kernel/vendor/xiaomi/nezha-camera-kernel" remote="github" revision="4422f9b31c69ca633cb4ea48ba22f0203487ea74" clone-depth="1" />
 </manifest>

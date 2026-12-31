@@ -1,0 +1,20 @@
+{
+  "repository": "kevte89/android_device_xiaomi_nezha-kernel",
+  "revision": "054c2814bc2aec0a69de9d5eccf51a51587a4ee8",
+  "source_path": "vendor_ramdisk/lib/modules/mca_platform_wireless_class.ko",
+  "firmware": "OS4.0.5.0.XPACNXM",
+  "status": "Actual unchanged original runtime provider; DDK build dependency only. Not a source replacement.",
+  "metadata": "Exports, classes and namespaces extracted from this original ELF. No ELF, CRC, vermagic or signature modification.",
+  "validated_client_calls": [
+    "platform_class_wireless_get_saved_fw_version",
+    "platform_class_wireless_get_hall_n_gpio_status",
+    "platform_class_wireless_get_hall_s_gpio_status",
+    "platform_class_wireless_get_phone_case_category",
+    "platform_class_wireless_set_phone_case_category"
+  ],
+  "contract": "Actual Nezha caller/callee instructions show role in w0, writable output pointer in x1 (bool Hall status, 32-bit phone category or NUL-terminated firmware text) or category value in w1, and integer status. Client never registers or dereferences the provider callback record.",
+  "source_counted": false,
+  "consumers": [
+    "mca_qcom_sysfs.ko"
+  ]
+}

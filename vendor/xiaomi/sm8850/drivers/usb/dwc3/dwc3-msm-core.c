@@ -691,6 +691,7 @@ struct dwc3_msm {
 	int			pd_count;
 	struct device		**pd_devs;
 	int			audio_multi_chann_support;
+	bool			dis_role_switch;
 
 };
 
@@ -5405,6 +5406,9 @@ static int dwc3_msm_set_role(struct dwc3_msm *mdwc, enum usb_role role)
 {
 	enum usb_role cur_role;
 
+	if (mdwc->dis_role_switch)
+		return -EPERM;
+
 	if (!dwc3_msm_role_allowed(mdwc, role))
 		return -EINVAL;
 
@@ -7329,7 +7333,8 @@ static void msm_dwc3_perf_vote_update(struct dwc3_msm *mdwc, bool perf_mode)
 {
 	int latency = mdwc->pm_qos_latency;
 
-	if ((mdwc->perf_mode == perf_mode) || !latency)
+	if (!cpu_latency_qos_request_active(&mdwc->pm_qos_req_dma) ||
+	    mdwc->perf_mode == perf_mode || !latency)
 		return;
 
 	if (perf_mode)
@@ -7408,6 +7413,8 @@ static void msm_dwc3_perf_vote_enable(struct dwc3_msm *mdwc, bool enable)
 				msecs_to_jiffies(PM_QOS_DEFAULT_SAMPLE_MS));
 	} else {
 		cancel_delayed_work_sync(&mdwc->perf_vote_work);
+		if (!cpu_latency_qos_request_active(&mdwc->pm_qos_req_dma))
+			return;
 		msm_dwc3_perf_vote_update(mdwc, false);
 		cpu_latency_qos_remove_request(&mdwc->pm_qos_req_dma);
 	}
@@ -8178,9 +8185,20 @@ static const struct of_device_id of_dwc3_matach[] = {
 };
 MODULE_DEVICE_TABLE(of, of_dwc3_matach);
 
+static void dwc3_msm_shutdown(struct platform_device *pdev)
+{
+	struct dwc3_msm *mdwc = platform_get_drvdata(pdev);
+
+	dbg_log_string("Entry\n");
+	dwc3_msm_set_role(mdwc, USB_ROLE_NONE);
+	mdwc->dis_role_switch = true;
+	flush_workqueue(mdwc->sm_usb_wq);
+}
+
 static struct platform_driver dwc3_msm_driver = {
 	.probe		= dwc3_msm_probe,
 	.remove		= dwc3_msm_remove,
+	.shutdown	= dwc3_msm_shutdown,
 	.driver		= {
 		.name	= "msm-dwc3",
 		.pm	= &dwc3_msm_dev_pm_ops,
@@ -8195,8 +8213,13 @@ MODULE_SOFTDEP("pre: phy-generic phy-msm-snps-hs phy-msm-ssusb-qmp eud");
 
 static int dwc3_msm_init(void)
 {
+	int ret;
+
 	dwc3_msm_kretprobe_init();
-	return platform_driver_register(&dwc3_msm_driver);
+	ret = platform_driver_register(&dwc3_msm_driver);
+	if (ret)
+		dwc3_msm_kretprobe_exit();
+	return ret;
 }
 module_init(dwc3_msm_init);
 

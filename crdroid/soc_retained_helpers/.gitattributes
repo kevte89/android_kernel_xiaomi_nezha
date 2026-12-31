@@ -1,0 +1,2 @@
+# Preserve the empty namespace field in authentic Module.symvers records.
+*.symvers whitespace=-blank-at-eol

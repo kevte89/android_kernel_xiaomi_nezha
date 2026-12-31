@@ -172,4 +172,73 @@ SOURCE_PORTS = [
     {'name': 'mitee_dlkm', 'out': 'mitee_dlkm.ko', 'target': 'soc_candidate/drivers/tee/mitee/mitee_dlkm'},
     {'name': 'msm_performance', 'out': 'msm_performance.ko', 'target': 'soc_candidate/drivers/soc/qcom/msm_performance'},
     {'name': 'qcom-dcvs', 'out': 'qcom-dcvs.ko', 'target': 'soc_candidate/drivers/soc/qcom/dcvs/qcom-dcvs'},
+    {'name': 'task_attribute', 'out': 'task_attribute.ko', 'target': 'soc_candidate/drivers/mihw/powersave/task_attribute'},
+    {'name': 'bwmon', 'out': 'bwmon.ko', 'target': 'soc_candidate/drivers/soc/qcom/dcvs/bwmon'},
+    {'name': 'leds-qcom-flash', 'out': 'leds-qcom-flash.ko', 'target': 'soc_candidate/drivers/leds/flash/leds-qcom-flash'},
+    {'name': 'qcom-spmi-wled', 'out': 'qcom-spmi-wled.ko', 'target': 'soc_candidate/drivers/video/backlight/qcom-spmi-wled'},
+    {
+        "name": "mca_hwid",
+        "target": "soc_candidate/drivers/power/supply/mca/mca_common/mca_hwid",
+        "out": "mca_hwid.ko",
+    },
+    {
+        "name": "mca_sysfs",
+        "target": "soc_candidate/drivers/power/supply/mca/mca_common/mca_sysfs",
+        "out": "mca_sysfs.ko",
+    },
+    {
+        "name": "mca_charge_interface",
+        "target": "soc_candidate/drivers/power/supply/mca/mca_common/mca_charge_interface",
+        "out": "mca_charge_interface.ko",
+    },
+    {
+        "name": "mca_platform_loadsw_class",
+        "target": "soc_candidate/drivers/power/supply/mca/mca_platform/mca_platform_loadsw_class",
+        "out": "mca_platform_loadsw_class.ko",
+    },
+    {
+        "name": "sc7601",
+        "target": "soc_candidate/drivers/power/supply/mca/mca_hardware_ic/load_switch_ic/sc7601/sc7601",
+        "out": "sc7601.ko",
+    },
+    {
+        "name": "mca_ibat_ocp_monitor",
+        "target": "soc_candidate/drivers/power/supply/mca/mca_hardware_monitor/mca_ibat_ocp_monitor",
+        "out": "mca_ibat_ocp_monitor.ko",
+    },
+    {
+        "name": "mca_vbat_ovp_monitor",
+        "target": "soc_candidate/drivers/power/supply/mca/mca_hardware_monitor/mca_vbat_ovp_monitor",
+        "out": "mca_vbat_ovp_monitor.ko",
+    },
+    {
+        "name": "mca_qcom_sysfs",
+        "target": "soc_candidate/drivers/power/supply/mca/mca_qcom_sysfs/mca_qcom_sysfs",
+        "out": "mca_qcom_sysfs.ko",
+    },
+    {
+        "name": "mca_business_battery_comp",
+        "target": "soc_candidate/drivers/power/supply/mca/mca_business/business_battery/mca_business_battery_comp",
+        "out": "mca_business_battery_comp.ko",
+    },
+    {
+        "name": "dwc3_msm",
+        "target": "soc_candidate/drivers/usb/dwc3/dwc3-msm",
+        "out": "dwc3-msm.ko",
+    },
+    {
+        "name": "hl7603",
+        "target": "soc_candidate/drivers/power/supply/mca/mca_hardware_ic/boost_ic/hl7603/hl7603",
+        "out": "hl7603.ko",
+    },
+    {
+        "name": "iorap2",
+        "target": "source_iorap/iorap2",
+        "out": "iorap2.ko",
+    },
+    {
+        "name": "debug_ext",
+        "target": "source_monitor/debug_ext",
+        "out": "debug_ext.ko",
+    },
 ]

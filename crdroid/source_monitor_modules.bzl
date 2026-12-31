@@ -45,3 +45,24 @@ def define_source_monitor_candidates():
             ":drivers/soc/qcom/dcvs/qcom-pmu-lib",
         ],
     )
+
+    debug = "drivers/xiaomi/source-candidates/debug-ext-nezha"
+    ddk_config(
+        name = "source_debug_config",
+        kernel_build = "@kleaf//common:kernel_aarch64",
+        deps = [":nezha_config"],
+        kconfigs = [debug + "/Kconfig"],
+        defconfig = "@kleaf//crdroid:source-debug.config",
+    )
+    ddk_module(
+        name = "source_monitor/debug_ext",
+        out = "debug_ext.ko",
+        srcs = [debug + "/debug_ext.c", "drivers/soc/qcom/debug_symbol.h"],
+        kernel_build = "@kleaf//common:kernel_aarch64",
+        config = ":source_debug_config",
+        deps = [
+            ":soc_headers", "@kleaf//common:all_headers",
+            ":drivers/dma-buf/heaps/qcom_dma_heaps",
+            ":drivers/soc/qcom/debug_symbol",
+        ],
+    )

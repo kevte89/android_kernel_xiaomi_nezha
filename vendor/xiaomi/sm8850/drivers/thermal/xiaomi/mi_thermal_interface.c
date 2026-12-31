@@ -19,6 +19,7 @@
 #include <linux/kobject.h>
 #include <linux/workqueue.h>
 #include <linux/power_supply.h>
+#include <linux/platform_device.h>
 #if IS_ENABLED(CONFIG_XM_POWER_SUPPLY)
 #include <mca/common/mca_event.h>
 #include <mca/smartchg/smart_chg_class.h>
@@ -32,6 +33,13 @@ static struct drm_panel *prim_panel;
 #define BOARD__BUFFER_SIZE 128
 /* OS4.0.5 thermal-message notification, in MCA_EVENT_TYPE_THERMAL_TEMP. */
 #define MI_THERMAL_QOS_LEVEL_EVENT 0x3f
+
+enum mi_thermal_interface_id {
+	MI_THERMAL_CPU,
+	MI_THERMAL_CONTROL,
+	MI_THERMAL_DEVICE_COUNT,
+};
+
 struct mi_thermal_device {
 	struct device *dev;
 #ifdef CONFIG_MI_THERMAL_MULTI_CHARGE
@@ -148,6 +156,7 @@ void cpu_limits_set_level(unsigned int cpu, unsigned int max_freq)
 	struct cpufreq_device *cpufreq_dev;
 	unsigned int level = 0;
 
+	mutex_lock(&cpufreq_list_lock);
 	list_for_each_entry(cpufreq_dev, &cpufreq_dev_list, node) {
 		if (cpufreq_dev->id == cpu) {
 			for (level = 0; level <= cpufreq_dev->max_level;
@@ -162,6 +171,7 @@ void cpu_limits_set_level(unsigned int cpu, unsigned int max_freq)
 			break;
 		}
 	}
+	mutex_unlock(&cpufreq_list_lock);
 }
 
 static unsigned int find_next_max(struct cpufreq_frequency_table *table,
@@ -192,7 +202,7 @@ static int cpu_thermal_init(void)
 		if (!policy) {
 			pr_err("%s: cpufreq policy not found for cpu%d\n",
 			       __func__, cpu);
-			ret = -ESRCH;
+			ret = -EPROBE_DEFER;
 			goto release_cpus;
 		}
 		printk(KERN_ERR "%s cpu=%d\n", __func__, cpu);
@@ -266,6 +276,8 @@ release_cpus:
 static void destory_thermal_cpu(void)
 {
 	struct cpufreq_device *priv, *tmp;
+
+	mutex_lock(&cpufreq_list_lock);
 	list_for_each_entry_safe(priv, tmp, &cpufreq_dev_list, node) {
 		freq_qos_remove_request(priv->qos_req);
 		cpufreq_cpu_put(priv->policy);
@@ -273,6 +285,7 @@ static void destory_thermal_cpu(void)
 		kfree(priv->freq_table);
 		kfree(priv);
 	}
+	mutex_unlock(&cpufreq_list_lock);
 }
 
 static ssize_t thermal_temp_state_show(struct device *dev,
@@ -1387,9 +1400,9 @@ static int create_thermal_message_node(void)
 
 	tz = thermal_zone_get_zone_by_name("cpu-0-2-0");
 	if (IS_ERR(tz))
-		return PTR_ERR(tz);
+		return PTR_ERR(tz) == -ENODEV ? -EPROBE_DEFER : PTR_ERR(tz);
 	if (!tz->device.class)
-		return -ENODEV;
+		return -EPROBE_DEFER;
 
 	mi_thermal_dev.class = tz->device.class;
 	mi_thermal_dev.dev = device_create(mi_thermal_dev.class, NULL,
@@ -1418,9 +1431,9 @@ static int create_mi_powersave_node(void)
 
 	tz = thermal_zone_get_zone_by_name("cpu-0-2-0");
 	if (IS_ERR(tz))
-		return PTR_ERR(tz);
+		return PTR_ERR(tz) == -ENODEV ? -EPROBE_DEFER : PTR_ERR(tz);
 	if (!tz->device.class)
-		return -ENODEV;
+		return -EPROBE_DEFER;
 
 	mi_powersave_dev.class = tz->device.class;
 	mi_powersave_dev.dev = device_create(mi_powersave_dev.class, NULL,
@@ -1534,19 +1547,17 @@ static void usb_online_work(struct work_struct *work)
 }
 #endif
 
-static int __init mi_thermal_interface_init(void)
+static int mi_thermal_control_probe(struct platform_device *pdev)
 {
 	int result;
 
-	result = cpu_thermal_init();
-	if (result)
-		return result;
 	result = of_parse_thermal_message();
 	if (result)
 		pr_err("Cannot parse thermal-message: %d\n", result);
 	result = create_thermal_message_node();
 	if (result)
-		goto release_cpus;
+		return dev_err_probe(&pdev->dev, result,
+				     "Cannot create thermal-message interfaces\n");
 
 	result = of_parse_mi_powersave();
 	if (result)
@@ -1586,13 +1597,32 @@ remove_powersave:
 	destroy_mi_powersave_node();
 remove_thermal:
 	destroy_thermal_message_node();
-release_cpus:
-	destory_thermal_cpu();
-	return result;
+	return dev_err_probe(&pdev->dev, result,
+			     "Cannot initialize thermal control interfaces\n");
 }
 
-static void __exit mi_thermal_interface_exit(void)
+static int mi_thermal_interface_probe(struct platform_device *pdev)
 {
+	int ret;
+
+	if (pdev->id == MI_THERMAL_CONTROL)
+		return mi_thermal_control_probe(pdev);
+	if (pdev->id != MI_THERMAL_CPU)
+		return -EINVAL;
+
+	ret = cpu_thermal_init();
+	if (ret)
+		return dev_err_probe(&pdev->dev, ret,
+				     "Cannot initialize CPU thermal policies\n");
+	return 0;
+}
+
+static void mi_thermal_interface_remove(struct platform_device *pdev)
+{
+	if (pdev->id == MI_THERMAL_CPU) {
+		destory_thermal_cpu();
+		return;
+	}
 #ifdef CONFIG_MI_THERMAL_MULTI_CHARGE
 	power_supply_unreg_notifier(&usb_state.psy_nb);
 	cancel_delayed_work_sync(&mi_thermal_dev.work);
@@ -1621,7 +1651,52 @@ static void __exit mi_thermal_interface_exit(void)
 #endif
 	destroy_thermal_message_node();
 	destroy_mi_powersave_node();
-	destory_thermal_cpu();
+}
+
+static struct platform_driver mi_thermal_interface_driver = {
+	.probe = mi_thermal_interface_probe,
+	.remove = mi_thermal_interface_remove,
+	.driver = {
+		.name = "mi_thermal_interface",
+	},
+};
+
+static struct platform_device *mi_thermal_interface_pdev[MI_THERMAL_DEVICE_COUNT];
+
+static int __init mi_thermal_interface_init(void)
+{
+	int i, ret;
+
+	ret = platform_driver_register(&mi_thermal_interface_driver);
+	if (ret)
+		return ret;
+
+	/* CPU policy readiness must not delay the independent control interfaces. */
+	for (i = 0; i < MI_THERMAL_DEVICE_COUNT; i++) {
+		mi_thermal_interface_pdev[i] = platform_device_register_simple(
+			"mi_thermal_interface", i, NULL, 0);
+		if (IS_ERR(mi_thermal_interface_pdev[i])) {
+			ret = PTR_ERR(mi_thermal_interface_pdev[i]);
+			goto unregister_devices;
+		}
+	}
+
+	return 0;
+
+unregister_devices:
+	while (i--)
+		platform_device_unregister(mi_thermal_interface_pdev[i]);
+	platform_driver_unregister(&mi_thermal_interface_driver);
+	return ret;
+}
+
+static void __exit mi_thermal_interface_exit(void)
+{
+	int i = MI_THERMAL_DEVICE_COUNT;
+
+	while (i--)
+		platform_device_unregister(mi_thermal_interface_pdev[i]);
+	platform_driver_unregister(&mi_thermal_interface_driver);
 }
 
 module_init(mi_thermal_interface_init);

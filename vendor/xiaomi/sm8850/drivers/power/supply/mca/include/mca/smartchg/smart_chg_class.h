@@ -55,11 +55,11 @@ struct smart_basp_header {
 
 enum mca_smartchg_if_chg_type {
 	MCA_SMARTCHG_IF_CHG_TYPE_BUCK = 0,
+	MCA_SMARTCHG_IF_CHG_TYPE_WL_BUCK,
 	MCA_SMARTCHG_IF_CHG_TYPE_QC,
+	MCA_SMARTCHG_IF_CHG_TYPE_WL_QC,
 	MCA_SMARTCHG_IF_CHG_TYPE_JEITA,
 	MCA_SMARTCHG_IF_CHG_TYPE_THERMAL,
-	MCA_SMARTCHG_IF_CHG_TYPE_WL_BUCK,
-	MCA_SMARTCHG_IF_CHG_TYPE_WL_QC,
 	MCA_SMARTCHG_IF_CHG_TYPE_END,
 };
 
@@ -69,12 +69,13 @@ struct mca_smartchg_if_ops {
 	int (*set_delta_fv)(void *data, int val);
 	int (*set_delta_ichg)(void *data, int val);
 	int (*set_fcc)(void *data, int val);
-	int (*set_pwr_boost_sts)(void *data, int en);
 	int (*set_soc_limit_sts)(void *data, int en);
-	int (*set_wls_quiet_sts)(void *data, int en);
+	int (*set_pwr_boost_sts)(void *data, int en);
 	int (*set_wls_super_sts)(void *data, int en);
+	int (*set_wls_quiet_sts)(void *data, int en);
 	int (*update_baa_para)(void *data, char *baa_para, int ffc_size,
 			       int normal_size);
+	bool (*is_support_pps_100w)(void);
 };
 
 int mca_smartchg_if_ops_register(struct mca_smartchg_if_ops *ops);

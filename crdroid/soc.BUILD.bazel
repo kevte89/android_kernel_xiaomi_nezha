@@ -17,6 +17,7 @@ load("@kleaf//crdroid:source_monitor_modules.bzl", "define_source_monitor_candid
 load("@kleaf//crdroid:source_os_cpu_modules.bzl", "define_source_os_cpu_candidates")
 load("@kleaf//crdroid:source_radio_modules.bzl", "define_source_radio_candidates")
 load("@kleaf//crdroid:source_usb_modules.bzl", "define_source_usb_candidates")
+load("@kleaf//crdroid:source_iorap_modules.bzl", "define_source_iorap_candidate")
 
 load("@kleaf//crdroid:unsafe_headers.bzl", "UNSAFE_HEADERS")
 load("@kleaf//crdroid:wireless_certs.bzl", "CERTIFICATE_INPUTS")
@@ -60,6 +61,7 @@ define_source_monitor_candidates()
 define_source_os_cpu_candidates()
 define_source_radio_candidates()
 define_source_usb_candidates()
+define_source_iorap_candidate()
 
 ddk_config(
     name = "source_amp_config",

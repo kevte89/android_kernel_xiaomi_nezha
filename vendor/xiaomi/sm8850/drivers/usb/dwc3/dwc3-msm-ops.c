@@ -344,6 +344,8 @@ static struct kretprobe dwc3_msm_probes[] = {
 };
 
 
+static bool dwc3_msm_probe_registered[ARRAY_SIZE(dwc3_msm_probes)];
+
 int dwc3_msm_kretprobe_init(void)
 {
 	int ret;
@@ -354,6 +356,8 @@ int dwc3_msm_kretprobe_init(void)
 		if (ret < 0)
 			pr_err("register_kretprobe failed for %s, returned %d\n",
 					dwc3_msm_probes[i].kp.symbol_name, ret);
+		else
+			dwc3_msm_probe_registered[i] = true;
 	}
 
 	return 0;
@@ -363,7 +367,11 @@ void dwc3_msm_kretprobe_exit(void)
 {
 	int i;
 
-	for (i = 0; i < ARRAY_SIZE(dwc3_msm_probes); i++)
+	for (i = 0; i < ARRAY_SIZE(dwc3_msm_probes); i++) {
+		if (!dwc3_msm_probe_registered[i])
+			continue;
 		unregister_kretprobe(&dwc3_msm_probes[i]);
+		dwc3_msm_probe_registered[i] = false;
+	}
 }
 

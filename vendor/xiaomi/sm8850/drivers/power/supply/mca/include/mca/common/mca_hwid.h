@@ -4,14 +4,14 @@
 #include <linux/types.h>
 
 struct mca_hwid {
-	u32 platform_version;
-	u32 country_version;
-	u32 major_version;
-	u32 minor_version;
-	u32 build_version;
-	u32 product_adc;
-	u32 build_adc;
-	u32 hwid_value;
+	uint32_t platform_version;
+	uint32_t country_version;
+	uint32_t major_version;
+	uint32_t minor_version;
+	uint32_t build_version;
+	uint32_t build_adc;
+	uint32_t product_adc;
+	uint32_t hwid_value;
 	const char *product_name;
 };
 
